@@ -35,19 +35,19 @@ export const DaftarBelanjaScreen: React.FC = () => {
 
   return (
     <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      {/* Header datar */}
-      <header className="bg-surface border-b border-divider px-lg py-md flex items-center gap-sm">
+      {/* Header Task Flow */}
+      <header className="bg-primary text-on-primary px-lg pt-md pb-lg rounded-b-surface flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('stok')}
           aria-label="Kembali ke Stok bahan"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-surface hover:bg-primary-soft shrink-0 cursor-pointer"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
         <div className="flex flex-col">
-          <p className="font-label text-label-sm text-on-surface-secondary">Stok bahan</p>
-          <h1 className="font-headline text-headline-lg text-on-surface">Daftar belanja</h1>
+          <p className="font-label text-label-sm text-primary-soft">Stok bahan</p>
+          <h1 className="font-headline text-headline-lg text-on-primary">Daftar belanja</h1>
         </div>
       </header>
 

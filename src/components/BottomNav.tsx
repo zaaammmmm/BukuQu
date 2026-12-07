@@ -228,7 +228,7 @@ export const BottomNav: React.FC = () => {
                   }`}
                 >
                   <span
-                    className={`inline-flex items-center justify-center transition-transform duration-200 ease-[var(--ease-out)] ${
+                    className={`nav-motion inline-flex items-center justify-center ${
                       isActive ? 'translate-y-0 scale-[0.84]' : 'translate-y-[8px] scale-100'
                     }`}
                   >
@@ -236,7 +236,7 @@ export const BottomNav: React.FC = () => {
                   </span>
                   <span
                     aria-hidden={!isActive}
-                    className={`font-label text-[11px] leading-[14px] font-semibold whitespace-nowrap transition-[transform,opacity] duration-200 ease-[var(--ease-out)] ${
+                    className={`nav-motion font-label text-[11px] leading-[14px] font-semibold whitespace-nowrap ${
                       isActive
                         ? 'opacity-100 translate-y-0'
                         : 'opacity-0 translate-y-1 pointer-events-none'
