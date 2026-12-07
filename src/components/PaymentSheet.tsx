@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Banknote,
@@ -8,7 +8,6 @@ import {
   Clock,
   FileText,
   Info,
-  Loader2,
   Percent,
   QrCode,
   Share2,
@@ -17,12 +16,14 @@ import {
 import { useBukuQu } from '../context/BukuQuContext';
 import { PaymentMethod, SaleTransaction } from '../types';
 import { formatRupiah, parseRupiahInput } from '../utils/format';
+import { useDialogA11y } from './Modals';
 
 export const PaymentSheet: React.FC = () => {
   const {
     modal,
     closeModal,
     cartSummary,
+    setCartItemPrice,
     recordSale,
     clearCart,
     unpaidDebts,
@@ -35,21 +36,27 @@ export const PaymentSheet: React.FC = () => {
   const [customerName, setCustomerName] = useState<string>('');
   const [discountOpen, setDiscountOpen] = useState<boolean>(false);
   const [noteOpen, setNoteOpen] = useState<boolean>(false);
+  const [priceEditOpen, setPriceEditOpen] = useState<boolean>(false);
   const [discount, setDiscount] = useState<number>(0);
   const [note, setNote] = useState<string>('');
-  const [phase, setPhase] = useState<'form' | 'saving' | 'saved'>('form');
+  const [phase, setPhase] = useState<'form' | 'saved'>('form');
   const [savedTx, setSavedTx] = useState<SaleTransaction | null>(null);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const isSavingRef = useRef(false);
 
   const isOpen = modal.type === 'pembayaran';
+  useDialogA11y(isOpen, closeModal, dialogRef);
 
   useEffect(() => {
     if (isOpen) {
+      isSavingRef.current = false;
       setMethod('Tunai');
       const total = cartSummary.subtotal;
       setCashReceived(total <= 50000 ? 50000 : Math.ceil(total / 50000) * 50000);
       setCustomerName('');
       setDiscountOpen(false);
       setNoteOpen(false);
+      setPriceEditOpen(false);
       setDiscount(0);
       setNote('');
       setPhase('form');
@@ -64,22 +71,21 @@ export const PaymentSheet: React.FC = () => {
   const isCashInsufficient = method === 'Tunai' && cashReceived < finalTotal;
 
   const handleSave = () => {
+    if (isSavingRef.current) return;
     if (isCashInsufficient) {
       showToast('Uang diterima kurang dari total tagihan', 'danger');
       return;
     }
-    setPhase('saving');
-    setTimeout(() => {
-      const tx = recordSale({
-        method,
-        discount,
-        note,
-        cashReceived: method === 'Tunai' ? cashReceived : undefined,
-        customerName: method === 'Utang' ? customerName : undefined,
-      });
-      setSavedTx(tx);
-      setPhase('saved');
-    }, 450);
+    isSavingRef.current = true;
+    const tx = recordSale({
+      method,
+      discount,
+      note,
+      cashReceived: method === 'Tunai' ? cashReceived : undefined,
+      customerName: method === 'Utang' ? customerName : undefined,
+    });
+    setSavedTx(tx);
+    setPhase('saved');
   };
 
   const handleNewSale = () => {
@@ -142,18 +148,18 @@ export const PaymentSheet: React.FC = () => {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
       <div
-        className="absolute inset-0 bg-on-surface/50 backdrop-blur-[1px]"
-        onClick={() => {
-          if (phase !== 'saving') closeModal();
-        }}
+        className="absolute inset-0 bg-on-surface/50"
+        onClick={closeModal}
         aria-hidden="true"
       />
 
       <section
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sheet-title"
-        className="relative z-10 w-full max-w-[430px] max-h-[92vh] overflow-y-auto bg-surface rounded-t-surface sm:rounded-surface shadow-[0_-6px_24px_rgba(32,43,36,0.18)] px-lg pt-md pb-xl flex flex-col gap-lg"
+        className="sheet-enter overscroll-contain relative z-10 w-full max-w-[430px] max-h-[92dvh] overflow-y-auto bg-surface rounded-t-surface sm:rounded-surface shadow-[0_-6px_24px_rgba(32,43,36,0.18)] px-lg pt-md pb-[calc(24px+env(safe-area-inset-bottom))] flex flex-col gap-lg"
       >
         <div className="w-10 h-1 rounded-full bg-divider mx-auto sm:hidden" aria-hidden="true" />
 
@@ -165,12 +171,12 @@ export const PaymentSheet: React.FC = () => {
               </span>
 
               <div className="flex flex-col gap-xs">
-                <h1
+                <h2
                   id="sheet-title"
                   className="font-headline text-headline-lg text-on-surface"
                 >
                   Transaksi tersimpan
-                </h1>
+                </h2>
                 <p className="font-body text-body-md text-on-surface-secondary">
                   {savedTx.method === 'Tunai'
                     ? `Tunai ${formatRupiah(savedTx.cashReceived || savedTx.total)}, kembalian ${formatRupiah(savedTx.change || 0)}`
@@ -204,14 +210,14 @@ export const PaymentSheet: React.FC = () => {
               <button
                 type="button"
                 onClick={handleNewSale}
-                className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center transition-colors hover:opacity-95 active:scale-[0.99] cursor-pointer"
+                className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
               >
                 Catat penjualan lagi
               </button>
               <button
                 type="button"
                 onClick={handleShareReceipt}
-                className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-primary text-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:bg-primary-soft transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-primary text-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:bg-primary-soft cursor-pointer"
               >
                 <Share2 className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span>Bagikan nota</span>
@@ -221,15 +227,14 @@ export const PaymentSheet: React.FC = () => {
         ) : (
           <>
             <header className="flex items-center justify-between gap-md">
-              <h1 id="sheet-title" className="font-headline text-headline-lg text-on-surface">
+              <h2 id="sheet-title" className="font-headline text-headline-lg text-on-surface">
                 Pembayaran
-              </h1>
+              </h2>
               <button
                 type="button"
-                disabled={phase === 'saving'}
                 onClick={closeModal}
                 aria-label="Tutup pembayaran"
-                className="w-[48px] h-[48px] -mr-sm inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer disabled:opacity-50"
+                className="w-[48px] h-[48px] -mr-sm inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -259,10 +264,9 @@ export const PaymentSheet: React.FC = () => {
                     <button
                       key={opt.id}
                       type="button"
-                      disabled={phase === 'saving'}
                       aria-pressed={active}
                       onClick={() => setMethod(opt.id)}
-                      className={`min-h-[56px] px-xs py-sm rounded-control flex flex-col items-center justify-center gap-xs transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                      className={`min-h-[56px] px-xs py-sm rounded-control flex flex-col items-center justify-center gap-xs cursor-pointer ${
                         active
                           ? 'bg-primary-soft border border-primary text-primary'
                           : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
@@ -290,56 +294,51 @@ export const PaymentSheet: React.FC = () => {
                     id="uang-diterima"
                     type="text"
                     inputMode="numeric"
-                    disabled={phase === 'saving'}
                     value={formatRupiah(cashReceived)}
                     onChange={(e) => setCashReceived(parseRupiahInput(e.target.value))}
-                    className={`w-full min-h-[48px] px-lg rounded-control border font-amount text-amount-lg text-right tabular-nums focus:ring-0 ${
-                      phase === 'saving'
-                        ? 'bg-background border-divider text-on-surface-secondary'
-                        : isCashInsufficient
-                          ? 'bg-surface border-danger text-danger focus:border-danger'
-                          : 'bg-surface border-divider text-on-surface focus:border-primary'
+                    className={`w-full min-h-[48px] px-lg rounded-control border font-amount text-amount-lg text-right tabular-nums focus:outline-none focus:ring-2 ${
+                      isCashInsufficient
+                        ? 'bg-surface border-danger text-danger focus:border-danger focus:ring-danger/20'
+                        : 'bg-surface border-divider text-on-surface focus:border-primary focus:ring-primary/20'
                     }`}
                   />
                 </div>
 
-                {phase !== 'saving' && (
-                  <div className="grid grid-cols-3 gap-sm">
-                    <button
-                      type="button"
-                      onClick={() => setCashReceived(finalTotal)}
-                      className={`min-h-[48px] px-sm py-xs rounded-control font-label text-label-sm transition-colors cursor-pointer ${
-                        cashReceived === finalTotal
-                          ? 'bg-primary-soft border border-primary text-primary'
-                          : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
-                      }`}
-                    >
-                      Uang pas
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCashReceived(50000)}
-                      className={`min-h-[48px] px-sm py-xs rounded-control font-label text-label-sm tabular-nums transition-colors cursor-pointer ${
-                        cashReceived === 50000
-                          ? 'bg-primary-soft border border-primary text-primary'
-                          : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
-                      }`}
-                    >
-                      Rp50.000
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCashReceived(100000)}
-                      className={`min-h-[48px] px-sm py-xs rounded-control font-label text-label-sm tabular-nums transition-colors cursor-pointer ${
-                        cashReceived === 100000
-                          ? 'bg-primary-soft border border-primary text-primary'
-                          : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
-                      }`}
-                    >
-                      Rp100.000
-                    </button>
-                  </div>
-                )}
+                <div className="grid grid-cols-3 gap-sm">
+                  <button
+                    type="button"
+                    onClick={() => setCashReceived(finalTotal)}
+                    className={`min-h-[48px] px-sm py-xs rounded-control font-label text-label-sm cursor-pointer ${
+                      cashReceived === finalTotal
+                        ? 'bg-primary-soft border border-primary text-primary'
+                        : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
+                    }`}
+                  >
+                    Uang pas
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCashReceived(50000)}
+                    className={`min-h-[48px] px-sm py-xs rounded-control font-label text-label-sm tabular-nums cursor-pointer ${
+                      cashReceived === 50000
+                        ? 'bg-primary-soft border border-primary text-primary'
+                        : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
+                    }`}
+                  >
+                    Rp50.000
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCashReceived(100000)}
+                    className={`min-h-[48px] px-sm py-xs rounded-control font-label text-label-sm tabular-nums cursor-pointer ${
+                      cashReceived === 100000
+                        ? 'bg-primary-soft border border-primary text-primary'
+                        : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
+                    }`}
+                  >
+                    Rp100.000
+                  </button>
+                </div>
 
                 <div
                   className={`rounded-control px-lg py-md flex items-center justify-between gap-md ${
@@ -389,21 +388,20 @@ export const PaymentSheet: React.FC = () => {
                   <input
                     id="nama-pelanggan"
                     type="text"
-                    disabled={phase === 'saving'}
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Contoh: Pak Slamet"
-                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:border-primary focus:ring-0"
+                    placeholder="Contoh: Pak Slamet…"
+                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
-                {uniqueDebtCustomers.length > 0 && phase !== 'saving' && (
+                {uniqueDebtCustomers.length > 0 && (
                   <div className="flex flex-wrap gap-xs">
                     {uniqueDebtCustomers.map((name) => (
                       <button
                         key={name}
                         type="button"
                         onClick={() => setCustomerName(name)}
-                        className={`min-h-[40px] px-md py-xs rounded-control font-label text-label-sm border transition-colors cursor-pointer ${
+                        className={`min-h-[44px] px-md py-xs rounded-control font-label text-label-sm border cursor-pointer ${
                           customerName === name
                             ? 'bg-primary-soft border-primary text-primary'
                             : 'bg-surface border-divider text-on-surface hover:bg-primary-soft'
@@ -417,94 +415,132 @@ export const PaymentSheet: React.FC = () => {
               </div>
             )}
 
-            {/* Baris lipat opsional (disembunyikan saat Menyimpan... persis desain) */}
-            {phase !== 'saving' && (
-              <div className="border-t border-b border-divider divide-y divide-divider">
-                <div>
-                  <button
-                    type="button"
-                    aria-expanded={discountOpen}
-                    onClick={() => setDiscountOpen((v) => !v)}
-                    className="w-full min-h-[48px] py-sm flex items-center justify-between gap-md text-on-surface hover:text-primary cursor-pointer"
-                  >
-                    <span className="inline-flex items-center gap-sm">
-                      <Percent className="w-4 h-4 text-on-surface-secondary shrink-0" />
-                      <span className="font-body text-body-md">
-                        Tambah diskon{discount > 0 ? ` (${formatRupiah(discount)})` : ''}
-                      </span>
+            {/* Baris lipat opsional */}
+            <div className="border-t border-b border-divider divide-y divide-divider">
+              <div>
+                <button
+                  type="button"
+                  aria-expanded={priceEditOpen}
+                  onClick={() => setPriceEditOpen((v) => !v)}
+                  className="w-full min-h-[48px] py-sm flex items-center justify-between gap-md text-on-surface hover:text-primary cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-sm">
+                    <Banknote className="w-4 h-4 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                    <span className="font-body text-body-md">
+                      Ubah harga item transaksi
+                      {cartSummary.items.some((i) => i.isPriceOverridden) ? ' (diubah)' : ''}
                     </span>
-                    {discountOpen ? (
-                      <ChevronUp className="w-5 h-5 text-on-surface-secondary shrink-0" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-on-surface-secondary shrink-0" />
-                    )}
-                  </button>
-                  {discountOpen && (
-                    <div className="pb-md">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        value={discount > 0 ? formatRupiah(discount) : ''}
-                        onChange={(e) => setDiscount(parseRupiahInput(e.target.value))}
-                        placeholder="Contoh: Rp2.000"
-                        className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-amount text-amount-md text-on-surface text-right tabular-nums focus:border-primary focus:ring-0"
-                      />
-                    </div>
+                  </span>
+                  {priceEditOpen ? (
+                    <ChevronUp className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
                   )}
-                </div>
-
-                <div>
-                  <button
-                    type="button"
-                    aria-expanded={noteOpen}
-                    onClick={() => setNoteOpen((v) => !v)}
-                    className="w-full min-h-[48px] py-sm flex items-center justify-between gap-md text-on-surface hover:text-primary cursor-pointer"
-                  >
-                    <span className="inline-flex items-center gap-sm">
-                      <FileText className="w-4 h-4 text-on-surface-secondary shrink-0" />
-                      <span className="font-body text-body-md">Tambah catatan</span>
-                    </span>
-                    {noteOpen ? (
-                      <ChevronUp className="w-5 h-5 text-on-surface-secondary shrink-0" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-on-surface-secondary shrink-0" />
-                    )}
-                  </button>
-                  {noteOpen && (
-                    <div className="pb-md">
-                      <input
-                        type="text"
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        placeholder="Contoh: Sambal dipisah, tanpa kecap"
-                        className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-body text-body-md text-on-surface focus:border-primary focus:ring-0"
-                      />
-                    </div>
-                  )}
-                </div>
+                </button>
+                {priceEditOpen && (
+                  <div className="pb-md flex flex-col gap-sm">
+                    {cartSummary.items.map((item) => (
+                      <div
+                        key={item.menu.id}
+                        className="flex items-center justify-between gap-sm bg-background border border-divider rounded-control px-md py-sm"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-label text-label-md text-on-surface truncate">
+                            {item.menu.name} × {item.qty}
+                          </p>
+                          <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
+                            Harga normal {formatRupiah(item.menu.price)}
+                          </p>
+                        </div>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          aria-label={`Harga khusus ${item.menu.name}`}
+                          value={formatRupiah(item.effectivePrice)}
+                          onChange={(e) =>
+                            setCartItemPrice(item.menu.id, parseRupiahInput(e.target.value))
+                          }
+                          className="w-32 min-h-[44px] px-sm rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
 
-            {/* Simpan transaksi / Menyimpan... */}
-            {phase === 'saving' ? (
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                className="w-full h-[56px] px-lg rounded-control bg-background border border-divider text-on-surface-secondary font-label text-label-lg inline-flex items-center justify-center gap-sm cursor-not-allowed"
-              >
-                <Loader2 className="w-5 h-5 shrink-0 animate-spin" aria-hidden="true" />
-                <span>Menyimpan...</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleSave}
-                className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center transition-colors hover:opacity-95 active:scale-[0.99] cursor-pointer"
-              >
-                Simpan transaksi
-              </button>
-            )}
+              <div>
+                <button
+                  type="button"
+                  aria-expanded={discountOpen}
+                  onClick={() => setDiscountOpen((v) => !v)}
+                  className="w-full min-h-[48px] py-sm flex items-center justify-between gap-md text-on-surface hover:text-primary cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-sm">
+                    <Percent className="w-4 h-4 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                    <span className="font-body text-body-md">
+                      Tambah diskon{discount > 0 ? ` (${formatRupiah(discount)})` : ''}
+                    </span>
+                  </span>
+                  {discountOpen ? (
+                    <ChevronUp className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+                {discountOpen && (
+                  <div className="pb-md">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      aria-label="Nominal diskon"
+                      value={discount > 0 ? formatRupiah(discount) : ''}
+                      onChange={(e) => setDiscount(parseRupiahInput(e.target.value))}
+                      placeholder="Contoh: Rp2.000…"
+                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-amount text-amount-md text-on-surface text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  aria-expanded={noteOpen}
+                  onClick={() => setNoteOpen((v) => !v)}
+                  className="w-full min-h-[48px] py-sm flex items-center justify-between gap-md text-on-surface hover:text-primary cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-sm">
+                    <FileText className="w-4 h-4 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                    <span className="font-body text-body-md">Tambah catatan</span>
+                  </span>
+                  {noteOpen ? (
+                    <ChevronUp className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+                {noteOpen && (
+                  <div className="pb-md">
+                    <input
+                      type="text"
+                      aria-label="Catatan transaksi"
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="Contoh: Sambal dipisah, tanpa kecap…"
+                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
+            >
+              Simpan transaksi
+            </button>
           </>
         )}
       </section>

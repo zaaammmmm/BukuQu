@@ -1,15 +1,25 @@
 import {
+  BusinessProfile,
+  CartItem,
   CustomerDebt,
-  DailyChartPoint,
   ExpenseRecord,
   IngredientItem,
+  InventoryMovement,
   MenuItem,
+  PersistedState,
   SaleTransaction,
   ShoppingItem,
 } from '../types';
+import { formatIndonesianDate, offsetDateKey, toLocalDateKey } from '../utils/format';
 
-export const TODAY_DATE_KEY = '2026-12-07';
-export const YESTERDAY_DATE_KEY = '2026-12-06';
+export const DEFAULT_PROFILE: BusinessProfile = {
+  warungName: 'Warung Bu Tini',
+  businessType: 'Warung makan',
+  ownerName: 'Ibu Tini',
+  phone: '0812-3456-7890',
+  address: 'Jl. Melati No. 14, Yogyakarta',
+  receiptFooter: 'Terima kasih sudah mampir!',
+};
 
 export const INITIAL_MENUS: MenuItem[] = [
   {
@@ -19,8 +29,7 @@ export const INITIAL_MENUS: MenuItem[] = [
     category: 'makanan',
     price: 15000,
     favorite: true,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrDSKUSlx-9t8i1QgExgGSLmfbG89tbk-28IlnS2VhP9-MeFXpDW2Hh8wHx5_7nc-p7uALiZ9TIXIN9P_Og81cWoo0YsXW7s40Y2QvrNQuawyhKY8Synii9qcWOXK7P4C9kSaInK_XVxU_5oSsJwyNT81__6peLhOA_LfiNAQt3PVi3s3cHeL26WtTNIQwdBsWTP_f8OddWyxtLbzyOxuNOUuDdHm5YMvd66_-bZsz_Rt98Q595vRtJIpg',
+    isArchived: false,
   },
   {
     id: 'es-teh-manis',
@@ -29,8 +38,7 @@ export const INITIAL_MENUS: MenuItem[] = [
     category: 'minuman',
     price: 4000,
     favorite: true,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrCuBVMZ5YCTO0ugXF8308JeL4pKm-3cm4Jwvd0N7MvNXvKmc4rCMXyVzwAIo68XuQE87YtleuK-dUqij9-FDiZPwxmiwKt-QOlH_ISqwBIDSNzvtSXKZDZkL0s6JYZwMeb7ydyLE0akdrT9CgD9by1qMMgrSesXdKUum-unj2FJfkF-xHQZfHCVS3Zjw3BKBDYhnT4-IM4Yr3ZjsHh6E648cJ1GfXc0vLQZxiPoI2_aiMnJGQ',
+    isArchived: false,
   },
   {
     id: 'ayam-goreng',
@@ -39,8 +47,7 @@ export const INITIAL_MENUS: MenuItem[] = [
     category: 'lauk',
     price: 12000,
     favorite: true,
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrBsFNhx13AYrevjpGXvvotMH-xk1Ui2HDFgcl87bmsanRVv5ssHJWx4gaLCxURSflx0S49PLpPJyNdjF6MTw9RqkFpPihJJgxtVe9b5uTRZ_dksuj4IzdqpXJx2bMBRN76URm3WCHc_3vgIWQAXTBuj2fXqXBK4Iu5H2WQgSyuBwMceJBdYhCLQS5_UUkt7g8kibaOXWomZV01Jq-agc__k-jG4xpbOCNWn-YCwpybDxRPQmYq94fD-mw',
+    isArchived: false,
   },
   {
     id: 'tempe-mendoan',
@@ -49,6 +56,7 @@ export const INITIAL_MENUS: MenuItem[] = [
     category: 'camilan',
     price: 2000,
     favorite: false,
+    isArchived: false,
   },
   {
     id: 'es-jeruk',
@@ -57,6 +65,16 @@ export const INITIAL_MENUS: MenuItem[] = [
     category: 'minuman',
     price: 5000,
     favorite: false,
+    isArchived: false,
+  },
+  {
+    id: 'nasi-putih',
+    name: 'Nasi Putih',
+    initials: 'NP',
+    category: 'tambahan',
+    price: 5000,
+    favorite: false,
+    isArchived: false,
   },
   {
     id: 'ayam-bakar',
@@ -66,148 +84,255 @@ export const INITIAL_MENUS: MenuItem[] = [
     price: 15000,
     favorite: false,
     outOfStock: true,
+    isArchived: false,
   },
 ];
 
-export const INITIAL_CART = [
+export const INITIAL_CART: CartItem[] = [
   { menuId: 'nasi-goreng', qty: 2 },
   { menuId: 'es-teh-manis', qty: 1 },
 ];
 
-export const INITIAL_TRANSACTIONS: SaleTransaction[] = [
-  {
-    id: 'tx-1',
-    itemsSummary: 'Nasi Goreng, Es Teh Manis',
-    items: [
-      { menuId: 'nasi-goreng', name: 'Nasi Goreng', qty: 1, price: 15000 },
-      { menuId: 'es-teh-manis', name: 'Es Teh Manis', qty: 1, price: 4000 },
-    ],
-    subtotal: 19000,
-    discount: 0,
-    total: 19000,
-    itemCount: 2,
-    method: 'Tunai',
-    cashReceived: 20000,
-    change: 1000,
-    timeLabel: '13:42',
-    dateKey: TODAY_DATE_KEY,
-  },
-  {
-    id: 'tx-2',
-    itemsSummary: 'Ayam Goreng, Nasi Putih, Es Teh Manis',
-    items: [
-      { menuId: 'ayam-goreng', name: 'Ayam Goreng', qty: 1, price: 12000 },
-      { menuId: 'nasi-putih', name: 'Nasi Putih', qty: 1, price: 5000 },
-      { menuId: 'es-teh-manis', name: 'Es Teh Manis', qty: 1, price: 4000 },
-    ],
-    subtotal: 21000,
-    discount: 0,
-    total: 21000,
-    itemCount: 3,
-    method: 'QRIS',
-    timeLabel: '13:18',
-    dateKey: TODAY_DATE_KEY,
-  },
-  {
-    id: 'tx-3',
-    itemsSummary: 'Tempe Mendoan (4), Es Teh Manis',
-    items: [
-      { menuId: 'tempe-mendoan', name: 'Tempe Mendoan', qty: 4, price: 2000 },
-      { menuId: 'es-teh-manis', name: 'Es Teh Manis', qty: 1, price: 4000 },
-    ],
-    subtotal: 12000,
-    discount: 0,
-    total: 12000,
-    itemCount: 5,
-    method: 'Tunai',
-    cashReceived: 15000,
-    change: 3000,
-    timeLabel: '12:55',
-    dateKey: TODAY_DATE_KEY,
-  },
-  {
-    id: 'tx-4',
-    itemsSummary: 'Nasi Goreng (2), Ayam Goreng',
-    items: [
-      { menuId: 'nasi-goreng', name: 'Nasi Goreng', qty: 2, price: 15000 },
-      { menuId: 'ayam-goreng', name: 'Ayam Goreng', qty: 1, price: 12000 },
-    ],
-    subtotal: 42000,
-    discount: 0,
-    total: 42000,
-    itemCount: 3,
-    method: 'Tunai',
-    cashReceived: 50000,
-    change: 8000,
-    timeLabel: '12:10',
-    dateKey: TODAY_DATE_KEY,
-  },
-];
+export function buildDemoTransactions(baseDate: Date = new Date()): SaleTransaction[] {
+  const today = toLocalDateKey(baseDate);
+  const d1 = offsetDateKey(-1, baseDate);
+  const d2 = offsetDateKey(-2, baseDate);
+  const d3 = offsetDateKey(-3, baseDate);
+  const d4 = offsetDateKey(-4, baseDate);
+  const d5 = offsetDateKey(-5, baseDate);
+  const d6 = offsetDateKey(-6, baseDate);
 
-// Baseline aggregates matching Beranda & Laporan Stitch HTML screens
-export const BASELINE_PERIOD_STATS = {
-  todayBaseSales: 450000,
-  todayBaseTxCount: 32,
-  todayBaseExpenses: 182000,
-  todayBaseCashBalance: 1236000,
-  yesterdaySales: 518000,
-  yesterdayTxCount: 36,
-  yesterdayExpenses: 195000,
-  monthSales: 9840000,
-  monthTxCount: 642,
-  monthExpenses: 4215000,
-};
+  return [
+    {
+      id: 'tx-demo-1',
+      itemsSummary: 'Nasi Goreng, Es Teh Manis',
+      items: [
+        { menuId: 'nasi-goreng', name: 'Nasi Goreng', qty: 1, price: 15000 },
+        { menuId: 'es-teh-manis', name: 'Es Teh Manis', qty: 1, price: 4000 },
+      ],
+      subtotal: 19000,
+      discount: 0,
+      total: 19000,
+      itemCount: 2,
+      method: 'Tunai',
+      cashReceived: 20000,
+      change: 1000,
+      timeLabel: '13:42',
+      dateKey: today,
+    },
+    {
+      id: 'tx-demo-2',
+      itemsSummary: 'Ayam Goreng, Nasi Putih, Es Teh Manis',
+      items: [
+        { menuId: 'ayam-goreng', name: 'Ayam Goreng', qty: 1, price: 12000 },
+        { menuId: 'nasi-putih', name: 'Nasi Putih', qty: 1, price: 5000 },
+        { menuId: 'es-teh-manis', name: 'Es Teh Manis', qty: 1, price: 4000 },
+      ],
+      subtotal: 21000,
+      discount: 0,
+      total: 21000,
+      itemCount: 3,
+      method: 'QRIS',
+      timeLabel: '13:18',
+      dateKey: today,
+    },
+    {
+      id: 'tx-demo-3',
+      itemsSummary: 'Tempe Mendoan (4), Es Teh Manis',
+      items: [
+        { menuId: 'tempe-mendoan', name: 'Tempe Mendoan', qty: 4, price: 2000 },
+        { menuId: 'es-teh-manis', name: 'Es Teh Manis', qty: 1, price: 4000 },
+      ],
+      subtotal: 12000,
+      discount: 0,
+      total: 12000,
+      itemCount: 5,
+      method: 'Tunai',
+      cashReceived: 15000,
+      change: 3000,
+      timeLabel: '12:55',
+      dateKey: today,
+    },
+    {
+      id: 'tx-demo-4',
+      itemsSummary: 'Nasi Goreng (2), Ayam Goreng',
+      items: [
+        { menuId: 'nasi-goreng', name: 'Nasi Goreng', qty: 2, price: 15000 },
+        { menuId: 'ayam-goreng', name: 'Ayam Goreng', qty: 1, price: 12000 },
+      ],
+      subtotal: 42000,
+      discount: 0,
+      total: 42000,
+      itemCount: 3,
+      method: 'Tunai',
+      cashReceived: 50000,
+      change: 8000,
+      timeLabel: '12:10',
+      dateKey: today,
+    },
+    {
+      id: 'tx-demo-5',
+      itemsSummary: 'Nasi Goreng (4), Ayam Goreng (2), Es Teh Manis (4)',
+      items: [
+        { menuId: 'nasi-goreng', name: 'Nasi Goreng', qty: 4, price: 15000 },
+        { menuId: 'ayam-goreng', name: 'Ayam Goreng', qty: 2, price: 12000 },
+        { menuId: 'es-teh-manis', name: 'Es Teh Manis', qty: 4, price: 4000 },
+      ],
+      subtotal: 100000,
+      discount: 0,
+      total: 100000,
+      itemCount: 10,
+      method: 'Tunai',
+      cashReceived: 100000,
+      change: 0,
+      timeLabel: '18:20',
+      dateKey: d1,
+    },
+    {
+      id: 'tx-demo-6',
+      itemsSummary: 'Nasi Goreng (6), Es Jeruk (4)',
+      items: [
+        { menuId: 'nasi-goreng', name: 'Nasi Goreng', qty: 6, price: 15000 },
+        { menuId: 'es-jeruk', name: 'Es Jeruk', qty: 4, price: 5000 },
+      ],
+      subtotal: 110000,
+      discount: 0,
+      total: 110000,
+      itemCount: 10,
+      method: 'QRIS',
+      timeLabel: '13:05',
+      dateKey: d2,
+    },
+    {
+      id: 'tx-demo-7',
+      itemsSummary: 'Ayam Goreng (4), Nasi Putih (4), Es Teh Manis (4)',
+      items: [
+        { menuId: 'ayam-goreng', name: 'Ayam Goreng', qty: 4, price: 12000 },
+        { menuId: 'nasi-putih', name: 'Nasi Putih', qty: 4, price: 5000 },
+        { menuId: 'es-teh-manis', name: 'Es Teh Manis', qty: 4, price: 4000 },
+      ],
+      subtotal: 84000,
+      discount: 0,
+      total: 84000,
+      itemCount: 12,
+      method: 'Tunai',
+      cashReceived: 100000,
+      change: 16000,
+      timeLabel: '12:40',
+      dateKey: d3,
+    },
+    {
+      id: 'tx-demo-8',
+      itemsSummary: 'Nasi Goreng (5), Tempe Mendoan (6)',
+      items: [
+        { menuId: 'nasi-goreng', name: 'Nasi Goreng', qty: 5, price: 15000 },
+        { menuId: 'tempe-mendoan', name: 'Tempe Mendoan', qty: 6, price: 2000 },
+      ],
+      subtotal: 87000,
+      discount: 0,
+      total: 87000,
+      itemCount: 11,
+      method: 'Transfer',
+      timeLabel: '19:15',
+      dateKey: d4,
+    },
+    {
+      id: 'tx-demo-9',
+      itemsSummary: 'Nasi Goreng (4), Es Teh Manis (5)',
+      items: [
+        { menuId: 'nasi-goreng', name: 'Nasi Goreng', qty: 4, price: 15000 },
+        { menuId: 'es-teh-manis', name: 'Es Teh Manis', qty: 5, price: 4000 },
+      ],
+      subtotal: 80000,
+      discount: 0,
+      total: 80000,
+      itemCount: 9,
+      method: 'Tunai',
+      cashReceived: 100000,
+      change: 20000,
+      timeLabel: '14:10',
+      dateKey: d5,
+    },
+    {
+      id: 'tx-demo-10',
+      itemsSummary: 'Ayam Goreng (3), Nasi Putih (3), Es Jeruk (3)',
+      items: [
+        { menuId: 'ayam-goreng', name: 'Ayam Goreng', qty: 3, price: 12000 },
+        { menuId: 'nasi-putih', name: 'Nasi Putih', qty: 3, price: 5000 },
+        { menuId: 'es-jeruk', name: 'Es Jeruk', qty: 3, price: 5000 },
+      ],
+      subtotal: 66000,
+      discount: 0,
+      total: 66000,
+      itemCount: 9,
+      method: 'Tunai',
+      cashReceived: 70000,
+      change: 4000,
+      timeLabel: '11:50',
+      dateKey: d6,
+    },
+  ];
+}
 
-export const INITIAL_WEEKLY_CHART: DailyChartPoint[] = [
-  { dayShort: 'Sel', dayFull: 'Selasa, 1 Des', sales: 372000, prevSales: 380000, txCount: 25 },
-  { dayShort: 'Rab', dayFull: 'Rabu, 2 Des', sales: 428000, prevSales: 410000, txCount: 29 },
-  { dayShort: 'Kam', dayFull: 'Kamis, 3 Des', sales: 405500, prevSales: 360000, txCount: 28 },
-  { dayShort: 'Jum', dayFull: 'Jumat, 4 Des', sales: 479000, prevSales: 438000, txCount: 33 },
-  { dayShort: 'Sab', dayFull: 'Sabtu, 5 Des', sales: 612000, prevSales: 530000, txCount: 41 },
-  { dayShort: 'Min', dayFull: 'Minggu, 6 Des', sales: 518000, prevSales: 472000, txCount: 36 },
-  { dayShort: 'Hari ini', dayFull: 'Senin, 7 Des', sales: 450000, prevSales: 420000, txCount: 32, isToday: true },
-];
+export function buildDemoExpenses(baseDate: Date = new Date()): ExpenseRecord[] {
+  const today = toLocalDateKey(baseDate);
+  const d1 = offsetDateKey(-1, baseDate);
+  const d3 = offsetDateKey(-3, baseDate);
 
-export const INITIAL_EXPENSES: ExpenseRecord[] = [
-  {
-    id: 'exp-1',
-    purpose: 'beli-bahan',
-    amount: 144000,
-    category: 'Bahan baku',
-    method: 'Tunai',
-    dateKey: TODAY_DATE_KEY,
-    dateLabel: 'Hari ini, 06.30',
-    note: 'Belanja pasar pagi (beras, ayam, bumbu)',
-    supplier: 'Pasar Induk',
-  },
-  {
-    id: 'exp-2',
-    purpose: 'biaya-usaha',
-    amount: 38000,
-    category: 'Gas',
-    method: 'Tunai',
-    dateKey: TODAY_DATE_KEY,
-    dateLabel: 'Hari ini, 08.15',
-    note: '2 tabung gas elpiji 3 kg',
-    supplier: 'Warung Pak RT',
-  },
-];
-
-export const BASELINE_WEEKLY_EXPENSE_CATEGORIES: { category: string; amount: number }[] = [
-  { category: 'Bahan baku', amount: 820000 },
-  { category: 'Gas', amount: 210000 },
-  { category: 'Listrik', amount: 145000 },
-  { category: 'Sewa', amount: 120000 },
-  { category: 'Lainnya', amount: 107000 },
-];
+  return [
+    {
+      id: 'exp-demo-1',
+      purpose: 'beli-bahan',
+      amount: 144000,
+      category: 'Bahan baku',
+      method: 'Tunai',
+      dateKey: today,
+      dateLabel: 'Hari ini, 06.30',
+      note: 'Belanja pasar pagi (beras, ayam, bumbu)',
+      supplier: 'Pasar Induk',
+    },
+    {
+      id: 'exp-demo-2',
+      purpose: 'biaya-usaha',
+      amount: 38000,
+      category: 'Gas',
+      method: 'Tunai',
+      dateKey: today,
+      dateLabel: 'Hari ini, 08.15',
+      note: '2 tabung gas elpiji 3 kg',
+      supplier: 'Warung Pak RT',
+    },
+    {
+      id: 'exp-demo-3',
+      purpose: 'biaya-usaha',
+      amount: 45000,
+      category: 'Listrik',
+      method: 'Tunai',
+      dateKey: d1,
+      dateLabel: 'Kemarin, 16.00',
+      note: 'Token listrik warung',
+    },
+    {
+      id: 'exp-demo-4',
+      purpose: 'beli-bahan',
+      amount: 95000,
+      category: 'Bahan baku',
+      method: 'Tunai',
+      dateKey: d3,
+      dateLabel: '3 hari lalu, 07.00',
+      note: 'Minyak goreng & telur',
+      supplier: 'Agen Pak Budi',
+    },
+  ];
+}
 
 export const INITIAL_INGREDIENTS: IngredientItem[] = [
-  { id: 'telur', name: 'Telur', stock: 8, minStock: 20, unit: 'butir', suggestedRestock: 20 },
-  { id: 'beras', name: 'Beras', stock: 12, minStock: 5, unit: 'kg', suggestedRestock: 10 },
-  { id: 'minyak-goreng', name: 'Minyak goreng', stock: 3, minStock: 5, unit: 'liter', suggestedRestock: 5 },
-  { id: 'cabai-rawit', name: 'Cabai rawit', stock: 450, minStock: 250, unit: 'gram', suggestedRestock: 500 },
-  { id: 'kecap-manis', name: 'Kecap manis', stock: 5, minStock: 3, unit: 'botol', suggestedRestock: 3 },
-  { id: 'gas-elpiji', name: 'Gas Elpiji 3 kg', stock: 1, minStock: 2, unit: 'tabung', suggestedRestock: 2 },
+  { id: 'telur', name: 'Telur', stock: 8, minStock: 20, unit: 'butir', suggestedRestock: 20, lastPurchasePrice: 2200, isActive: true },
+  { id: 'beras', name: 'Beras', stock: 12, minStock: 5, unit: 'kg', suggestedRestock: 10, lastPurchasePrice: 14500, isActive: true },
+  { id: 'minyak-goreng', name: 'Minyak goreng', stock: 3, minStock: 5, unit: 'liter', suggestedRestock: 5, lastPurchasePrice: 18000, isActive: true },
+  { id: 'cabai-rawit', name: 'Cabai rawit', stock: 450, minStock: 250, unit: 'gram', suggestedRestock: 500, lastPurchasePrice: 80, isActive: true },
+  { id: 'kecap-manis', name: 'Kecap manis', stock: 5, minStock: 3, unit: 'botol', suggestedRestock: 3, lastPurchasePrice: 15000, isActive: true },
+  { id: 'gas-elpiji', name: 'Gas Elpiji 3 kg', stock: 1, minStock: 2, unit: 'tabung', suggestedRestock: 2, lastPurchasePrice: 19000, isActive: true },
 ];
 
 export const INITIAL_SHOPPING_ITEMS: ShoppingItem[] = [
@@ -256,7 +381,7 @@ export const INITIAL_DEBTS: CustomerDebt[] = [
     originalAmount: 85000,
     remainingAmount: 85000,
     status: 'belum-dibayar',
-    dueDateLabel: 'Jatuh tempo 10 Des',
+    dueDateLabel: 'Jatuh tempo 3 hari lagi',
     note: 'Pesanan makan siang bengkel',
     history: [],
   },
@@ -267,9 +392,7 @@ export const INITIAL_DEBTS: CustomerDebt[] = [
     remainingAmount: 50000,
     status: 'dibayar-sebagian',
     note: 'Nasi kotak arisan RT',
-    history: [
-      { id: 'dh-1', dateLabel: '5 Des, 16:00', amount: 50000, method: 'Tunai' },
-    ],
+    history: [{ id: 'dh-1', dateLabel: '2 hari lalu, 16:00', amount: 50000, method: 'Tunai' }],
   },
   {
     id: 'debt-3',
@@ -286,52 +409,106 @@ export const INITIAL_DEBTS: CustomerDebt[] = [
     originalAmount: 45000,
     remainingAmount: 0,
     status: 'lunas',
-    paidDateLabel: 'Lunas 6 Des',
-    history: [{ id: 'dh-p1', dateLabel: '6 Des, 14:10', amount: 45000, method: 'Tunai' }],
-  },
-  {
-    id: 'debt-paid-2',
-    customerName: 'Ibu Sari',
-    originalAmount: 62000,
-    remainingAmount: 0,
-    status: 'lunas',
-    paidDateLabel: 'Lunas 5 Des',
-    history: [{ id: 'dh-p2', dateLabel: '5 Des, 11:30', amount: 62000, method: 'QRIS' }],
-  },
-  {
-    id: 'debt-paid-3',
-    customerName: 'Mas Riko',
-    originalAmount: 30000,
-    remainingAmount: 0,
-    status: 'lunas',
-    paidDateLabel: 'Lunas 4 Des',
-    history: [{ id: 'dh-p3', dateLabel: '4 Des, 18:20', amount: 30000, method: 'Tunai' }],
-  },
-  {
-    id: 'debt-paid-4',
-    customerName: 'Mbak Yuni',
-    originalAmount: 54000,
-    remainingAmount: 0,
-    status: 'lunas',
-    paidDateLabel: 'Lunas 3 Des',
-    history: [{ id: 'dh-p4', dateLabel: '3 Des, 13:05', amount: 54000, method: 'Transfer' }],
-  },
-  {
-    id: 'debt-paid-5',
-    customerName: 'Pak Hendra',
-    originalAmount: 75000,
-    remainingAmount: 0,
-    status: 'lunas',
-    paidDateLabel: 'Lunas 2 Des',
-    history: [{ id: 'dh-p5', dateLabel: '2 Des, 19:00', amount: 75000, method: 'Tunai' }],
-  },
-  {
-    id: 'debt-paid-6',
-    customerName: 'Bu Wati',
-    originalAmount: 38000,
-    remainingAmount: 0,
-    status: 'lunas',
-    paidDateLabel: 'Lunas 1 Des',
-    history: [{ id: 'dh-p6', dateLabel: '1 Des, 15:40', amount: 38000, method: 'Tunai' }],
+    paidDateLabel: 'Lunas kemarin',
+    history: [{ id: 'dh-p1', dateLabel: 'Kemarin, 14:10', amount: 45000, method: 'Tunai' }],
   },
 ];
+
+export function buildDemoInventoryMovements(baseDate: Date = new Date()): InventoryMovement[] {
+  const today = toLocalDateKey(baseDate);
+  const iso = baseDate.toISOString();
+  return [
+    {
+      id: 'mov-demo-1',
+      ingredientId: 'beras',
+      ingredientName: 'Beras',
+      type: 'PURCHASE',
+      quantityDelta: 10,
+      balanceAfter: 12,
+      unit: 'kg',
+      unitCost: 14500,
+      referenceId: 'exp-demo-1',
+      reason: 'Belanja pasar pagi (Pasar Induk)',
+      occurredAt: iso,
+      dateKey: today,
+    },
+  ];
+}
+
+export function createDemoPersistedState(now: Date = new Date()): PersistedState {
+  const today = toLocalDateKey(now);
+  const weekAgo = offsetDateKey(-6, now);
+  return {
+    schemaVersion: 1,
+    hasCompletedOnboarding: true,
+    warungName: 'Warung Bu Tini',
+    profile: DEFAULT_PROFILE,
+    initialCashBalance: 1100000,
+    dateDisplay: formatIndonesianDate(now),
+    lastBackupLabel: 'Cadangan terakhir: Belum ada',
+    hasBackedUp: false,
+    lastBackupDateText: '-',
+    menus: INITIAL_MENUS,
+    recipes: [],
+    cart: INITIAL_CART,
+    transactions: buildDemoTransactions(now),
+    expenses: buildDemoExpenses(now),
+    ingredients: INITIAL_INGREDIENTS,
+    inventoryMovements: buildDemoInventoryMovements(now),
+    shoppingItems: INITIAL_SHOPPING_ITEMS,
+    debts: INITIAL_DEBTS,
+    closings: [],
+    cashMovements: [],
+    customStartDate: weekAgo,
+    customEndDate: today,
+    customRangeLabel: `${weekAgo} s/d ${today}`,
+  };
+}
+
+export function createFreshPersistedState(params: {
+  warungName: string;
+  businessType: string;
+  ownerName: string;
+  phone?: string;
+  address?: string;
+  initialCashBalance: number;
+  now?: Date;
+}): PersistedState {
+  const now = params.now || new Date();
+  const today = toLocalDateKey(now);
+  const weekAgo = offsetDateKey(-6, now);
+  const cleanName = params.warungName.trim() || 'Warung Saya';
+
+  return {
+    schemaVersion: 1,
+    hasCompletedOnboarding: true,
+    warungName: cleanName,
+    profile: {
+      warungName: cleanName,
+      businessType: params.businessType || 'Warung makan',
+      ownerName: params.ownerName.trim() || 'Pemilik',
+      phone: (params.phone || '').trim(),
+      address: (params.address || '').trim(),
+      receiptFooter: 'Terima kasih sudah mampir!',
+    },
+    initialCashBalance: Math.max(0, Math.round(params.initialCashBalance || 0)),
+    dateDisplay: formatIndonesianDate(now),
+    lastBackupLabel: 'Belum pernah dicadangkan',
+    hasBackedUp: false,
+    lastBackupDateText: '-',
+    menus: [],
+    recipes: [],
+    cart: [],
+    transactions: [],
+    expenses: [],
+    ingredients: [],
+    inventoryMovements: [],
+    shoppingItems: [],
+    debts: [],
+    closings: [],
+    cashMovements: [],
+    customStartDate: weekAgo,
+    customEndDate: today,
+    customRangeLabel: `${weekAgo} s/d ${today}`,
+  };
+}

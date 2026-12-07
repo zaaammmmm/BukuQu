@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
 import { ExpensePurpose, PaymentMethod } from '../types';
-import { formatRupiah, formatShortTime, parseRupiahInput } from '../utils/format';
+import { formatRupiah, formatShortTime, offsetDateKey, parseRupiahInput, toLocalDateKey } from '../utils/format';
 
 export const CatatPengeluaranScreen: React.FC = () => {
   const { state, navigate, recordExpense, showToast } = useBukuQu();
@@ -27,7 +27,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
   const [category, setCategory] = useState<string>('Gas');
   const [method, setMethod] = useState<Exclude<PaymentMethod, 'Utang'>>('Tunai');
   const [dateChoice, setDateChoice] = useState<'hari-ini' | 'kemarin' | 'kustom'>('hari-ini');
-  const [customDate, setCustomDate] = useState('2026-12-07');
+  const [customDate, setCustomDate] = useState(() => toLocalDateKey());
   const [note, setNote] = useState('');
   const [supplierOpen, setSupplierOpen] = useState(false);
   const [supplier, setSupplier] = useState('');
@@ -79,6 +79,13 @@ export const CatatPengeluaranScreen: React.FC = () => {
         ? 'Tercatat: Kemarin'
         : `Tercatat: ${customDate}`;
 
+  const resolvedDateKey =
+    dateChoice === 'hari-ini'
+      ? toLocalDateKey()
+      : dateChoice === 'kemarin'
+        ? offsetDateKey(-1)
+        : customDate;
+
   const handleSubmit = () => {
     setTouched(true);
     if (amount <= 0) {
@@ -90,6 +97,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
       amount,
       category,
       method,
+      dateKey: resolvedDateKey,
       dateLabel: recordedTimeText.replace('Tercatat: ', ''),
       note: note.trim() || category,
       supplier: supplier.trim() || undefined,
@@ -99,14 +107,14 @@ export const CatatPengeluaranScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header Task Flow */}
-      <header className="bg-primary text-on-primary px-lg pt-lg pb-xl lg:rounded-b-surface flex items-center gap-sm">
+      <header className="bg-primary text-on-primary px-lg pt-lg pb-xl rounded-b-surface flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('beranda')}
-          aria-label="Kembali"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+          aria-label="Kembali ke Beranda"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
@@ -352,6 +360,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
           <div>
             <button
               type="button"
+              aria-expanded={supplierOpen}
               onClick={() => setSupplierOpen((v) => !v)}
               className="w-full min-h-[48px] px-lg py-md flex items-center justify-between gap-md text-on-surface hover:bg-primary-soft cursor-pointer"
             >
@@ -444,11 +453,11 @@ export const CatatPengeluaranScreen: React.FC = () => {
 
       {/* Sticky bottom primary button (mobile) */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
-        <div className="w-full max-w-[430px] bg-surface border-t border-divider shadow-[0_-2px_12px_rgba(32,43,36,0.08)] px-lg py-md pointer-events-auto">
+        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg pt-md pb-[calc(16px+env(safe-area-inset-bottom))] pointer-events-auto">
           <button
             type="button"
             onClick={handleSubmit}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center transition-colors hover:opacity-95 active:scale-[0.99] cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
           >
             Simpan pengeluaran
           </button>

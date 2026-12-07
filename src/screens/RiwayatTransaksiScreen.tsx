@@ -1,15 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Clock, Search, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Clock, Receipt, Search, XCircle } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
-import { PaymentMethod } from '../types';
+import { ExpensePurpose, PaymentMethod } from '../types';
 import { formatRupiah } from '../utils/format';
 
 type FilterType = 'semua' | PaymentMethod | 'dibatalkan';
+type ExpenseFilterType = 'semua' | ExpensePurpose;
 
 export const RiwayatTransaksiScreen: React.FC = () => {
   const { state, navigate, openModal } = useBukuQu();
+  const [recordMode, setRecordMode] = useState<'penjualan' | 'pengeluaran'>('penjualan');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<FilterType>('semua');
+  const [expFilter, setExpFilter] = useState<ExpenseFilterType>('semua');
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -28,9 +31,24 @@ export const RiwayatTransaksiScreen: React.FC = () => {
     });
   }, [state.transactions, filter, search]);
 
+  const filteredExpenses = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return state.expenses.filter((exp) => {
+      const matchesFilter = expFilter === 'semua' || exp.purpose === expFilter;
+      const matchesQuery =
+        !q ||
+        exp.category.toLowerCase().includes(q) ||
+        exp.note.toLowerCase().includes(q) ||
+        (exp.supplier && exp.supplier.toLowerCase().includes(q));
+      return matchesFilter && matchesQuery;
+    });
+  }, [state.expenses, expFilter, search]);
+
   const activeTotal = filtered
     .filter((t) => !t.voided)
     .reduce((sum, t) => sum + t.total, 0);
+
+  const expenseTotal = filteredExpenses.reduce((sum, e) => sum + e.amount, 0);
 
   const filterChips: { id: FilterType; label: string }[] = [
     { id: 'semua', label: 'Semua' },
@@ -41,15 +59,23 @@ export const RiwayatTransaksiScreen: React.FC = () => {
     { id: 'dibatalkan', label: 'Dibatalkan' },
   ];
 
+  const expChips: { id: ExpenseFilterType; label: string }[] = [
+    { id: 'semua', label: 'Semua' },
+    { id: 'biaya-usaha', label: 'Biaya usaha' },
+    { id: 'beli-bahan', label: 'Beli bahan' },
+    { id: 'ambil-pribadi', label: 'Ambil pribadi' },
+    { id: 'tambah-modal', label: 'Tambah modal' },
+  ];
+
   return (
-    <div className="w-full max-w-[430px] lg:max-w-4xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-4xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-lg pb-[44px] lg:rounded-b-surface flex items-center gap-sm">
+        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('lainnya')}
             aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
@@ -60,108 +86,213 @@ export const RiwayatTransaksiScreen: React.FC = () => {
         </div>
 
         <div className="px-lg lg:px-xl -mt-[24px]">
-          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary">
+          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
             <Search className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari menu atau nama pelanggan"
+              placeholder="Cari menu atau nama pelanggan…"
               aria-label="Cari transaksi"
-              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:ring-0 focus:outline-none"
+              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:outline-none"
             />
           </label>
         </div>
       </header>
 
       <main className="px-lg lg:px-xl pt-lg flex flex-col gap-lg">
-        {/* Filter chips */}
+        {/* Toggle Penjualan / Pengeluaran */}
         <div
-          className="flex items-center gap-sm overflow-x-auto no-scrollbar py-xs"
+          className="bg-surface border border-divider rounded-control p-xs grid grid-cols-2 gap-xs max-w-sm"
           role="group"
-          aria-label="Filter riwayat transaksi"
+          aria-label="Jenis catatan riwayat"
         >
-          {filterChips.map((chip) => {
-            const active = filter === chip.id;
-            return (
-              <button
-                key={chip.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFilter(chip.id)}
-                className={`min-h-[44px] px-lg rounded-control font-label text-label-md whitespace-nowrap shrink-0 border cursor-pointer ${
-                  active
-                    ? 'bg-primary-soft border-primary text-primary'
-                    : 'bg-surface border-divider text-on-surface hover:bg-primary-soft'
-                }`}
-              >
-                {chip.label}
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            aria-pressed={recordMode === 'penjualan'}
+            onClick={() => setRecordMode('penjualan')}
+            className={`min-h-[44px] px-md rounded-control font-label text-label-md cursor-pointer ${
+              recordMode === 'penjualan'
+                ? 'bg-primary-soft border border-primary text-primary'
+                : 'text-on-surface hover:bg-primary-soft'
+            }`}
+          >
+            Penjualan ({state.transactions.length})
+          </button>
+          <button
+            type="button"
+            aria-pressed={recordMode === 'pengeluaran'}
+            onClick={() => setRecordMode('pengeluaran')}
+            className={`min-h-[44px] px-md rounded-control font-label text-label-md cursor-pointer ${
+              recordMode === 'pengeluaran'
+                ? 'bg-primary-soft border border-primary text-primary'
+                : 'text-on-surface hover:bg-primary-soft'
+            }`}
+          >
+            Pengeluaran &amp; Kas ({state.expenses.length})
+          </button>
         </div>
 
-        {/* Ringkasan */}
-        <div className="bg-primary-soft rounded-surface px-lg py-md flex items-center justify-between gap-md">
-          <span className="font-label text-label-md text-on-primary-soft tabular-nums">
-            {filtered.length} transaksi ditampilkan
-          </span>
-          <span className="font-amount text-amount-lg text-primary tabular-nums">
-            {formatRupiah(activeTotal)}
-          </span>
-        </div>
+        {recordMode === 'penjualan' ? (
+          <>
+            {/* Filter chips */}
+            <div
+              className="flex items-center gap-sm overflow-x-auto no-scrollbar py-xs"
+              role="group"
+              aria-label="Filter riwayat transaksi"
+            >
+              {filterChips.map((chip) => {
+                const active = filter === chip.id;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilter(chip.id)}
+                    className={`min-h-[44px] px-lg rounded-control font-label text-label-md whitespace-nowrap shrink-0 border cursor-pointer ${
+                      active
+                        ? 'bg-primary-soft border-primary text-primary'
+                        : 'bg-surface border-divider text-on-surface hover:bg-primary-soft'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
 
-        {/* Daftar transaksi */}
-        <section aria-label="Daftar riwayat transaksi">
-          <div className="bg-surface border border-divider rounded-surface overflow-hidden">
-            {filtered.length === 0 ? (
-              <div className="p-xl text-center font-body text-body-md text-on-surface-secondary">
-                Belum ada transaksi yang sesuai filter ini.
+            {/* Ringkasan */}
+            <div className="bg-primary-soft rounded-surface px-lg py-md flex items-center justify-between gap-md">
+              <span className="font-label text-label-md text-on-primary-soft tabular-nums">
+                {filtered.length} transaksi ditampilkan
+              </span>
+              <span className="font-amount text-amount-lg text-primary tabular-nums">
+                {formatRupiah(activeTotal)}
+              </span>
+            </div>
+
+            {/* Daftar transaksi */}
+            <section aria-label="Daftar riwayat transaksi">
+              <div className="bg-surface border border-divider rounded-surface overflow-hidden">
+                {filtered.length === 0 ? (
+                  <div className="p-xl text-center font-body text-body-md text-on-surface-secondary">
+                    Belum ada transaksi yang sesuai filter ini.
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-divider">
+                    {filtered.map((tx) => (
+                      <li key={tx.id}>
+                        <button
+                          type="button"
+                          onClick={() => openModal({ type: 'detail-transaksi', txId: tx.id })}
+                          className={`w-full text-left px-lg py-md min-h-[64px] flex items-start justify-between gap-md hover:bg-primary-soft transition-colors cursor-pointer ${
+                            tx.voided ? 'opacity-60' : ''
+                          }`}
+                        >
+                          <div className="flex items-start gap-md min-w-0">
+                            {tx.voided ? (
+                              <XCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" aria-hidden="true" />
+                            ) : tx.method === 'Utang' ? (
+                              <Clock className="w-5 h-5 text-on-warning shrink-0 mt-0.5" aria-hidden="true" />
+                            ) : (
+                              <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" aria-hidden="true" />
+                            )}
+                            <div className="flex flex-col gap-xs min-w-0">
+                              <p
+                                className={`font-body text-body-md text-on-surface ${
+                                  tx.voided ? 'line-through' : ''
+                                }`}
+                              >
+                                {tx.itemsSummary}
+                              </p>
+                              <p className="font-label text-label-sm text-on-surface-secondary">
+                                {tx.dateKey}, {tx.timeLabel} · {tx.method}
+                                {tx.customerName ? ` (${tx.customerName})` : ''}
+                                {tx.voided ? ' · Dibatalkan' : ''}
+                              </p>
+                            </div>
+                          </div>
+                          <p className="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0">
+                            {formatRupiah(tx.total)}
+                          </p>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            ) : (
-              <ul className="divide-y divide-divider">
-                {filtered.map((tx) => (
-                  <li key={tx.id}>
-                    <button
-                      type="button"
-                      onClick={() => openModal({ type: 'detail-transaksi', txId: tx.id })}
-                      className={`w-full text-left px-lg py-md min-h-[64px] flex items-start justify-between gap-md hover:bg-primary-soft transition-colors cursor-pointer ${
-                        tx.voided ? 'opacity-60' : ''
-                      }`}
-                    >
-                      <div className="flex items-start gap-md min-w-0">
-                        {tx.voided ? (
-                          <XCircle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
-                        ) : tx.method === 'Utang' ? (
-                          <Clock className="w-5 h-5 text-on-warning shrink-0 mt-0.5" />
-                        ) : (
-                          <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
-                        )}
-                        <div className="flex flex-col gap-xs min-w-0">
-                          <p
-                            className={`font-body text-body-md text-on-surface ${
-                              tx.voided ? 'line-through' : ''
-                            }`}
-                          >
-                            {tx.itemsSummary}
-                          </p>
-                          <p className="font-label text-label-sm text-on-surface-secondary">
-                            {tx.timeLabel} · {tx.method}
-                            {tx.customerName ? ` (${tx.customerName})` : ''}
-                            {tx.voided ? ' · Dibatalkan' : ''}
-                          </p>
+            </section>
+          </>
+        ) : (
+          <>
+            <div
+              className="flex items-center gap-sm overflow-x-auto no-scrollbar py-xs"
+              role="group"
+              aria-label="Filter riwayat pengeluaran"
+            >
+              {expChips.map((chip) => {
+                const active = expFilter === chip.id;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setExpFilter(chip.id)}
+                    className={`min-h-[44px] px-lg rounded-control font-label text-label-md whitespace-nowrap shrink-0 border cursor-pointer ${
+                      active
+                        ? 'bg-primary-soft border-primary text-primary'
+                        : 'bg-surface border-divider text-on-surface hover:bg-primary-soft'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="bg-primary-soft rounded-surface px-lg py-md flex items-center justify-between gap-md">
+              <span className="font-label text-label-md text-on-primary-soft tabular-nums">
+                {filteredExpenses.length} catatan ditampilkan
+              </span>
+              <span className="font-amount text-amount-lg text-primary tabular-nums">
+                {formatRupiah(expenseTotal)}
+              </span>
+            </div>
+
+            <section aria-label="Daftar pengeluaran">
+              <div className="bg-surface border border-divider rounded-surface overflow-hidden">
+                {filteredExpenses.length === 0 ? (
+                  <div className="p-xl text-center font-body text-body-md text-on-surface-secondary">
+                    Belum ada catatan pengeluaran yang sesuai filter ini.
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-divider">
+                    {filteredExpenses.map((exp) => (
+                      <li
+                        key={exp.id}
+                        className="px-lg py-md min-h-[64px] flex items-start justify-between gap-md"
+                      >
+                        <div className="flex items-start gap-md min-w-0">
+                          <Receipt className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                          <div className="flex flex-col gap-xs min-w-0">
+                            <p className="font-body text-body-md text-on-surface">{exp.note}</p>
+                            <p className="font-label text-label-sm text-on-surface-secondary">
+                              {exp.dateKey} · {exp.category} · {exp.method}
+                              {exp.supplier ? ` · ${exp.supplier}` : ''}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <p className="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0">
-                        {formatRupiah(tx.total)}
-                      </p>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
+                        <p className="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0">
+                          {formatRupiah(exp.amount)}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
+          </>
+        )}
       </main>
     </div>
   );

@@ -1,0 +1,20 @@
+{
+  "name": "BukuQu — Catatan Warung",
+  "short_name": "BukuQu",
+  "description": "Aplikasi pencatatan kas, penjualan harian, stok bahan, dan laporan UMKM kuliner offline-first.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#006437",
+  "background_color": "#F8FAF8",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/src/assets/images/bukuqu_icon_512_1796629910188.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

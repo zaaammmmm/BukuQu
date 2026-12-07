@@ -20,14 +20,14 @@ export const HitungStokScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header Task Flow */}
-      <header className="bg-primary text-on-primary px-lg pt-md pb-lg lg:rounded-b-surface flex items-center gap-sm">
+      <header className="bg-primary text-on-primary px-lg pt-md pb-lg rounded-b-surface flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('stok')}
           aria-label="Kembali ke Stok bahan"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
@@ -141,11 +141,11 @@ export const HitungStokScreen: React.FC = () => {
 
       {/* Mobile Sticky CTA */}
       <footer className="lg:hidden fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
-        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg py-md pointer-events-auto">
+        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg pt-md pb-[calc(16px+env(safe-area-inset-bottom))] pointer-events-auto">
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:opacity-95 transition-colors cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm cursor-pointer"
           >
             Simpan hasil hitungan
           </button>

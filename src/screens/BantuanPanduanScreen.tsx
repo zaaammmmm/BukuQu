@@ -70,33 +70,33 @@ export const BantuanPanduanScreen: React.FC = () => {
   }, [search]);
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-4xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-4xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-lg pb-[44px] lg:rounded-b-surface flex items-center gap-sm">
+        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('lainnya')}
             aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
           <div className="flex flex-col">
             <p className="font-label text-label-sm text-primary-soft">Lainnya</p>
-            <h1 className="font-headline text-headline-lg text-on-primary">Bantuan & panduan</h1>
+            <h1 className="font-headline text-headline-lg text-on-primary">Bantuan &amp; panduan</h1>
           </div>
         </div>
 
         <div className="px-lg lg:px-xl -mt-[24px]">
-          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary">
+          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
             <Search className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari pertanyaan atau panduan"
+              placeholder="Cari pertanyaan atau panduan…"
               aria-label="Cari pertanyaan"
-              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:ring-0 focus:outline-none"
+              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:outline-none"
             />
           </label>
         </div>

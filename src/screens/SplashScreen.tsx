@@ -9,7 +9,7 @@ export const SplashScreen: React.FC = () => {
   const [imgErr, setImgErr] = useState(false);
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-lg mx-auto min-h-screen flex flex-col justify-between bg-primary text-on-primary px-xl py-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-lg mx-auto min-h-dvh flex flex-col justify-between bg-primary text-on-primary px-xl py-2xl">
       <div />
 
       <div className="flex flex-col items-center text-center gap-lg">
@@ -27,7 +27,7 @@ export const SplashScreen: React.FC = () => {
         )}
 
         <div className="flex flex-col gap-xs">
-          <h1 className="font-headline text-[32px] leading-[40px] font-bold text-on-primary tracking-tight">
+          <h1 className="font-headline text-[26px] leading-[34px] font-bold text-on-primary tracking-tight">
             BukuQu
           </h1>
           <p className="font-body text-body-md text-primary-soft">

@@ -2,6 +2,7 @@
 
 @theme {
   --color-primary: #006437;
+  --color-primary-hover: #00522D;
   --color-on-primary: #FFFFFF;
   --color-primary-soft: #E8F3EC;
   --color-on-primary-soft: #202B24;
@@ -27,47 +28,108 @@
   --spacing-xl: 24px;
   --spacing-2xl: 32px;
 
-  --font-headline: "Poppins", sans-serif;
-  --font-title: "Poppins", sans-serif;
-  --font-body: "Poppins", sans-serif;
-  --font-amount: "Poppins", sans-serif;
-  --font-label: "Poppins", sans-serif;
+  --font-headline: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-title: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-body: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-amount: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-label: "Poppins", system-ui, -apple-system, sans-serif;
 
-  --text-headline-lg: 22px;
-  --text-headline-lg--line-height: 28px;
-  --text-headline-lg--font-weight: 600;
+  --text-headline-lg: 20px;
+  --text-headline-lg--line-height: 26px;
+  --text-headline-lg--font-weight: 700;
 
-  --text-headline-md: 18px;
-  --text-headline-md--line-height: 24px;
+  --text-headline-md: 16px;
+  --text-headline-md--line-height: 22px;
   --text-headline-md--font-weight: 600;
 
-  --text-title-md: 16px;
-  --text-title-md--line-height: 22px;
+  --text-title-md: 14px;
+  --text-title-md--line-height: 20px;
   --text-title-md--font-weight: 600;
 
-  --text-body-md: 16px;
-  --text-body-md--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
   --text-body-md--font-weight: 400;
 
-  --text-amount-lg: 18px;
+  --text-amount-lg: 17px;
   --text-amount-lg--line-height: 24px;
-  --text-amount-lg--font-weight: 600;
+  --text-amount-lg--font-weight: 700;
 
-  --text-amount-md: 16px;
-  --text-amount-md--line-height: 22px;
+  --text-amount-md: 14px;
+  --text-amount-md--line-height: 20px;
   --text-amount-md--font-weight: 600;
 
-  --text-label-lg: 16px;
-  --text-label-lg--line-height: 22px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
   --text-label-lg--font-weight: 600;
 
-  --text-label-md: 14px;
-  --text-label-md--line-height: 20px;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
   --text-label-md--font-weight: 500;
 
-  --text-label-sm: 13px;
-  --text-label-sm--line-height: 18px;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
   --text-label-sm--font-weight: 400;
+}
+
+@layer base {
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --color-primary: #22A861;
+    --color-primary-hover: #1B8F52;
+    --color-on-primary: #062112;
+    --color-primary-soft: #132C1E;
+    --color-on-primary-soft: #DCF2E4;
+    --color-background: #0F1512;
+    --color-on-background: #EDF2EE;
+    --color-surface: #17201B;
+    --color-on-surface: #EDF2EE;
+    --color-on-surface-secondary: #A6B5AA;
+    --color-divider: #2A3730;
+    --color-success: #34D37B;
+    --color-danger: #F87171;
+    --color-on-danger: #2A0808;
+    --color-warning: #3B2B10;
+    --color-on-warning: #FCD34D;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled):not([role="switch"]) {
+    transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  button:not(:disabled):not([role="switch"]):active {
+    transform: scale(0.97);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
 @layer utilities {
@@ -78,12 +140,37 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  .sheet-enter {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+  .nav-motion {
+    transition: transform 200ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+  @starting-style {
+    .sheet-enter {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-primary:hover {
+    background-color: var(--color-primary-hover);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  button:not(:disabled):not([role="switch"]):active {
+    transform: none;
+  }
+  .sheet-enter {
+    transform: none !important;
+    transition: opacity 150ms ease !important;
+  }
+  .nav-motion {
+    transition: opacity 150ms ease !important;
   }
 }

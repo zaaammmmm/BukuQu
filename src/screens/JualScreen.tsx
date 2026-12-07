@@ -12,9 +12,12 @@ const MenuThumbnail: React.FC<{ menu: MenuItem; selected: boolean }> = ({ menu, 
       <img
         src={menu.imageUrl}
         alt={menu.name}
+        width={44}
+        height={44}
+        loading="lazy"
         referrerPolicy="no-referrer"
         onError={() => setImgError(true)}
-        className={`w-14 h-14 rounded-control object-cover shrink-0 border ${
+        className={`w-11 h-11 rounded-control object-cover shrink-0 border ${
           selected ? 'border-primary' : 'border-divider'
         }`}
       />
@@ -23,7 +26,7 @@ const MenuThumbnail: React.FC<{ menu: MenuItem; selected: boolean }> = ({ menu, 
 
   return (
     <span
-      className={`w-14 h-14 rounded-control font-headline text-headline-md flex items-center justify-center shrink-0 ${
+      className={`w-11 h-11 rounded-control font-headline text-title-md flex items-center justify-center shrink-0 ${
         menu.outOfStock
           ? 'bg-surface border border-divider text-on-surface-secondary'
           : selected
@@ -38,7 +41,7 @@ const MenuThumbnail: React.FC<{ menu: MenuItem; selected: boolean }> = ({ menu, 
 };
 
 export const JualScreen: React.FC = () => {
-  const { state, updateCartQty, cartSummary, openModal, clearCart } = useBukuQu();
+  const { state, updateCartQty, cartSummary, openModal, clearCart, navigate } = useBukuQu();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<MenuCategory>('semua');
 
@@ -48,6 +51,7 @@ export const JualScreen: React.FC = () => {
     { id: 'minuman', label: 'Minuman' },
     { id: 'lauk', label: 'Lauk' },
     { id: 'camilan', label: 'Camilan' },
+    { id: 'tambahan', label: 'Tambahan' },
   ];
 
   const qtyByMenuId = useMemo(() => {
@@ -59,6 +63,7 @@ export const JualScreen: React.FC = () => {
   const filteredMenus = useMemo(() => {
     const q = search.trim().toLowerCase();
     return state.menus.filter((m) => {
+      if (m.isArchived) return false;
       const catMatch = category === 'semua' || m.category === category;
       const queryMatch = !q || m.name.toLowerCase().includes(q);
       return catMatch && queryMatch;
@@ -77,7 +82,7 @@ export const JualScreen: React.FC = () => {
         <li
           key={menu.id}
           aria-disabled="true"
-          className="bg-background px-lg py-md min-h-[72px] flex items-center justify-between gap-md"
+          className="bg-background px-lg py-sm min-h-[64px] flex items-center justify-between gap-md"
         >
           <div className="flex items-center gap-md min-w-0">
             <MenuThumbnail menu={menu} selected={false} />
@@ -102,7 +107,7 @@ export const JualScreen: React.FC = () => {
     return (
       <li
         key={menu.id}
-        className={`px-lg py-md min-h-[72px] flex items-center justify-between gap-md transition-colors ${
+        className={`px-lg py-sm min-h-[64px] flex items-center justify-between gap-md transition-colors ${
           isSelected ? 'bg-primary-soft' : 'bg-surface'
         }`}
       >
@@ -158,10 +163,10 @@ export const JualScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-screen flex flex-col bg-background pb-[176px] lg:pb-2xl">
-      {/* Header */}
+    <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-dvh flex flex-col bg-background pb-[176px] lg:pb-2xl">
+      {/* Header bertingkat */}
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] lg:rounded-b-surface flex flex-col gap-xs">
+        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] rounded-b-surface flex flex-col gap-xs">
           <p className="font-label text-label-md text-primary-soft">{state.warungName}</p>
           <h1 className="font-headline text-headline-lg text-on-primary">Penjualan baru</h1>
           <p className="font-label text-label-sm text-primary-soft">
@@ -170,15 +175,15 @@ export const JualScreen: React.FC = () => {
         </div>
 
         <div className="px-lg lg:px-xl -mt-[24px]">
-          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary">
+          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
             <Search className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari menu"
+              placeholder="Cari menu…"
               aria-label="Cari menu"
-              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:ring-0 focus:outline-none"
+              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:outline-none"
             />
           </label>
         </div>
@@ -241,18 +246,30 @@ export const JualScreen: React.FC = () => {
           {filteredMenus.length === 0 && (
             <div className="bg-surface border border-divider rounded-surface p-xl text-center flex flex-col items-center gap-sm">
               <p className="font-body text-body-md text-on-surface-secondary">
-                Menu tidak ditemukan untuk &ldquo;{search}&rdquo;
+                {state.menus.filter((m) => !m.isArchived).length === 0
+                  ? 'Belum ada menu jualan. Tambahkan menu pertama Anda.'
+                  : `Menu tidak ditemukan untuk “${search}”`}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('');
-                  setCategory('semua');
-                }}
-                className="min-h-[44px] px-md rounded-control border border-primary text-primary font-label text-label-md cursor-pointer"
-              >
-                Tampilkan semua menu
-              </button>
+              {state.menus.filter((m) => !m.isArchived).length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => navigate('tambah-menu')}
+                  className="min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-md cursor-pointer"
+                >
+                  Tambah menu pertama
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    setCategory('semua');
+                  }}
+                  className="min-h-[44px] px-md rounded-control border border-primary text-primary font-label text-label-md cursor-pointer"
+                >
+                  Tampilkan semua menu
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -265,7 +282,7 @@ export const JualScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={clearCart}
-                className="font-label text-label-sm text-danger hover:underline cursor-pointer"
+                className="min-h-[44px] px-sm rounded-control font-label text-label-sm text-danger hover:bg-danger/5 cursor-pointer"
               >
                 Kosongkan
               </button>
@@ -274,7 +291,7 @@ export const JualScreen: React.FC = () => {
 
           {cartSummary.items.length === 0 ? (
             <div className="py-xl text-center flex flex-col items-center gap-sm text-on-surface-secondary">
-              <ShoppingBag className="w-8 h-8 opacity-50" />
+              <ShoppingBag className="w-8 h-8 opacity-50" aria-hidden="true" />
               <p className="font-label text-label-md">Belum ada menu dipilih</p>
             </div>
           ) : (
@@ -308,7 +325,7 @@ export const JualScreen: React.FC = () => {
             type="button"
             disabled={cartSummary.totalCount === 0}
             onClick={() => openModal({ type: 'pembayaran' })}
-            className="w-full h-[52px] px-xl rounded-control bg-primary text-on-primary font-label text-label-lg transition-colors hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full h-[52px] px-xl rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             Bayar
           </button>
@@ -316,7 +333,7 @@ export const JualScreen: React.FC = () => {
       </main>
 
       {/* Mobile Sticky Cart Bar above floating dock (< lg) */}
-      <div className="lg:hidden fixed bottom-[88px] inset-x-0 z-20 flex justify-center px-lg pointer-events-none">
+      <div className="lg:hidden fixed bottom-[calc(92px+env(safe-area-inset-bottom))] inset-x-0 z-20 flex justify-center px-lg pointer-events-none">
         <div className="w-full max-w-[390px] bg-surface border border-divider rounded-surface shadow-[0_-2px_12px_rgba(32,43,36,0.10)] px-lg py-sm flex items-center justify-between gap-md pointer-events-auto">
           <div className="flex flex-col">
             <span className="font-label text-label-sm text-on-surface-secondary tabular-nums">
@@ -331,7 +348,7 @@ export const JualScreen: React.FC = () => {
             type="button"
             disabled={cartSummary.totalCount === 0}
             onClick={() => openModal({ type: 'pembayaran' })}
-            className="inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-control bg-primary text-on-primary font-label text-label-lg transition-colors hover:opacity-95 active:scale-[0.99] disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg disabled:opacity-40 cursor-pointer"
           >
             Bayar
           </button>

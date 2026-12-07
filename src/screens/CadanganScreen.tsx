@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   Download,
   FileSpreadsheet,
   HardDriveDownload,
+  Lock,
   RotateCcw,
   Trash2,
   Upload,
@@ -15,27 +16,30 @@ import { useBukuQu } from '../context/BukuQuContext';
 export const CadanganScreen: React.FC = () => {
   const {
     state,
+    storageStatus,
     navigate,
     openModal,
     runBackupDownload,
     exportCsvReport,
     resetDemoData,
-    toggleNeverBackedUpPreview,
   } = useBukuQu();
+  const [backupPassword, setBackupPassword] = useState('');
 
   const totalRecords =
     state.transactions.length + state.expenses.length + state.ingredients.length + state.debts.length;
+  const isEmptyData =
+    state.menus.length === 0 && state.transactions.length === 0 && state.expenses.length === 0;
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] lg:rounded-b-surface flex items-center gap-sm">
+        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('lainnya')}
             aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
@@ -57,7 +61,7 @@ export const CadanganScreen: React.FC = () => {
                   {state.lastBackupLabel}
                 </p>
                 <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
-                  {state.lastBackupDateText} · {totalRecords} catatan tersimpan
+                  {state.lastBackupDateText}, {totalRecords} catatan tersimpan
                 </p>
               </div>
             </div>
@@ -102,14 +106,36 @@ export const CadanganScreen: React.FC = () => {
             </div>
           </div>
 
+          <div className="flex flex-col gap-xs">
+            <label
+              htmlFor="backup-password"
+              className="font-label text-label-sm text-on-surface-secondary inline-flex items-center gap-xs"
+            >
+              <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Kata sandi enkripsi backup (opsional, min. 4 karakter)</span>
+            </label>
+            <input
+              id="backup-password"
+              type="password"
+              value={backupPassword}
+              onChange={(e) => setBackupPassword(e.target.value)}
+              placeholder="Kosongkan untuk file JSON biasa…"
+              className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+
           <button
             type="button"
-            onClick={runBackupDownload}
-            className="w-full h-[52px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:opacity-95 transition-colors cursor-pointer"
+            onClick={() => runBackupDownload(backupPassword || undefined)}
+            className="w-full h-[52px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm cursor-pointer"
           >
             <Download className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span>
-              {state.hasBackedUp ? 'Buat cadangan sekarang' : 'Buat cadangan pertama'}
+              {backupPassword.trim()
+                ? 'Buat cadangan terenkripsi'
+                : state.hasBackedUp
+                  ? 'Buat cadangan sekarang'
+                  : 'Buat cadangan pertama'}
             </span>
           </button>
         </section>
@@ -155,7 +181,7 @@ export const CadanganScreen: React.FC = () => {
               </div>
             </button>
 
-            {state.dataClearedEmpty && (
+            {isEmptyData && (
               <button
                 type="button"
                 onClick={resetDemoData}
@@ -179,32 +205,24 @@ export const CadanganScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* Switch pratinjau state Belum pernah dicadangkan */}
-        <section aria-label="Mode pratinjau cadangan">
-          <div className="bg-surface border border-divider rounded-surface px-lg py-md flex items-center justify-between gap-md">
-            <div className="flex flex-col gap-xs min-w-0">
-              <span className="font-body text-body-md text-on-surface">
-                Pratinjau status belum pernah dicadangkan
-              </span>
-              <span className="font-label text-label-sm text-on-surface-secondary">
-                Tampilkan banner peringatan untuk pengguna baru
-              </span>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={!state.hasBackedUp}
-              onClick={toggleNeverBackedUpPreview}
-              className={`relative inline-flex items-center w-[48px] h-[28px] rounded-full p-xs shrink-0 transition-colors cursor-pointer ${
-                !state.hasBackedUp ? 'bg-primary' : 'bg-divider'
-              }`}
-            >
-              <span
-                className={`w-[20px] h-[20px] rounded-full bg-surface transition-transform ${
-                  !state.hasBackedUp ? 'translate-x-[20px]' : 'translate-x-0'
-                }`}
-              />
-            </button>
+        {/* Status penyimpanan IndexedDB */}
+        <section aria-label="Status penyimpanan lokal" className="flex flex-col gap-sm">
+          <h2 className="font-headline text-headline-md text-on-surface">Penyimpanan perangkat</h2>
+          <div className="bg-surface border border-divider rounded-surface px-lg py-md flex flex-col gap-xs">
+            <p className="font-title text-title-md text-on-surface">
+              {storageStatus.persisted
+                ? 'Penyimpanan persisten aktif (IndexedDB)'
+                : 'Penyimpanan browser standar (IndexedDB)'}
+            </p>
+            <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
+              {storageStatus.usageBytes !== null && storageStatus.quotaBytes !== null
+                ? `Terpakai ${(storageStatus.usageBytes / (1024 * 1024)).toFixed(2)} MB dari ${(
+                    storageStatus.quotaBytes /
+                    (1024 * 1024)
+                  ).toFixed(0)} MB. `
+                : ''}
+              Tetap buat cadangan JSON berkala agar data aman bila ganti HP atau hapus data browser.
+            </p>
           </div>
         </section>
 

@@ -21,15 +21,15 @@ export const UtangPelangganScreen: React.FC = () => {
   const [paidExpanded, setPaidExpanded] = useState(false);
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header kontekstual */}
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] lg:rounded-b-surface flex items-center gap-sm">
+        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('lainnya')}
             aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>

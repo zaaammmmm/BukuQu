@@ -32,6 +32,7 @@ export const BerandaScreen: React.FC = () => {
     totalUnpaidDebtAmount,
     getPeriodMetrics,
     setStokFilter,
+    reminders,
   } = useBukuQu();
 
   const metrics = getPeriodMetrics(berandaPeriod);
@@ -88,10 +89,10 @@ export const BerandaScreen: React.FC = () => {
   const recentTransactions = state.transactions.slice(0, 6);
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] lg:rounded-b-surface flex flex-col gap-xs">
+        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] rounded-b-surface flex flex-col gap-xs">
           <p className="font-label text-label-md text-primary-soft">{state.dateDisplay}</p>
           <h1 className="font-headline text-headline-lg text-on-primary">
             {state.warungName}
@@ -141,7 +142,6 @@ export const BerandaScreen: React.FC = () => {
             );
           })}
         </section>
-
         {/* Filter periode & 2 Tombol Aksi Utama */}
         <section aria-label="Pilih periode" className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-md">
           <div
@@ -180,7 +180,7 @@ export const BerandaScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('jual')}
-              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-sm py-md rounded-control bg-primary text-on-primary font-label text-label-sm text-center transition-colors hover:opacity-95 active:scale-[0.99] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-sm py-md rounded-control bg-primary hover-primary text-on-primary font-label text-label-sm text-center cursor-pointer whitespace-nowrap"
             >
               <PlusCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Catat penjualan</span>
@@ -189,7 +189,7 @@ export const BerandaScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('catat-pengeluaran')}
-              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-sm py-md rounded-control bg-surface border border-primary text-primary font-label text-label-sm text-center transition-colors hover:bg-primary-soft active:scale-[0.99] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-sm py-md rounded-control bg-surface border border-primary text-primary font-label text-label-sm text-center hover:bg-primary-soft cursor-pointer whitespace-nowrap"
             >
               <Receipt className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Catat pengeluaran</span>
@@ -238,10 +238,12 @@ export const BerandaScreen: React.FC = () => {
                 {/* Perkiraan laba */}
                 <div className="px-lg py-md flex flex-col gap-sm">
                   <div className="flex items-center justify-between gap-md">
-                    <p className="font-body text-body-md text-on-surface">Perkiraan laba</p>
+                    <p className="font-body text-body-md text-on-surface">Perkiraan laba bersih</p>
                     {metrics.profit === null ? (
                       <span className="inline-flex items-center px-sm py-xs rounded-control border border-dashed border-divider font-label text-label-sm text-on-surface-secondary text-right shrink-0">
-                        Belum bisa dihitung
+                        {metrics.cogsCoverage === 'partial'
+                          ? 'HPP belum lengkap'
+                          : 'Belum bisa dihitung'}
                       </span>
                     ) : (
                       <p
@@ -288,9 +290,12 @@ export const BerandaScreen: React.FC = () => {
               <h2 className="font-headline text-headline-md text-on-surface">Perlu perhatian</h2>
 
               <div className="bg-surface border border-divider rounded-surface overflow-hidden divide-y divide-divider">
-                {lowStockIngredients.length === 0 && unpaidDebts.length === 0 ? (
+                {lowStockIngredients.length === 0 &&
+                unpaidDebts.length === 0 &&
+                reminders.filter((r) => r.category === 'backup' || r.category === 'dailyClosing')
+                  .length === 0 ? (
                   <div className="px-lg py-md flex items-center gap-sm text-on-surface-secondary">
-                    <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
+                    <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />
                     <span className="font-body text-body-md">
                       Semua stok aman dan tidak ada utang jatuh tempo
                     </span>
@@ -339,6 +344,28 @@ export const BerandaScreen: React.FC = () => {
                         </span>
                       </button>
                     )}
+
+                    {reminders
+                      .filter((r) => r.category === 'backup' || r.category === 'dailyClosing')
+                      .map((rem) => (
+                        <button
+                          key={rem.id}
+                          type="button"
+                          onClick={() =>
+                            rem.category === 'dailyClosing'
+                              ? openModal({ type: 'tutup-buku' })
+                              : navigate(rem.targetRoute)
+                          }
+                          className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft transition-colors cursor-pointer"
+                        >
+                          <span className="font-body text-body-md text-on-surface">
+                            {rem.title}
+                          </span>
+                          <span className="font-label text-label-sm text-primary shrink-0">
+                            {rem.category === 'dailyClosing' ? 'Tutup buku' : 'Cadangkan'}
+                          </span>
+                        </button>
+                      ))}
                   </>
                 )}
               </div>

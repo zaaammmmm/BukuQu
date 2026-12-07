@@ -10,7 +10,66 @@ import {
   X,
 } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
-import { formatRupiah, parseRupiahInput } from '../utils/format';
+import { parseAndValidateBackupJson } from '../domain/accounting';
+import { decryptBackupPayload, isEncryptedBackupJson } from '../services/cryptoBackup';
+import { formatRupiah, parseRupiahInput, toLocalDateKey } from '../utils/format';
+
+export function useDialogA11y(
+  isOpen: boolean,
+  onClose: () => void,
+  dialogRef: React.RefObject<HTMLElement | null>,
+  canClose = true
+) {
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+
+    const container = dialogRef.current;
+    if (container) {
+      const focusable = container.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length > 0) {
+        focusable[0].focus();
+      } else {
+        container.focus();
+      }
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && canClose) {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && container) {
+        const focusable = Array.from(
+          container.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [isOpen, onClose, dialogRef, canClose]);
+}
 
 export const ToastHost: React.FC = () => {
   const { toast } = useBukuQu();
@@ -32,9 +91,9 @@ export const ToastHost: React.FC = () => {
         }`}
       >
         {toast.variant === 'danger' ? (
-          <AlertCircle className="w-5 h-5 shrink-0" />
+          <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
         ) : (
-          <CheckCircle2 className="w-5 h-5 shrink-0" />
+          <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
         )}
         <span>{toast.text}</span>
       </div>
@@ -54,10 +113,11 @@ export const AppModals: React.FC = () => {
     restoreFromBackupJson,
     eraseAllData,
     addShoppingItem,
+    recordStockWaste,
     voidTransaction,
     setBerandaPeriod,
     setLaporanPeriod,
-    setCustomRangeLabel,
+    setCustomDateRange,
     showToast,
   } = useBukuQu();
 
@@ -74,27 +134,43 @@ export const AppModals: React.FC = () => {
   const [shopUnit, setShopUnit] = useState('kg');
 
   // Custom date range
-  const [startDate, setStartDate] = useState('2026-12-01');
-  const [endDate, setEndDate] = useState('2026-12-07');
+  const [startDate, setStartDate] = useState(() => state.customStartDate || toLocalDateKey());
+  const [endDate, setEndDate] = useState(() => state.customEndDate || toLocalDateKey());
 
   // Cadangan Pulihkan Sheet
   const [restoreFileName, setRestoreFileName] = useState<string>('');
   const [restoreJsonText, setRestoreJsonText] = useState<string>('');
+  const [restoreEncrypted, setRestoreEncrypted] = useState<boolean>(false);
+  const [restorePassword, setRestorePassword] = useState<string>('');
+  const [restoreError, setRestoreError] = useState<string>('');
   const [restorePreviewMeta, setRestorePreviewMeta] = useState<{
     warungName: string;
     txCount: number;
+    exportedAt?: string;
+    schemaVersion: number;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Cadangan Hapus Sheet
+  // Cadangan Hapus Sheet & Void / Waste
   const [confirmWipeChecked, setConfirmWipeChecked] = useState(false);
+  const [confirmVoidTx, setConfirmVoidTx] = useState(false);
+  const [voidReason, setVoidReason] = useState('');
+  const [wasteIngId, setWasteIngId] = useState('');
+  const [wasteQty, setWasteQty] = useState('1');
+  const [wasteReason, setWasteReason] = useState('');
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const isModalOpen = modal.type !== 'none' && modal.type !== 'pembayaran';
+
+  useDialogA11y(isModalOpen, closeModal, dialogRef);
 
   useEffect(() => {
     if (modal.type === 'modal-menu') {
       const map: Record<string, string> = {};
-      state.menus.forEach((m) => {
-        map[m.id] = m.cost ? String(m.cost) : '';
-      });
+      state.menus
+        .filter((m) => !m.isArchived)
+        .forEach((m) => {
+          map[m.id] = m.cost ? String(m.cost) : '';
+        });
       setCostDrafts(map);
     } else if (modal.type === 'tutup-buku') {
       setCountedCash(cashBalance);
@@ -106,26 +182,42 @@ export const AppModals: React.FC = () => {
     } else if (modal.type === 'cadangan-pulihkan') {
       setRestoreFileName('');
       setRestoreJsonText('');
+      setRestoreEncrypted(false);
+      setRestorePassword('');
+      setRestoreError('');
       setRestorePreviewMeta(null);
     } else if (modal.type === 'cadangan-hapus') {
       setConfirmWipeChecked(false);
+    } else if (modal.type === 'detail-transaksi') {
+      setConfirmVoidTx(false);
+      setVoidReason('');
+    } else if (modal.type === 'stok-rusak') {
+      setWasteIngId(state.ingredients[0]?.id || '');
+      setWasteQty('1');
+      setWasteReason('');
+    } else if (modal.type === 'pilih-tanggal') {
+      setStartDate(state.customStartDate || toLocalDateKey());
+      setEndDate(state.customEndDate || toLocalDateKey());
     }
-  }, [modal, state.menus, cashBalance]);
+  }, [modal, state.menus, state.ingredients, state.customStartDate, state.customEndDate, cashBalance]);
 
-  if (modal.type === 'none' || modal.type === 'pembayaran') return null;
+  if (!isModalOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
       <div
-        className="absolute inset-0 bg-on-surface/50 backdrop-blur-[1px]"
+        className="absolute inset-0 bg-on-surface/50"
         onClick={closeModal}
         aria-hidden="true"
       />
 
       <section
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        className="relative z-10 w-full max-w-[430px] max-h-[90vh] overflow-y-auto bg-surface rounded-t-surface sm:rounded-surface shadow-[0_-6px_24px_rgba(32,43,36,0.18)] px-lg pt-md pb-xl flex flex-col gap-lg"
+        aria-labelledby="modal-title"
+        className="sheet-enter overscroll-contain relative z-10 w-full max-w-[430px] max-h-[90dvh] overflow-y-auto bg-surface rounded-t-surface sm:rounded-surface shadow-[0_-6px_24px_rgba(32,43,36,0.18)] px-lg pt-md pb-[calc(24px+env(safe-area-inset-bottom))] flex flex-col gap-lg"
       >
         <div className="w-10 h-1 rounded-full bg-divider mx-auto sm:hidden" aria-hidden="true" />
 
@@ -134,7 +226,7 @@ export const AppModals: React.FC = () => {
           <>
             <header className="flex items-center justify-between gap-md">
               <div>
-                <h2 className="font-headline text-headline-lg text-on-surface">
+                <h2 id="modal-title" className="font-headline text-headline-lg text-on-surface">
                   Modal bahan per menu
                 </h2>
                 <p className="font-label text-label-sm text-on-surface-secondary">
@@ -147,12 +239,12 @@ export const AppModals: React.FC = () => {
                 aria-label="Tutup"
                 className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </header>
 
             <div className="divide-y divide-divider border border-divider rounded-surface overflow-hidden">
-              {state.menus.map((m) => (
+              {state.menus.filter((m) => !m.isArchived).map((m) => (
                 <div
                   key={m.id}
                   className="px-lg py-md flex items-center justify-between gap-md bg-surface"
@@ -181,7 +273,7 @@ export const AppModals: React.FC = () => {
                           [m.id]: val > 0 ? String(val) : '',
                         }));
                       }}
-                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-amount text-amount-md text-on-surface text-right tabular-nums focus:border-primary focus:ring-0"
+                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-amount text-amount-md text-on-surface text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                 </div>
@@ -193,14 +285,16 @@ export const AppModals: React.FC = () => {
                 type="button"
                 onClick={() => {
                   const suggested: Record<string, string> = {};
-                  state.menus.forEach((m) => {
-                    suggested[m.id] = String(Math.round((m.price * 0.52) / 500) * 500);
-                  });
+                  state.menus
+                    .filter((m) => !m.isArchived)
+                    .forEach((m) => {
+                      suggested[m.id] = String(Math.round((m.price * 0.52) / 500) * 500);
+                    });
                   setCostDrafts(suggested);
                 }}
                 className="min-h-[48px] px-md rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft cursor-pointer"
               >
-                Isi perkiraan (52%)
+                Isi contoh (52%)
               </button>
               <button
                 type="button"
@@ -226,8 +320,8 @@ export const AppModals: React.FC = () => {
           <>
             <header className="flex items-center justify-between gap-md">
               <div className="flex items-center gap-sm">
-                <Landmark className="w-6 h-6 text-primary" />
-                <h2 className="font-headline text-headline-lg text-on-surface">
+                <Landmark className="w-6 h-6 text-primary" aria-hidden="true" />
+                <h2 id="modal-title" className="font-headline text-headline-lg text-on-surface">
                   Tutup buku harian
                 </h2>
               </div>
@@ -237,7 +331,7 @@ export const AppModals: React.FC = () => {
                 aria-label="Tutup"
                 className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </header>
 
@@ -274,15 +368,16 @@ export const AppModals: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col gap-xs">
-                    <label className="font-label text-label-md text-on-surface">
+                    <label htmlFor="counted-cash" className="font-label text-label-md text-on-surface">
                       Uang tunai fisik di laci sekarang
                     </label>
                     <input
+                      id="counted-cash"
                       type="text"
                       inputMode="numeric"
                       value={formatRupiah(countedCash)}
                       onChange={(e) => setCountedCash(parseRupiahInput(e.target.value))}
-                      className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-lg text-right tabular-nums focus:border-primary focus:ring-0"
+                      className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-lg text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                     <p
                       className={`font-label text-label-sm tabular-nums ${
@@ -300,15 +395,16 @@ export const AppModals: React.FC = () => {
                   </div>
 
                   <div className="flex flex-col gap-xs">
-                    <label className="font-label text-label-md text-on-surface">
+                    <label htmlFor="closing-note" className="font-label text-label-md text-on-surface">
                       Catatan tutup buku (opsional)
                     </label>
                     <input
+                      id="closing-note"
                       type="text"
                       value={closingNote}
                       onChange={(e) => setClosingNote(e.target.value)}
-                      placeholder="Contoh: Setor ke rekening Rp500.000"
-                      className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                      placeholder="Contoh: Setor ke rekening Rp500.000…"
+                      className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -318,7 +414,7 @@ export const AppModals: React.FC = () => {
                       closeDailyBook(countedCash, closingNote);
                       closeModal();
                     }}
-                    className="w-full h-[56px] rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer"
+                    className="w-full h-[56px] rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
                   >
                     Simpan tutup buku
                   </button>
@@ -328,23 +424,25 @@ export const AppModals: React.FC = () => {
           </>
         )}
 
-        {/* 3. CADANGAN PULIHKAN SHEET (CadanganPulihkanSheet.html) */}
+        {/* 3. CADANGAN PULIHKAN SHEET */}
         {modal.type === 'cadangan-pulihkan' && (
           <>
             <header className="flex items-center justify-between gap-md">
-              <h2 className="font-headline text-headline-lg text-on-surface">Pulihkan cadangan</h2>
+              <h2 id="modal-title" className="font-headline text-headline-lg text-on-surface">
+                Pulihkan cadangan
+              </h2>
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="Tutup"
                 className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </header>
 
             <div className="bg-warning rounded-control px-lg py-md flex items-start gap-sm">
-              <AlertTriangle className="w-5 h-5 text-on-warning shrink-0 mt-0.5" />
+              <AlertTriangle className="w-5 h-5 text-on-warning shrink-0 mt-0.5" aria-hidden="true" />
               <p className="font-label text-label-md text-on-warning">
                 Catatan yang ada di HP ini sekarang akan diganti dengan isi file cadangan yang Anda
                 pilih.
@@ -364,13 +462,20 @@ export const AppModals: React.FC = () => {
                 reader.onload = () => {
                   if (typeof reader.result === 'string') {
                     setRestoreJsonText(reader.result);
-                    try {
-                      const parsed = JSON.parse(reader.result);
-                      setRestorePreviewMeta({
-                        warungName: parsed.warungName || 'Warung',
-                        txCount: Array.isArray(parsed.transactions) ? parsed.transactions.length : 0,
-                      });
-                    } catch {
+                    setRestorePassword('');
+                    if (isEncryptedBackupJson(reader.result)) {
+                      setRestoreEncrypted(true);
+                      setRestoreError('');
+                      setRestorePreviewMeta(null);
+                      return;
+                    }
+                    setRestoreEncrypted(false);
+                    const validated = parseAndValidateBackupJson(reader.result);
+                    if (validated.ok) {
+                      setRestoreError('');
+                      setRestorePreviewMeta(validated.meta);
+                    } else {
+                      setRestoreError(validated.error);
                       setRestorePreviewMeta(null);
                     }
                   }
@@ -386,17 +491,24 @@ export const AppModals: React.FC = () => {
             >
               {restoreFileName ? (
                 <>
-                  <FileJson className="w-7 h-7 text-primary" />
+                  <FileJson className="w-7 h-7 text-primary" aria-hidden="true" />
                   <span className="font-title text-title-md text-primary">{restoreFileName}</span>
-                  {restorePreviewMeta && (
-                    <span className="font-label text-label-sm text-on-surface-secondary">
-                      {restorePreviewMeta.warungName} · {restorePreviewMeta.txCount} transaksi
+                  {restoreEncrypted ? (
+                    <span className="font-label text-label-sm text-primary">
+                      File terenkripsi — masukkan kata sandi di bawah
                     </span>
-                  )}
+                  ) : restorePreviewMeta ? (
+                    <span className="font-label text-label-sm text-on-surface-secondary">
+                      {restorePreviewMeta.warungName}, {restorePreviewMeta.txCount} transaksi (v
+                      {restorePreviewMeta.schemaVersion})
+                    </span>
+                  ) : restoreError ? (
+                    <span className="font-label text-label-sm text-danger">{restoreError}</span>
+                  ) : null}
                 </>
               ) : (
                 <>
-                  <Upload className="w-7 h-7 text-primary" />
+                  <Upload className="w-7 h-7 text-primary" aria-hidden="true" />
                   <span className="font-title text-title-md text-primary">
                     Pilih file cadangan (.json)
                   </span>
@@ -407,14 +519,50 @@ export const AppModals: React.FC = () => {
               )}
             </button>
 
+            {restoreEncrypted && (
+              <div className="flex flex-col gap-xs">
+                <label
+                  htmlFor="restore-password"
+                  className="font-label text-label-md text-on-surface"
+                >
+                  Kata sandi cadangan
+                </label>
+                <input
+                  id="restore-password"
+                  type="password"
+                  value={restorePassword}
+                  onChange={(e) => {
+                    setRestorePassword(e.target.value);
+                    setRestoreError('');
+                  }}
+                  placeholder="Masukkan kata sandi file cadangan…"
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+                {restoreError && (
+                  <p className="font-label text-label-sm text-danger">{restoreError}</p>
+                )}
+              </div>
+            )}
+
             <div className="flex flex-col gap-sm">
               <button
                 type="button"
-                disabled={!restoreJsonText}
-                onClick={() => {
+                disabled={!restoreJsonText || (!restoreEncrypted && Boolean(restoreError))}
+                onClick={async () => {
+                  if (restoreEncrypted) {
+                    try {
+                      const plain = await decryptBackupPayload(restoreJsonText, restorePassword);
+                      if (restoreFromBackupJson(plain)) closeModal();
+                    } catch (err) {
+                      setRestoreError(
+                        err instanceof Error ? err.message : 'Gagal mendekripsi cadangan.'
+                      );
+                    }
+                    return;
+                  }
                   if (restoreFromBackupJson(restoreJsonText)) closeModal();
                 }}
-                className="w-full h-[52px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="w-full h-[52px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 Pulihkan data sekarang
               </button>
@@ -429,24 +577,26 @@ export const AppModals: React.FC = () => {
           </>
         )}
 
-        {/* 4. CADANGAN HAPUS SHEET (CadanganHapusSheet.html) */}
+        {/* 4. CADANGAN HAPUS SHEET */}
         {modal.type === 'cadangan-hapus' && (
           <>
             <header className="flex items-center justify-between gap-md">
-              <h2 className="font-headline text-headline-lg text-on-surface">Hapus semua data?</h2>
+              <h2 id="modal-title" className="font-headline text-headline-lg text-on-surface">
+                Hapus semua data?
+              </h2>
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="Tutup"
                 className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </header>
 
             <div className="flex flex-col items-center text-center gap-sm py-xs">
               <span className="w-14 h-14 rounded-full bg-danger/10 text-danger flex items-center justify-center">
-                <AlertTriangle className="w-8 h-8" />
+                <AlertTriangle className="w-8 h-8" aria-hidden="true" />
               </span>
               <p className="font-body text-body-md text-on-surface">
                 Semua catatan penjualan, pengeluaran, stok bahan, dan utang pelanggan di HP ini akan
@@ -476,7 +626,7 @@ export const AppModals: React.FC = () => {
                 }}
                 className="w-full h-[52px] px-lg rounded-control bg-danger text-on-danger font-label text-label-lg inline-flex items-center justify-center gap-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
-                <Trash2 className="w-5 h-5" />
+                <Trash2 className="w-5 h-5" aria-hidden="true" />
                 <span>Ya, hapus semua data</span>
               </button>
               <button
@@ -494,7 +644,7 @@ export const AppModals: React.FC = () => {
         {modal.type === 'tambah-belanja' && (
           <>
             <header className="flex items-center justify-between gap-md">
-              <h2 className="font-headline text-headline-lg text-on-surface">
+              <h2 id="modal-title" className="font-headline text-headline-lg text-on-surface">
                 Tambah ke daftar belanja
               </h2>
               <button
@@ -503,7 +653,7 @@ export const AppModals: React.FC = () => {
                 aria-label="Tutup"
                 className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </header>
 
@@ -524,40 +674,49 @@ export const AppModals: React.FC = () => {
               className="flex flex-col gap-md"
             >
               <div className="flex flex-col gap-xs">
-                <label className="font-label text-label-md text-on-surface">Nama bahan</label>
+                <label htmlFor="shop-name" className="font-label text-label-md text-on-surface">
+                  Nama bahan
+                </label>
                 <input
+                  id="shop-name"
                   type="text"
                   value={shopName}
                   onChange={(e) => setShopName(e.target.value)}
-                  placeholder="Contoh: Gula pasir"
-                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                  placeholder="Contoh: Gula pasir…"
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
               <div className="grid grid-cols-2 gap-sm">
                 <div className="flex flex-col gap-xs">
-                  <label className="font-label text-label-md text-on-surface">Jumlah beli</label>
+                  <label htmlFor="shop-qty" className="font-label text-label-md text-on-surface">
+                    Jumlah beli
+                  </label>
                   <input
+                    id="shop-qty"
                     type="number"
                     inputMode="numeric"
                     value={shopQty}
                     onChange={(e) => setShopQty(e.target.value)}
-                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:border-primary focus:ring-0"
+                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
                 <div className="flex flex-col gap-xs">
-                  <label className="font-label text-label-md text-on-surface">Satuan</label>
+                  <label htmlFor="shop-unit" className="font-label text-label-md text-on-surface">
+                    Satuan
+                  </label>
                   <input
+                    id="shop-unit"
                     type="text"
                     value={shopUnit}
                     onChange={(e) => setShopUnit(e.target.value)}
-                    placeholder="kg"
-                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                    placeholder="kg…"
+                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
               </div>
               <button
                 type="submit"
-                className="w-full h-[52px] rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer"
+                className="w-full h-[52px] rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
               >
                 Tambahkan
               </button>
@@ -573,13 +732,13 @@ export const AppModals: React.FC = () => {
             <>
               <header className="flex items-center justify-between gap-md">
                 <div>
-                  <h2 className="font-headline text-headline-lg text-on-surface">
+                  <h2 id="modal-title" className="font-headline text-headline-lg text-on-surface">
                     Detail transaksi
                   </h2>
                   <p className="font-label text-label-sm text-on-surface-secondary">
-                    {tx.timeLabel} · {tx.method}
+                    {tx.timeLabel}, {tx.method}
                     {tx.customerName ? ` (${tx.customerName})` : ''}
-                    {tx.voided ? ' · Dibatalkan' : ''}
+                    {tx.voided ? ', Dibatalkan' : ''}
                   </p>
                 </div>
                 <button
@@ -588,7 +747,7 @@ export const AppModals: React.FC = () => {
                   aria-label="Tutup"
                   className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </header>
 
@@ -619,18 +778,58 @@ export const AppModals: React.FC = () => {
                 </div>
               </div>
 
+              {tx.voided && tx.voidReason && (
+                <div className="bg-background border border-danger/40 rounded-control px-lg py-md">
+                  <p className="font-label text-label-sm text-danger">
+                    Alasan pembatalan: {tx.voidReason}
+                  </p>
+                </div>
+              )}
+
               {!tx.voided && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    voidTransaction(tx.id);
-                    closeModal();
-                  }}
-                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-danger text-danger font-label text-label-md inline-flex items-center justify-center gap-sm hover:bg-danger/5 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  <span>Batalkan transaksi ini</span>
-                </button>
+                confirmVoidTx ? (
+                  <div className="bg-background border border-danger rounded-surface p-md flex flex-col gap-sm">
+                    <p className="font-label text-label-md text-danger">
+                      Batalkan transaksi {formatRupiah(tx.total)}? Saldo kas, piutang, dan laporan akan disesuaikan.
+                    </p>
+                    <input
+                      type="text"
+                      aria-label="Alasan pembatalan transaksi"
+                      value={voidReason}
+                      onChange={(e) => setVoidReason(e.target.value)}
+                      placeholder="Alasan (mis. salah input menu)…"
+                      className="w-full min-h-[44px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                    <div className="grid grid-cols-2 gap-sm">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmVoidTx(false)}
+                        className="min-h-[48px] px-md rounded-control bg-surface border border-divider text-on-surface font-label text-label-md cursor-pointer"
+                      >
+                        Kembali
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          voidTransaction(tx.id, voidReason);
+                          closeModal();
+                        }}
+                        className="min-h-[48px] px-md rounded-control bg-danger text-on-danger font-label text-label-md cursor-pointer"
+                      >
+                        Ya, batalkan
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmVoidTx(true)}
+                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-danger text-danger font-label text-label-md inline-flex items-center justify-center gap-sm hover:bg-danger/5 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    <span>Batalkan transaksi ini</span>
+                  </button>
+                )
               )}
             </>
           );
@@ -640,34 +839,42 @@ export const AppModals: React.FC = () => {
         {modal.type === 'pilih-tanggal' && (
           <>
             <header className="flex items-center justify-between gap-md">
-              <h2 className="font-headline text-headline-lg text-on-surface">Pilih tanggal</h2>
+              <h2 id="modal-title" className="font-headline text-headline-lg text-on-surface">
+                Pilih tanggal
+              </h2>
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="Tutup"
                 className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </header>
 
             <div className="grid grid-cols-2 gap-sm">
               <div className="flex flex-col gap-xs">
-                <label className="font-label text-label-md text-on-surface">Dari tanggal</label>
+                <label htmlFor="range-start" className="font-label text-label-md text-on-surface">
+                  Dari tanggal
+                </label>
                 <input
+                  id="range-start"
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
               <div className="flex flex-col gap-xs">
-                <label className="font-label text-label-md text-on-surface">Sampai</label>
+                <label htmlFor="range-end" className="font-label text-label-md text-on-surface">
+                  Sampai
+                </label>
                 <input
+                  id="range-end"
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
@@ -675,15 +882,103 @@ export const AppModals: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setCustomRangeLabel(`${startDate} s/d ${endDate}`);
+                setCustomDateRange(startDate, endDate);
                 if (modal.target === 'beranda') setBerandaPeriod('kustom');
                 if (modal.target === 'laporan') setLaporanPeriod('kustom');
                 closeModal();
               }}
-              className="w-full h-[52px] rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer"
+              className="w-full h-[52px] rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
             >
               Terapkan tanggal
             </button>
+          </>
+        )}
+
+        {/* 8. STOK RUSAK / TERBUANG */}
+        {modal.type === 'stok-rusak' && (
+          <>
+            <header className="flex items-center justify-between gap-md">
+              <h2 id="modal-title" className="font-headline text-headline-lg text-on-surface">
+                Catat stok rusak / terbuang
+              </h2>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Tutup"
+                className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </header>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const qty = parseFloat(wasteQty || '0');
+                if (!wasteIngId || isNaN(qty) || qty <= 0) {
+                  showToast('Isi bahan dan jumlah rusak lebih dari 0', 'danger');
+                  return;
+                }
+                recordStockWaste({
+                  ingredientId: wasteIngId,
+                  qty,
+                  reason: wasteReason,
+                });
+                closeModal();
+              }}
+              className="flex flex-col gap-md"
+            >
+              <div className="flex flex-col gap-xs">
+                <label htmlFor="waste-ing" className="font-label text-label-md text-on-surface">
+                  Bahan baku
+                </label>
+                <select
+                  id="waste-ing"
+                  value={wasteIngId}
+                  onChange={(e) => setWasteIngId(e.target.value)}
+                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                >
+                  {state.ingredients.map((ing) => (
+                    <option key={ing.id} value={ing.id}>
+                      {ing.name} (sisa {ing.stock} {ing.unit})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-xs">
+                <label htmlFor="waste-qty" className="font-label text-label-md text-on-surface">
+                  Jumlah terbuang
+                </label>
+                <input
+                  id="waste-qty"
+                  type="number"
+                  step="any"
+                  inputMode="decimal"
+                  value={wasteQty}
+                  onChange={(e) => setWasteQty(e.target.value)}
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <div className="flex flex-col gap-xs">
+                <label htmlFor="waste-reason" className="font-label text-label-md text-on-surface">
+                  Keterangan (opsional)
+                </label>
+                <input
+                  id="waste-reason"
+                  type="text"
+                  value={wasteReason}
+                  onChange={(e) => setWasteReason(e.target.value)}
+                  placeholder="Contoh: Basi, pecah, atau tumpah…"
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full h-[52px] rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
+              >
+                Simpan pengurangan stok
+              </button>
+            </form>
           </>
         )}
       </section>

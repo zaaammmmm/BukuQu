@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
-import { MenuCategory } from '../types';
+import { calculateRecipeCostPerPortion } from '../domain/accounting';
+import { MenuCategory, RecipeItem } from '../types';
 import { formatRupiah, getInitials, parseRupiahInput } from '../utils/format';
 
 interface Props {
@@ -14,11 +15,15 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
     editingMenuId,
     navigate,
     saveMenuItem,
+    saveMenuRecipe,
     deleteMenuItem,
     showToast,
   } = useBukuQu();
 
   const existing = mode === 'edit' ? state.menus.find((m) => m.id === editingMenuId) : undefined;
+  const existingRecipe = existing
+    ? state.recipes.find((r) => r.menuId === existing.id)
+    : undefined;
 
   const [name, setName] = useState(existing?.name || '');
   const [price, setPrice] = useState<number>(existing?.price || 0);
@@ -28,8 +33,12 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
   );
   const [favorite, setFavorite] = useState<boolean>(existing?.favorite ?? false);
   const [outOfStock, setOutOfStock] = useState<boolean>(existing?.outOfStock ?? false);
+  const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
+  const [batchYield, setBatchYield] = useState<number>(existingRecipe?.batchYield || 1);
+  const [recipeItems, setRecipeItems] = useState<RecipeItem[]>(existingRecipe?.items || []);
 
   useEffect(() => {
+    setConfirmDelete(false);
     if (mode === 'edit' && existing) {
       setName(existing.name);
       setPrice(existing.price);
@@ -37,6 +46,8 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
       setCategory(existing.category);
       setFavorite(existing.favorite);
       setOutOfStock(Boolean(existing.outOfStock));
+      setBatchYield(existingRecipe?.batchYield || 1);
+      setRecipeItems(existingRecipe?.items || []);
     } else if (mode === 'add') {
       setName('');
       setPrice(0);
@@ -44,8 +55,16 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
       setCategory('makanan');
       setFavorite(false);
       setOutOfStock(false);
+      setBatchYield(1);
+      setRecipeItems([]);
     }
-  }, [mode, existing?.id]);
+  }, [mode, existing?.id, existingRecipe?.id]);
+
+  const recipeCalc = calculateRecipeCostPerPortion({
+    items: recipeItems,
+    ingredients: state.ingredients,
+    batchYield,
+  });
 
   const margin = price > 0 && cost > 0 ? price - cost : null;
 
@@ -58,7 +77,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
       showToast('Isi harga jual lebih dari Rp0', 'danger');
       return;
     }
-    saveMenuItem({
+    const savedId = saveMenuItem({
       id: mode === 'edit' ? existing?.id : undefined,
       name: name.trim(),
       price,
@@ -67,6 +86,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
       favorite,
       outOfStock: mode === 'edit' ? outOfStock : false,
     });
+    saveMenuRecipe(savedId, batchYield, recipeItems);
     navigate('daftar-menu');
   };
 
@@ -77,13 +97,13 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      <header className="bg-primary text-on-primary px-lg pt-md pb-lg lg:rounded-b-surface flex items-center gap-sm">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+      <header className="bg-primary text-on-primary px-lg pt-md pb-lg rounded-b-surface flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('daftar-menu')}
           aria-label="Kembali ke Daftar menu jualan"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
@@ -139,13 +159,14 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
         {/* Kategori */}
         <section className="flex flex-col gap-sm">
           <p className="font-label text-label-md text-on-surface">Kategori</p>
-          <div className="grid grid-cols-4 gap-sm">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-sm">
             {(
               [
                 { id: 'makanan', label: 'Makanan' },
                 { id: 'minuman', label: 'Minuman' },
                 { id: 'lauk', label: 'Lauk' },
                 { id: 'camilan', label: 'Camilan' },
+                { id: 'tambahan', label: 'Tambahan' },
               ] as const
             ).map((cat) => {
               const active = category === cat.id;
@@ -217,6 +238,127 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
           </div>
         )}
 
+        {/* Resep bahan baku & hitung HPP otomatis */}
+        {state.ingredients.length > 0 && (
+          <section className="bg-surface border border-divider rounded-surface p-lg flex flex-col gap-md">
+            <div className="flex items-center justify-between gap-sm">
+              <div>
+                <h2 className="font-title text-title-md text-on-surface">
+                  Resep bahan (opsional)
+                </h2>
+                <p className="font-label text-label-sm text-on-surface-secondary">
+                  Hitung perkiraan modal per porsi dari harga beli terakhir bahan
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setRecipeItems((prev) => [
+                    ...prev,
+                    { ingredientId: state.ingredients[0].id, qty: 1 },
+                  ])
+                }
+                className="min-h-[44px] px-md rounded-control border border-primary text-primary font-label text-label-sm inline-flex items-center gap-xs hover:bg-primary-soft shrink-0 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>Bahan</span>
+              </button>
+            </div>
+
+            {recipeItems.length > 0 && (
+              <>
+                <div className="flex items-center justify-between gap-md">
+                  <label htmlFor="recipe-yield" className="font-label text-label-md text-on-surface">
+                    Hasil porsi per 1× masak (batch)
+                  </label>
+                  <input
+                    id="recipe-yield"
+                    type="number"
+                    min={1}
+                    inputMode="numeric"
+                    value={batchYield}
+                    onChange={(e) =>
+                      setBatchYield(Math.max(1, parseInt(e.target.value || '1', 10) || 1))
+                    }
+                    className="w-24 min-h-[44px] px-md rounded-control bg-background border border-divider font-amount text-amount-md text-right tabular-nums"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-sm">
+                  {recipeItems.map((ri, idx) => {
+                    const selectedIng = state.ingredients.find((i) => i.id === ri.ingredientId);
+                    return (
+                      <div key={idx} className="grid grid-cols-12 gap-xs items-center">
+                        <select
+                          aria-label={`Bahan resep ${idx + 1}`}
+                          value={ri.ingredientId}
+                          onChange={(e) =>
+                            setRecipeItems((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, ingredientId: e.target.value } : item
+                              )
+                            )
+                          }
+                          className="col-span-6 min-h-[44px] px-sm rounded-control bg-background border border-divider font-body text-label-md text-on-surface"
+                        >
+                          {state.ingredients.map((ing) => (
+                            <option key={ing.id} value={ing.id}>
+                              {ing.name} ({ing.unit})
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="number"
+                          step="any"
+                          min={0}
+                          aria-label={`Takaran ${selectedIng?.name || 'bahan'}`}
+                          value={ri.qty}
+                          onChange={(e) => {
+                            const q = Math.max(0, parseFloat(e.target.value || '0') || 0);
+                            setRecipeItems((prev) =>
+                              prev.map((item, i) => (i === idx ? { ...item, qty: q } : item))
+                            );
+                          }}
+                          className="col-span-4 min-h-[44px] px-sm rounded-control bg-background border border-divider font-amount text-amount-md text-right tabular-nums"
+                        />
+                        <button
+                          type="button"
+                          aria-label={`Hapus bahan resep ${idx + 1}`}
+                          onClick={() =>
+                            setRecipeItems((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="col-span-2 min-h-[44px] inline-flex items-center justify-center rounded-control text-danger hover:bg-danger/10 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="bg-primary-soft rounded-control px-md py-sm flex items-center justify-between gap-sm flex-wrap">
+                  <div className="flex flex-col">
+                    <span className="font-label text-label-sm text-on-primary-soft">
+                      {recipeCalc.costPerPortion !== null
+                        ? `Estimasi HPP resep: ${formatRupiah(recipeCalc.costPerPortion)} / porsi`
+                        : `Isi harga beli bahan dulu (${recipeCalc.missingPriceIngredients.join(', ')})`}
+                    </span>
+                  </div>
+                  {recipeCalc.costPerPortion !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setCost(recipeCalc.costPerPortion!)}
+                      className="min-h-[40px] px-md rounded-control bg-primary text-on-primary font-label text-label-sm cursor-pointer"
+                    >
+                      Pakai modal ini
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </section>
+        )}
+
         {/* Pengaturan switch */}
         <section className="bg-surface border border-divider rounded-surface overflow-hidden divide-y divide-divider">
           <div className="px-lg py-md min-h-[64px] flex items-center justify-between gap-md">
@@ -271,21 +413,45 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
         </section>
 
         {mode === 'edit' && existing && (
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-danger text-danger font-label text-label-md inline-flex items-center justify-center gap-sm hover:bg-danger/5 cursor-pointer"
-          >
-            <Trash2 className="w-4 h-4" />
-            <span>Hapus menu ini</span>
-          </button>
+          confirmDelete ? (
+            <div className="bg-surface border border-danger rounded-surface p-md flex flex-col gap-sm">
+              <p className="font-label text-label-md text-danger">
+                Yakin hapus menu &ldquo;{existing.name}&rdquo;?
+              </p>
+              <div className="grid grid-cols-2 gap-sm">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="min-h-[48px] px-md rounded-control bg-surface border border-divider text-on-surface font-label text-label-md cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  className="min-h-[48px] px-md rounded-control bg-danger text-on-danger font-label text-label-md cursor-pointer"
+                >
+                  Ya, hapus menu
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-danger text-danger font-label text-label-md inline-flex items-center justify-center gap-sm hover:bg-danger/5 cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              <span>Hapus menu ini</span>
+            </button>
+          )
         )}
 
         <div className="hidden lg:block">
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer hover:opacity-95"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
           >
             {mode === 'edit' ? 'Simpan perubahan' : 'Simpan menu'}
           </button>
@@ -293,7 +459,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
       </main>
 
       <footer className="lg:hidden fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
-        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg py-md pointer-events-auto">
+        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg pt-md pb-[calc(16px+env(safe-area-inset-bottom))] pointer-events-auto">
           <button
             type="button"
             onClick={handleSave}

@@ -13,6 +13,7 @@ import { HitungStokScreen } from './screens/HitungStokScreen';
 import { JualScreen } from './screens/JualScreen';
 import { LainnyaScreen } from './screens/LainnyaScreen';
 import { LaporanScreen } from './screens/LaporanScreen';
+import { OnboardingScreen } from './screens/OnboardingScreen';
 import { ProfilUsahaScreen } from './screens/ProfilUsahaScreen';
 import { RiwayatTransaksiScreen } from './screens/RiwayatTransaksiScreen';
 import { SplashScreen } from './screens/SplashScreen';
@@ -24,7 +25,24 @@ import { UtangCatatPembayaranScreen } from './screens/UtangCatatPembayaranScreen
 import { UtangPelangganScreen } from './screens/UtangPelangganScreen';
 
 const AppShell: React.FC = () => {
-  const { route } = useBukuQu();
+  const { isHydrated, state, route } = useBukuQu();
+
+  if (!isHydrated) {
+    return (
+      <div className="min-h-dvh bg-background text-on-surface flex items-center justify-center p-xl">
+        <p className="font-label text-label-md text-on-surface-secondary">Memuat BukuQu…</p>
+      </div>
+    );
+  }
+
+  if (!state.hasCompletedOnboarding) {
+    return (
+      <>
+        <OnboardingScreen />
+        <ToastHost />
+      </>
+    );
+  }
 
   const renderScreen = () => {
     switch (route) {
@@ -74,7 +92,7 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-on-background flex">
+    <div className="min-h-dvh bg-background text-on-background flex">
       {route !== 'splash' && <BottomNav />}
       <div className="flex-1 min-w-0">{renderScreen()}</div>
       <PaymentSheet />
