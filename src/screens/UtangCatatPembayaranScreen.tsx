@@ -47,11 +47,16 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
   }
 
   const remainingAfter = Math.max(0, debt.remainingAmount - amount);
-  const willBePaidOff = remainingAfter === 0 && amount > 0;
+  const isOverpayment = amount > debt.remainingAmount;
+  const willBePaidOff = remainingAfter === 0 && amount > 0 && !isOverpayment;
 
   const handleSave = () => {
     if (amount <= 0) {
       showToast('Isi nominal bayar lebih dari Rp0', 'danger');
+      return;
+    }
+    if (isOverpayment) {
+      showToast('Nominal melebihi sisa utang pelanggan', 'danger');
       return;
     }
     payDebt(debt.id, amount, method, note);

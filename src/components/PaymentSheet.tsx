@@ -40,12 +40,14 @@ export const PaymentSheet: React.FC = () => {
   const [phase, setPhase] = useState<'form' | 'saved'>('form');
   const [savedTx, setSavedTx] = useState<SaleTransaction | null>(null);
   const dialogRef = useRef<HTMLElement | null>(null);
+  const isSavingRef = useRef(false);
 
   const isOpen = modal.type === 'pembayaran';
   useDialogA11y(isOpen, closeModal, dialogRef);
 
   useEffect(() => {
     if (isOpen) {
+      isSavingRef.current = false;
       setMethod('Tunai');
       const total = cartSummary.subtotal;
       setCashReceived(total <= 50000 ? 50000 : Math.ceil(total / 50000) * 50000);
@@ -66,10 +68,12 @@ export const PaymentSheet: React.FC = () => {
   const isCashInsufficient = method === 'Tunai' && cashReceived < finalTotal;
 
   const handleSave = () => {
+    if (isSavingRef.current) return;
     if (isCashInsufficient) {
       showToast('Uang diterima kurang dari total tagihan', 'danger');
       return;
     }
+    isSavingRef.current = true;
     const tx = recordSale({
       method,
       discount,

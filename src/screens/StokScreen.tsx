@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ClipboardCheck,
+  History,
+  PackageMinus,
   PackagePlus,
   Plus,
   Search,
@@ -16,18 +18,28 @@ export const StokScreen: React.FC = () => {
     setStokFilter,
     lowStockIngredients,
     navigate,
+    openModal,
   } = useBukuQu();
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState<'bahan' | 'mutasi'>('bahan');
 
   const filteredIngredients = useMemo(() => {
     const q = search.trim().toLowerCase();
     return state.ingredients.filter((ing) => {
+      if (ing.isActive === false) return false;
       const isLow = ing.stock <= ing.minStock;
       const matchesFilter = stokFilter === 'all' || isLow;
       const matchesQuery = !q || ing.name.toLowerCase().includes(q);
       return matchesFilter && matchesQuery;
     });
   }, [state.ingredients, stokFilter, search]);
+
+  const filteredMovements = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return state.inventoryMovements.filter(
+      (m) => !q || m.ingredientName.toLowerCase().includes(q) || m.reason.toLowerCase().includes(q)
+    );
+  }, [state.inventoryMovements, search]);
 
   return (
     <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
@@ -119,10 +131,76 @@ export const StokScreen: React.FC = () => {
               <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Daftar belanja</span>
             </button>
+
+            <button
+              type="button"
+              disabled={state.ingredients.length === 0}
+              onClick={() => openModal({ type: 'stok-rusak' })}
+              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded-control bg-surface border border-divider text-on-surface font-label text-label-sm whitespace-nowrap transition-colors hover:bg-primary-soft disabled:opacity-40 cursor-pointer"
+            >
+              <PackageMinus className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Stok rusak</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={viewMode === 'mutasi'}
+              onClick={() => setViewMode((m) => (m === 'bahan' ? 'mutasi' : 'bahan'))}
+              className={`inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded-control font-label text-label-sm whitespace-nowrap border transition-colors cursor-pointer ${
+                viewMode === 'mutasi'
+                  ? 'bg-primary-soft border-primary text-primary'
+                  : 'bg-surface border-divider text-on-surface hover:bg-primary-soft'
+              }`}
+            >
+              <History className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{viewMode === 'mutasi' ? 'Lihat daftar bahan' : 'Riwayat mutasi'}</span>
+            </button>
           </section>
         </div>
 
-        {/* Daftar stok bahan */}
+        {/* Daftar stok bahan atau Riwayat mutasi */}
+        {viewMode === 'mutasi' ? (
+          <section aria-label="Riwayat mutasi stok">
+            <div className="bg-surface border border-divider rounded-surface overflow-hidden">
+              {filteredMovements.length === 0 ? (
+                <div className="p-xl text-center font-body text-body-md text-on-surface-secondary">
+                  Belum ada riwayat pergerakan stok.
+                </div>
+              ) : (
+                <ul className="divide-y divide-divider">
+                  {filteredMovements.map((mov) => (
+                    <li
+                      key={mov.id}
+                      className="px-lg py-md flex items-start justify-between gap-md"
+                    >
+                      <div className="flex flex-col gap-xs min-w-0">
+                        <p className="font-title text-title-md text-on-surface">
+                          {mov.ingredientName}
+                        </p>
+                        <p className="font-label text-label-sm text-on-surface-secondary">
+                          {mov.reason} · {mov.dateKey}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p
+                          className={`font-amount text-amount-md tabular-nums ${
+                            mov.quantityDelta >= 0 ? 'text-success' : 'text-danger'
+                          }`}
+                        >
+                          {mov.quantityDelta >= 0 ? '+' : ''}
+                          {mov.quantityDelta} {mov.unit}
+                        </p>
+                        <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
+                          Sisa {mov.balanceAfter} {mov.unit}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        ) : (
         <section aria-label="Daftar bahan">
           <div className="bg-surface border border-divider rounded-surface overflow-hidden">
             {filteredIngredients.length === 0 ? (
@@ -165,6 +243,7 @@ export const StokScreen: React.FC = () => {
             )}
           </div>
         </section>
+        )}
 
         {/* Tombol Tambah bahan */}
         <div>

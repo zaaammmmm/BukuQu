@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
 import { ExpensePurpose, PaymentMethod } from '../types';
-import { formatRupiah, formatShortTime, parseRupiahInput } from '../utils/format';
+import { formatRupiah, formatShortTime, offsetDateKey, parseRupiahInput, toLocalDateKey } from '../utils/format';
 
 export const CatatPengeluaranScreen: React.FC = () => {
   const { state, navigate, recordExpense, showToast } = useBukuQu();
@@ -27,7 +27,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
   const [category, setCategory] = useState<string>('Gas');
   const [method, setMethod] = useState<Exclude<PaymentMethod, 'Utang'>>('Tunai');
   const [dateChoice, setDateChoice] = useState<'hari-ini' | 'kemarin' | 'kustom'>('hari-ini');
-  const [customDate, setCustomDate] = useState('2026-12-07');
+  const [customDate, setCustomDate] = useState(() => toLocalDateKey());
   const [note, setNote] = useState('');
   const [supplierOpen, setSupplierOpen] = useState(false);
   const [supplier, setSupplier] = useState('');
@@ -79,6 +79,13 @@ export const CatatPengeluaranScreen: React.FC = () => {
         ? 'Tercatat: Kemarin'
         : `Tercatat: ${customDate}`;
 
+  const resolvedDateKey =
+    dateChoice === 'hari-ini'
+      ? toLocalDateKey()
+      : dateChoice === 'kemarin'
+        ? offsetDateKey(-1)
+        : customDate;
+
   const handleSubmit = () => {
     setTouched(true);
     if (amount <= 0) {
@@ -90,6 +97,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
       amount,
       category,
       method,
+      dateKey: resolvedDateKey,
       dateLabel: recordedTimeText.replace('Tercatat: ', ''),
       note: note.trim() || category,
       supplier: supplier.trim() || undefined,

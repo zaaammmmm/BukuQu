@@ -15,6 +15,7 @@ import { useBukuQu } from '../context/BukuQuContext';
 export const CadanganScreen: React.FC = () => {
   const {
     state,
+    storageStatus,
     navigate,
     openModal,
     runBackupDownload,
@@ -24,6 +25,8 @@ export const CadanganScreen: React.FC = () => {
 
   const totalRecords =
     state.transactions.length + state.expenses.length + state.ingredients.length + state.debts.length;
+  const isEmptyData =
+    state.menus.length === 0 && state.transactions.length === 0 && state.expenses.length === 0;
 
   return (
     <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
@@ -154,7 +157,7 @@ export const CadanganScreen: React.FC = () => {
               </div>
             </button>
 
-            {state.dataClearedEmpty && (
+            {isEmptyData && (
               <button
                 type="button"
                 onClick={resetDemoData}
@@ -175,6 +178,27 @@ export const CadanganScreen: React.FC = () => {
                 </div>
               </button>
             )}
+          </div>
+        </section>
+
+        {/* Status penyimpanan IndexedDB */}
+        <section aria-label="Status penyimpanan lokal" className="flex flex-col gap-sm">
+          <h2 className="font-headline text-headline-md text-on-surface">Penyimpanan perangkat</h2>
+          <div className="bg-surface border border-divider rounded-surface px-lg py-md flex flex-col gap-xs">
+            <p className="font-title text-title-md text-on-surface">
+              {storageStatus.persisted
+                ? 'Penyimpanan persisten aktif (IndexedDB)'
+                : 'Penyimpanan browser standar (IndexedDB)'}
+            </p>
+            <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
+              {storageStatus.usageBytes !== null && storageStatus.quotaBytes !== null
+                ? `Terpakai ${(storageStatus.usageBytes / (1024 * 1024)).toFixed(2)} MB dari ${(
+                    storageStatus.quotaBytes /
+                    (1024 * 1024)
+                  ).toFixed(0)} MB. `
+                : ''}
+              Tetap buat cadangan JSON berkala agar data aman bila ganti HP atau hapus data browser.
+            </p>
           </div>
         </section>
 

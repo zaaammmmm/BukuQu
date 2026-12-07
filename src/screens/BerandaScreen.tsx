@@ -237,10 +237,12 @@ export const BerandaScreen: React.FC = () => {
                 {/* Perkiraan laba */}
                 <div className="px-lg py-md flex flex-col gap-sm">
                   <div className="flex items-center justify-between gap-md">
-                    <p className="font-body text-body-md text-on-surface">Perkiraan laba</p>
+                    <p className="font-body text-body-md text-on-surface">Perkiraan laba bersih</p>
                     {metrics.profit === null ? (
                       <span className="inline-flex items-center px-sm py-xs rounded-control border border-dashed border-divider font-label text-label-sm text-on-surface-secondary text-right shrink-0">
-                        Belum bisa dihitung
+                        {metrics.cogsCoverage === 'partial'
+                          ? 'HPP belum lengkap'
+                          : 'Belum bisa dihitung'}
                       </span>
                     ) : (
                       <p

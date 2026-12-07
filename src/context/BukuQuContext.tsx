@@ -1,116 +1,57 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BASELINE_PERIOD_STATS,
-  BASELINE_WEEKLY_EXPENSE_CATEGORIES,
-  INITIAL_CART,
-  INITIAL_DEBTS,
-  INITIAL_EXPENSES,
-  INITIAL_INGREDIENTS,
-  INITIAL_MENUS,
-  INITIAL_SHOPPING_ITEMS,
-  INITIAL_TRANSACTIONS,
-  INITIAL_WEEKLY_CHART,
-  TODAY_DATE_KEY,
+  createDemoPersistedState,
+  createFreshPersistedState,
 } from '../data/initialData';
+import {
+  clearAllIndexedDbData,
+  ensurePersistentStorageAndReadStatus,
+  loadPersistedStateFromDb,
+  PREFS_STORAGE_KEY,
+  savePersistedStateToDb,
+  StorageStatusInfo,
+} from '../db/indexedDb';
+import {
+  buildBackupPayload,
+  buildRuleBasedInsights,
+  buildWeeklyCashFlowSeries,
+  buildWeeklyChartPoints,
+  calculateCashBalance,
+  calculateExpenseBreakdown,
+  calculatePeriodMetrics,
+  parseAndValidateBackupJson,
+  PeriodMetrics,
+} from '../domain/accounting';
 import {
   ActiveModal,
   BusinessProfile,
-  CartItem,
+  CashMovement,
   CustomerDebt,
   DailyChartPoint,
   DailyClosingRecord,
   ExpensePurpose,
   ExpenseRecord,
   IngredientItem,
+  InventoryMovement,
   MainTab,
   MenuItem,
   PaymentMethod,
   PeriodKey,
+  PersistedState,
   SaleTransaction,
   ScreenRoute,
   ShoppingItem,
 } from '../types';
-import { downloadTextFile, formatRupiah, formatShortTime, getInitials } from '../utils/format';
-
-const STORAGE_KEY = 'bukuqu_warung_bu_tini_v1';
-
-interface PersistedState {
-  warungName: string;
-  profile: BusinessProfile;
-  dateDisplay: string;
-  lastBackupLabel: string;
-  hasBackedUp: boolean;
-  lastBackupDateText: string;
-  menus: MenuItem[];
-  cart: CartItem[];
-  transactions: SaleTransaction[];
-  expenses: ExpenseRecord[];
-  ingredients: IngredientItem[];
-  shoppingItems: ShoppingItem[];
-  debts: CustomerDebt[];
-  closings: DailyClosingRecord[];
-  addedSalesToday: number;
-  addedTxCountToday: number;
-  addedExpensesToday: number;
-  cashBalanceDelta: number;
-  customRangeLabel: string;
-  weeklyChart: DailyChartPoint[];
-  insufficientDataMode: boolean;
-  dataClearedEmpty: boolean;
-}
-
-const DEFAULT_PROFILE: BusinessProfile = {
-  warungName: 'Warung Bu Tini',
-  businessType: 'Warung makan',
-  ownerName: 'Ibu Tini',
-  phone: '0812-3456-7890',
-  address: 'Jl. Melati No. 14, Yogyakarta',
-  receiptFooter: 'Terima kasih sudah mampir!',
-};
-
-const DEFAULT_PERSISTED_STATE: PersistedState = {
-  warungName: 'Warung Bu Tini',
-  profile: DEFAULT_PROFILE,
-  dateDisplay: 'Senin, 7 Desember 2026',
-  lastBackupLabel: 'Cadangan terakhir: 3 hari lalu',
-  hasBackedUp: true,
-  lastBackupDateText: 'Jumat, 4 Des 2026 · 19:40',
-  menus: INITIAL_MENUS,
-  cart: INITIAL_CART,
-  transactions: INITIAL_TRANSACTIONS,
-  expenses: INITIAL_EXPENSES,
-  ingredients: INITIAL_INGREDIENTS,
-  shoppingItems: INITIAL_SHOPPING_ITEMS,
-  debts: INITIAL_DEBTS,
-  closings: [],
-  addedSalesToday: 0,
-  addedTxCountToday: 0,
-  addedExpensesToday: 0,
-  cashBalanceDelta: 0,
-  customRangeLabel: '1 sampai 7 Des 2026',
-  weeklyChart: INITIAL_WEEKLY_CHART,
-  insufficientDataMode: false,
-  dataClearedEmpty: false,
-};
-
-function loadInitialState(): PersistedState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_PERSISTED_STATE;
-    const parsed = JSON.parse(raw);
-    return {
-      ...DEFAULT_PERSISTED_STATE,
-      ...parsed,
-      profile: {
-        ...DEFAULT_PROFILE,
-        ...(parsed.profile || {}),
-        warungName: parsed.profile?.warungName || parsed.warungName || DEFAULT_PROFILE.warungName,
-      },
-    };
-  } catch {
-    return DEFAULT_PERSISTED_STATE;
-  }
-}
+import {
+  downloadTextFile,
+  formatIndonesianDate,
+  formatRupiah,
+  formatShortTime,
+  generateId,
+  getInitials,
+  offsetDateKey,
+  toLocalDateKey,
+} from '../utils/format';
 
 export interface ToastMessage {
   id: string;
@@ -118,8 +59,71 @@ export interface ToastMessage {
   variant?: 'success' | 'info' | 'danger';
 }
 
+interface UiPrefs {
+  berandaPeriod?: PeriodKey;
+  laporanPeriod?: PeriodKey;
+  stokFilter?: 'all' | 'menipis';
+}
+
+function loadUiPrefs(): UiPrefs {
+  try {
+    const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as UiPrefs) : {};
+  } catch {
+    return {};
+  }
+}
+
+const VALID_ROUTES: ScreenRoute[] = [
+  'beranda', 'jual', 'stok', 'stok-masuk', 'hitung-stok', 'daftar-belanja',
+  'tambah-bahan', 'catat-pengeluaran', 'laporan', 'utang-pelanggan',
+  'utang-catat-pembayaran', 'lainnya', 'daftar-menu', 'tambah-menu', 'edit-menu',
+  'riwayat-transaksi', 'cadangan', 'profil-usaha', 'bantuan', 'splash',
+];
+
+function getInitialRoute(): ScreenRoute {
+  const hash = window.location.hash.replace(/^#\/?/, '') as ScreenRoute;
+  return VALID_ROUTES.includes(hash) ? hash : 'beranda';
+}
+
+function normalizeLoadedState(raw: Partial<PersistedState>): PersistedState {
+  const base = createFreshPersistedState({
+    warungName: raw.profile?.warungName || raw.warungName || 'Warung Saya',
+    businessType: raw.profile?.businessType || 'Warung makan',
+    ownerName: raw.profile?.ownerName || 'Pemilik',
+    phone: raw.profile?.phone || '',
+    address: raw.profile?.address || '',
+    initialCashBalance: typeof raw.initialCashBalance === 'number' ? raw.initialCashBalance : 0,
+  });
+
+  return {
+    ...base,
+    ...raw,
+    schemaVersion: 1,
+    hasCompletedOnboarding: raw.hasCompletedOnboarding ?? true,
+    dateDisplay: formatIndonesianDate(new Date()),
+    profile: {
+      ...base.profile,
+      ...(raw.profile || {}),
+      warungName: raw.profile?.warungName || raw.warungName || base.profile.warungName,
+    },
+    menus: Array.isArray(raw.menus) ? raw.menus : [],
+    cart: Array.isArray(raw.cart) ? raw.cart : [],
+    transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
+    expenses: Array.isArray(raw.expenses) ? raw.expenses : [],
+    ingredients: Array.isArray(raw.ingredients) ? raw.ingredients : [],
+    inventoryMovements: Array.isArray(raw.inventoryMovements) ? raw.inventoryMovements : [],
+    shoppingItems: Array.isArray(raw.shoppingItems) ? raw.shoppingItems : [],
+    debts: Array.isArray(raw.debts) ? raw.debts : [],
+    closings: Array.isArray(raw.closings) ? raw.closings : [],
+    cashMovements: Array.isArray(raw.cashMovements) ? raw.cashMovements : [],
+  };
+}
+
 interface BukuQuContextValue {
+  isHydrated: boolean;
   state: PersistedState;
+  storageStatus: StorageStatusInfo;
   route: ScreenRoute;
   activeTab: MainTab;
   stokFilter: 'all' | 'menipis';
@@ -138,6 +142,16 @@ interface BukuQuContextValue {
   openModal: (modal: ActiveModal) => void;
   closeModal: () => void;
   showToast: (text: string, variant?: ToastMessage['variant']) => void;
+  // Onboarding
+  completeOnboardingFresh: (params: {
+    warungName: string;
+    businessType: string;
+    ownerName: string;
+    phone?: string;
+    address?: string;
+    initialCashBalance: number;
+  }) => void;
+  completeOnboardingDemo: () => void;
   // Cart & POS
   updateCartQty: (menuId: string, delta: number) => void;
   clearCart: () => void;
@@ -153,13 +167,14 @@ interface BukuQuContextValue {
     cashReceived?: number;
     customerName?: string;
   }) => SaleTransaction;
-  voidTransaction: (txId: string) => void;
+  voidTransaction: (txId: string, reason: string) => void;
   // Expenses
   recordExpense: (params: {
     purpose: ExpensePurpose;
     amount: number;
     category: string;
     method: Exclude<PaymentMethod, 'Utang'>;
+    dateKey: string;
     dateLabel: string;
     note: string;
     supplier?: string;
@@ -174,6 +189,7 @@ interface BukuQuContextValue {
     supplierNote: string;
   }) => void;
   saveStockCount: (counts: Record<string, number>) => void;
+  recordStockWaste: (params: { ingredientId: string; qty: number; reason: string }) => void;
   addIngredient: (params: {
     name: string;
     stock: number;
@@ -197,12 +213,11 @@ interface BukuQuContextValue {
     item: Partial<MenuItem> & { name: string; price: number; category: MenuItem['category'] }
   ) => void;
   deleteMenuItem: (menuId: string) => void;
+  restoreMenuItem: (menuId: string) => void;
   toggleMenuOutOfStock: (menuId: string) => void;
   closeDailyBook: (countedCash: number, note: string) => void;
-  updateBusinessProfile: (profile: BusinessProfile) => void;
-  setCustomRangeLabel: (label: string) => void;
-  toggleInsufficientDataMode: () => void;
-  toggleNeverBackedUpPreview: () => void;
+  updateBusinessProfile: (profile: BusinessProfile, initialCashBalance?: number) => void;
+  setCustomDateRange: (startDate: string, endDate: string) => void;
   // Backup & Export
   runBackupDownload: () => void;
   restoreFromBackupJson: (jsonText: string) => boolean;
@@ -216,48 +231,99 @@ interface BukuQuContextValue {
   paidDebts: CustomerDebt[];
   totalUnpaidDebtAmount: number;
   hasAllMenuCosts: boolean;
-  getPeriodMetrics: (period: PeriodKey) => {
-    sales: number;
-    txCount: number;
-    expenses: number;
-    profit: number | null;
-    expenseSubtitle: string;
-  };
-  expenseBreakdown: { category: string; amount: number; percent: number }[];
+  weeklyChart: DailyChartPoint[];
+  weeklyCashFlow: { label: string; inflow: number; outflow: number; current: boolean }[];
+  getPeriodMetrics: (period: PeriodKey) => PeriodMetrics;
+  getExpenseBreakdown: (period: PeriodKey) => { category: string; amount: number; percent: number }[];
+  insights: string[];
 }
 
 const BukuQuContext = createContext<BukuQuContextValue | null>(null);
 
-const VALID_ROUTES: ScreenRoute[] = [
-  'beranda', 'jual', 'stok', 'stok-masuk', 'hitung-stok', 'daftar-belanja',
-  'tambah-bahan', 'catat-pengeluaran', 'laporan', 'utang-pelanggan',
-  'utang-catat-pembayaran', 'lainnya', 'daftar-menu', 'tambah-menu', 'edit-menu',
-  'riwayat-transaksi', 'cadangan', 'profil-usaha', 'bantuan', 'splash',
-];
-
-function getInitialRoute(): ScreenRoute {
-  const hash = window.location.hash.replace(/^#\/?/, '') as ScreenRoute;
-  return VALID_ROUTES.includes(hash) ? hash : 'beranda';
-}
+const UNINITIALIZED_STATE: PersistedState = {
+  ...createFreshPersistedState({
+    warungName: 'BukuQu',
+    businessType: 'Warung makan',
+    ownerName: '',
+    initialCashBalance: 0,
+  }),
+  hasCompletedOnboarding: false,
+};
 
 export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, setState] = useState<PersistedState>(loadInitialState);
+  const initialPrefs = useMemo(() => loadUiPrefs(), []);
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [state, setState] = useState<PersistedState>(UNINITIALIZED_STATE);
+  const [storageStatus, setStorageStatus] = useState<StorageStatusInfo>({
+    supported: false,
+    persisted: false,
+    usageBytes: null,
+    quotaBytes: null,
+  });
   const [route, setRoute] = useState<ScreenRoute>(getInitialRoute);
-  const [stokFilter, setStokFilter] = useState<'all' | 'menipis'>('all');
-  const [selectedDebtId, setSelectedDebtId] = useState<string>('debt-1');
+  const [stokFilter, setStokFilter] = useState<'all' | 'menipis'>(
+    initialPrefs.stokFilter || 'all'
+  );
+  const [selectedDebtId, setSelectedDebtId] = useState<string>('');
   const [editingMenuId, setEditingMenuId] = useState<string | null>(null);
-  const [berandaPeriod, setBerandaPeriod] = useState<PeriodKey>('hari-ini');
-  const [laporanPeriod, setLaporanPeriod] = useState<PeriodKey>('7-hari');
+  const [berandaPeriod, setBerandaPeriod] = useState<PeriodKey>(
+    initialPrefs.berandaPeriod || 'hari-ini'
+  );
+  const [laporanPeriod, setLaporanPeriod] = useState<PeriodKey>(
+    initialPrefs.laporanPeriod || '7-hari'
+  );
   const [modal, setModal] = useState<ActiveModal>({ type: 'none' });
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const hasHydratedRef = useRef(false);
 
+  // Hydrate operational state from IndexedDB (with one-time migration from legacy localStorage)
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { state: loaded, migratedFromLegacy } = await loadPersistedStateFromDb();
+      if (!active) return;
+
+      if (loaded) {
+        const normalized = normalizeLoadedState(loaded);
+        setState(normalized);
+        if (migratedFromLegacy) {
+          await savePersistedStateToDb(normalized).catch(() => {});
+        }
+      } else {
+        setState(UNINITIALIZED_STATE);
+      }
+
+      hasHydratedRef.current = true;
+      setIsHydrated(true);
+
+      const status = await ensurePersistentStorageAndReadStatus();
+      if (active) setStorageStatus(status);
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Persist operational state atomically to IndexedDB after hydration
+  useEffect(() => {
+    if (!hasHydratedRef.current || !state.hasCompletedOnboarding) return;
+    savePersistedStateToDb(state).catch(() => {
+      // Fallback: avoid silent failure toast loop on private mode quota error
+    });
+  }, [state]);
+
+  // Persist lightweight UI preferences ONLY in localStorage (PRD §7.4)
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(
+        PREFS_STORAGE_KEY,
+        JSON.stringify({ berandaPeriod, laporanPeriod, stokFilter })
+      );
     } catch {
-      // Ignore storage quota errors
+      // Ignore
     }
-  }, [state]);
+  }, [berandaPeriod, laporanPeriod, stokFilter]);
 
   useEffect(() => {
     if (!toast) return;
@@ -266,7 +332,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [toast]);
 
   const showToast = (text: string, variant: ToastMessage['variant'] = 'success') => {
-    setToast({ id: String(Date.now()), text, variant });
+    setToast({ id: generateId('toast'), text, variant });
   };
 
   useEffect(() => {
@@ -312,16 +378,30 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return 'lainnya';
   }, [route]);
 
+  const completeOnboardingFresh: BukuQuContextValue['completeOnboardingFresh'] = (params) => {
+    const fresh = createFreshPersistedState(params);
+    setState(fresh);
+    navigate('beranda');
+    showToast(`Selamat datang, ${fresh.warungName} siap digunakan`);
+  };
+
+  const completeOnboardingDemo = () => {
+    const demo = createDemoPersistedState(new Date());
+    setState(demo);
+    navigate('beranda');
+    showToast('Data contoh Warung Bu Tini dimuat');
+  };
+
   const cartSummary = useMemo(() => {
     const items: { menu: MenuItem; qty: number }[] = [];
     let totalCount = 0;
     let subtotal = 0;
     for (const ci of state.cart) {
       const menu = state.menus.find((m) => m.id === ci.menuId);
-      if (menu && !menu.outOfStock && ci.qty > 0) {
+      if (menu && !menu.isArchived && !menu.outOfStock && ci.qty > 0) {
         items.push({ menu, qty: ci.qty });
         totalCount += ci.qty;
-        subtotal += menu.price * ci.qty;
+        subtotal += Math.round(menu.price) * ci.qty;
       }
     }
     return { items, totalCount, subtotal };
@@ -330,7 +410,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const updateCartQty = (menuId: string, delta: number) => {
     setState((prev) => {
       const menu = prev.menus.find((m) => m.id === menuId);
-      if (!menu || menu.outOfStock) return prev;
+      if (!menu || menu.isArchived || menu.outOfStock) return prev;
       const existing = prev.cart.find((c) => c.menuId === menuId);
       const nextQty = Math.max(0, (existing?.qty || 0) + delta);
       const nextCart =
@@ -355,20 +435,24 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     customerName,
   }) => {
     const { items, totalCount, subtotal } = cartSummary;
-    const safeDiscount = Math.min(subtotal, Math.max(0, discount));
+    const safeDiscount = Math.min(subtotal, Math.max(0, Math.round(discount)));
     const total = Math.max(0, subtotal - safeDiscount);
     const summaryParts = items.map((i) => (i.qty > 1 ? `${i.menu.name} (${i.qty})` : i.menu.name));
     const now = new Date();
+    const dateKey = toLocalDateKey(now);
     const timeLabel = formatShortTime(now);
+    const occurredAt = now.toISOString();
+    const txId = generateId('tx');
+    const debtId = method === 'Utang' && total > 0 ? generateId('debt') : undefined;
 
     const newTx: SaleTransaction = {
-      id: `tx-${Date.now()}`,
+      id: txId,
       itemsSummary: summaryParts.join(', '),
       items: items.map((i) => ({
         menuId: i.menu.id,
         name: i.menu.name,
         qty: i.qty,
-        price: i.menu.price,
+        price: Math.round(i.menu.price),
         cost: i.menu.cost,
       })),
       subtotal,
@@ -382,21 +466,28 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           ? Math.max(0, cashReceived - total)
           : undefined,
       customerName: method === 'Utang' ? customerName?.trim() || 'Pelanggan warung' : undefined,
+      linkedDebtId: debtId,
       note: note.trim() || undefined,
       timeLabel,
-      dateKey: TODAY_DATE_KEY,
+      dateKey,
+      occurredAt,
     };
 
     setState((prev) => {
       let nextDebts = prev.debts;
+      let resolvedDebtId = debtId;
+
       if (method === 'Utang' && total > 0) {
         const custName = customerName?.trim() || 'Pelanggan warung';
         const existingDebt = prev.debts.find(
           (d) =>
+            !d.voided &&
             d.status !== 'lunas' &&
             d.customerName.toLowerCase() === custName.toLowerCase()
         );
         if (existingDebt) {
+          resolvedDebtId = existingDebt.id;
+          newTx.linkedDebtId = existingDebt.id;
           nextDebts = prev.debts.map((d) =>
             d.id === existingDebt.id
               ? {
@@ -409,7 +500,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         } else {
           nextDebts = [
             {
-              id: `debt-${Date.now()}`,
+              id: resolvedDebtId!,
               customerName: custName,
               originalAmount: total,
               remainingAmount: total,
@@ -423,57 +514,96 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
       }
 
-      const nextWeekly = prev.weeklyChart.map((pt) =>
-        pt.isToday
-          ? {
-              ...pt,
-              sales: pt.sales + total,
-              txCount: pt.txCount + 1,
-            }
-          : pt
-      );
+      const nextCashMovements: CashMovement[] =
+        method === 'Tunai' && total > 0
+          ? [
+              {
+                id: generateId('cash'),
+                type: 'SALE',
+                amountDelta: total,
+                referenceId: txId,
+                note: `Penjualan: ${newTx.itemsSummary}`,
+                occurredAt,
+                dateKey,
+              },
+              ...prev.cashMovements,
+            ]
+          : prev.cashMovements;
 
       return {
         ...prev,
         transactions: [newTx, ...prev.transactions],
         debts: nextDebts,
-        addedSalesToday: prev.addedSalesToday + total,
-        addedTxCountToday: prev.addedTxCountToday + 1,
-        cashBalanceDelta:
-          method === 'Tunai' ? prev.cashBalanceDelta + total : prev.cashBalanceDelta,
-        weeklyChart: nextWeekly,
+        cashMovements: nextCashMovements,
       };
     });
 
     return newTx;
   };
 
-  const voidTransaction = (txId: string) => {
+  const voidTransaction = (txId: string, reason: string) => {
+    const cleanReason = reason.trim() || 'Dibatalkan oleh pemilik';
+    const now = new Date();
+    const voidedAt = now.toISOString();
+    const dateKey = toLocalDateKey(now);
+
     setState((prev) => {
       const tx = prev.transactions.find((t) => t.id === txId);
       if (!tx || tx.voided) return prev;
-      const nextWeekly = prev.weeklyChart.map((pt) =>
-        pt.isToday
-          ? {
-              ...pt,
-              sales: Math.max(0, pt.sales - tx.total),
-              txCount: Math.max(0, pt.txCount - 1),
+
+      let nextDebts = prev.debts;
+      if (tx.method === 'Utang') {
+        nextDebts = prev.debts
+          .map((d) => {
+            const matches =
+              (tx.linkedDebtId && d.id === tx.linkedDebtId) ||
+              (!tx.linkedDebtId &&
+                tx.customerName &&
+                d.customerName.toLowerCase() === tx.customerName.toLowerCase());
+            if (!matches || d.voided) return d;
+
+            const nextOrig = Math.max(0, d.originalAmount - tx.total);
+            const nextRem = Math.max(0, d.remainingAmount - tx.total);
+            if (nextOrig === 0 && d.history.length === 0) {
+              return { ...d, originalAmount: 0, remainingAmount: 0, voided: true };
             }
-          : pt
-      );
+            return {
+              ...d,
+              originalAmount: nextOrig,
+              remainingAmount: nextRem,
+              status: nextRem === 0 ? ('lunas' as const) : d.status,
+            };
+          });
+      }
+
+      const nextCashMovements: CashMovement[] =
+        tx.method === 'Tunai'
+          ? [
+              {
+                id: generateId('cash'),
+                type: 'VOID_REVERSAL',
+                amountDelta: -tx.total,
+                referenceId: tx.id,
+                note: `Pembatalan transaksi: ${cleanReason}`,
+                occurredAt: voidedAt,
+                dateKey,
+              },
+              ...prev.cashMovements,
+            ]
+          : prev.cashMovements;
+
       return {
         ...prev,
         transactions: prev.transactions.map((t) =>
-          t.id === txId ? { ...t, voided: true } : t
+          t.id === txId
+            ? { ...t, voided: true, voidReason: cleanReason, voidedAt }
+            : t
         ),
-        addedSalesToday: prev.addedSalesToday - tx.total,
-        addedTxCountToday: prev.addedTxCountToday - 1,
-        cashBalanceDelta:
-          tx.method === 'Tunai' ? prev.cashBalanceDelta - tx.total : prev.cashBalanceDelta,
-        weeklyChart: nextWeekly,
+        debts: nextDebts,
+        cashMovements: nextCashMovements,
       };
     });
-    showToast('Transaksi dibatalkan dan tidak dihitung di laporan', 'info');
+    showToast('Transaksi dibatalkan dan jejak perubahan disimpan', 'info');
   };
 
   const recordExpense: BukuQuContextValue['recordExpense'] = ({
@@ -481,15 +611,20 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     amount,
     category,
     method,
+    dateKey,
     dateLabel,
     note,
     supplier,
     receiptImage,
   }) => {
+    const cleanAmount = Math.max(0, Math.round(amount));
+    const occurredAt = new Date().toISOString();
+    const expId = generateId('exp');
+
     const exp: ExpenseRecord = {
-      id: `exp-${Date.now()}`,
+      id: expId,
       purpose,
-      amount,
+      amount: cleanAmount,
       category:
         purpose === 'beli-bahan'
           ? 'Bahan baku'
@@ -499,38 +634,49 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               ? 'Ambil pribadi'
               : category,
       method,
-      dateKey: TODAY_DATE_KEY,
+      dateKey,
       dateLabel,
+      occurredAt,
       note,
       supplier,
       receiptImage,
     };
 
     setState((prev) => {
-      let nextCashDelta = prev.cashBalanceDelta;
-      let nextExpDelta = prev.addedExpensesToday;
-
-      if (purpose === 'tambah-modal') {
-        if (method === 'Tunai') nextCashDelta += amount;
-      } else {
-        if (method === 'Tunai') nextCashDelta -= amount;
-        if (purpose === 'biaya-usaha' || purpose === 'beli-bahan') {
-          nextExpDelta += amount;
-        }
+      let nextCashMovements = prev.cashMovements;
+      if (method === 'Tunai' && cleanAmount > 0) {
+        const cashDelta = purpose === 'tambah-modal' ? cleanAmount : -cleanAmount;
+        const moveType =
+          purpose === 'tambah-modal'
+            ? 'CAPITAL_IN'
+            : purpose === 'ambil-pribadi'
+              ? 'OWNER_DRAW'
+              : 'EXPENSE';
+        nextCashMovements = [
+          {
+            id: generateId('cash'),
+            type: moveType,
+            amountDelta: cashDelta,
+            referenceId: expId,
+            note: `${exp.category}: ${note}`,
+            occurredAt,
+            dateKey,
+          },
+          ...prev.cashMovements,
+        ];
       }
 
       return {
         ...prev,
         expenses: [exp, ...prev.expenses],
-        addedExpensesToday: nextExpDelta,
-        cashBalanceDelta: nextCashDelta,
+        cashMovements: nextCashMovements,
       };
     });
 
     showToast(
       purpose === 'tambah-modal'
-        ? `Tambahan modal ${formatRupiah(amount)} tersimpan`
-        : `Pengeluaran ${formatRupiah(amount)} tersimpan`
+        ? `Tambahan modal ${formatRupiah(cleanAmount)} tersimpan`
+        : `Pengeluaran ${formatRupiah(cleanAmount)} tersimpan`
     );
   };
 
@@ -541,52 +687,156 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     recordCashOut,
     supplierNote,
   }) => {
+    const now = new Date();
+    const dateKey = toLocalDateKey(now);
+    const occurredAt = now.toISOString();
+    const expId = generateId('exp');
+
     setState((prev) => {
       const ing = prev.ingredients.find((i) => i.id === ingredientId);
+      if (!ing) return prev;
+
+      const nextStock = Math.max(0, Number((ing.stock + qty).toFixed(3)));
+      const unitCost = buyPrice > 0 && qty > 0 ? Math.round(buyPrice / qty) : ing.lastPurchasePrice;
+
       const nextIngredients = prev.ingredients.map((i) =>
-        i.id === ingredientId ? { ...i, stock: i.stock + qty } : i
+        i.id === ingredientId
+          ? { ...i, stock: nextStock, lastPurchasePrice: unitCost ?? i.lastPurchasePrice }
+          : i
       );
 
-      let nextExpenses = prev.expenses;
-      let nextCashDelta = prev.cashBalanceDelta;
-      let nextExpDelta = prev.addedExpensesToday;
+      const movement: InventoryMovement = {
+        id: generateId('mov'),
+        ingredientId: ing.id,
+        ingredientName: ing.name,
+        type: 'PURCHASE',
+        quantityDelta: qty,
+        balanceAfter: nextStock,
+        unit: ing.unit,
+        unitCost,
+        referenceId: recordCashOut && buyPrice > 0 ? expId : undefined,
+        reason: supplierNote.trim() ? `Stok masuk (${supplierNote.trim()})` : 'Stok masuk pembelian',
+        occurredAt,
+        dateKey,
+      };
 
-      if (recordCashOut && buyPrice > 0 && ing) {
+      let nextExpenses = prev.expenses;
+      let nextCashMovements = prev.cashMovements;
+      if (recordCashOut && buyPrice > 0) {
+        const cleanBuy = Math.round(buyPrice);
         const exp: ExpenseRecord = {
-          id: `exp-${Date.now()}`,
+          id: expId,
           purpose: 'beli-bahan',
-          amount: buyPrice,
+          amount: cleanBuy,
           category: 'Bahan baku',
           method: 'Tunai',
-          dateKey: TODAY_DATE_KEY,
-          dateLabel: `Hari ini, ${formatShortTime().replace(':', '.')}`,
+          dateKey,
+          dateLabel: `Hari ini, ${formatShortTime(now).replace(':', '.')}`,
+          occurredAt,
           note: `Stok masuk ${ing.name} (${qty} ${ing.unit})`,
           supplier: supplierNote.trim() || undefined,
         };
         nextExpenses = [exp, ...prev.expenses];
-        nextCashDelta -= buyPrice;
-        nextExpDelta += buyPrice;
+        nextCashMovements = [
+          {
+            id: generateId('cash'),
+            type: 'EXPENSE',
+            amountDelta: -cleanBuy,
+            referenceId: expId,
+            note: exp.note,
+            occurredAt,
+            dateKey,
+          },
+          ...prev.cashMovements,
+        ];
       }
 
       return {
         ...prev,
         ingredients: nextIngredients,
+        inventoryMovements: [movement, ...prev.inventoryMovements],
         expenses: nextExpenses,
-        cashBalanceDelta: nextCashDelta,
-        addedExpensesToday: nextExpDelta,
+        cashMovements: nextCashMovements,
       };
     });
-    showToast('Stok masuk berhasil dicatat');
+    showToast('Stok masuk & mutasi inventaris tercatat');
   };
 
   const saveStockCount = (counts: Record<string, number>) => {
-    setState((prev) => ({
-      ...prev,
-      ingredients: prev.ingredients.map((ing) =>
-        counts[ing.id] !== undefined ? { ...ing, stock: Math.max(0, counts[ing.id]) } : ing
-      ),
-    }));
+    const now = new Date();
+    const dateKey = toLocalDateKey(now);
+    const occurredAt = now.toISOString();
+
+    setState((prev) => {
+      const newMovements: InventoryMovement[] = [];
+      const nextIngredients = prev.ingredients.map((ing) => {
+        if (counts[ing.id] === undefined) return ing;
+        const nextStock = Math.max(0, counts[ing.id]);
+        const delta = Number((nextStock - ing.stock).toFixed(3));
+        if (delta !== 0) {
+          newMovements.push({
+            id: generateId('mov'),
+            ingredientId: ing.id,
+            ingredientName: ing.name,
+            type: 'ADJUSTMENT',
+            quantityDelta: delta,
+            balanceAfter: nextStock,
+            unit: ing.unit,
+            reason: 'Penyesuaian hitung stok fisik',
+            occurredAt,
+            dateKey,
+          });
+        }
+        return { ...ing, stock: nextStock };
+      });
+
+      return {
+        ...prev,
+        ingredients: nextIngredients,
+        inventoryMovements: [...newMovements, ...prev.inventoryMovements],
+      };
+    });
     showToast('Hasil hitungan stok tersimpan');
+  };
+
+  const recordStockWaste: BukuQuContextValue['recordStockWaste'] = ({
+    ingredientId,
+    qty,
+    reason,
+  }) => {
+    if (qty <= 0) return;
+    const now = new Date();
+    const dateKey = toLocalDateKey(now);
+    const occurredAt = now.toISOString();
+
+    setState((prev) => {
+      const ing = prev.ingredients.find((i) => i.id === ingredientId);
+      if (!ing) return prev;
+      const deducted = Math.min(ing.stock, qty);
+      const nextStock = Math.max(0, Number((ing.stock - deducted).toFixed(3)));
+
+      const movement: InventoryMovement = {
+        id: generateId('mov'),
+        ingredientId: ing.id,
+        ingredientName: ing.name,
+        type: 'WASTE',
+        quantityDelta: -deducted,
+        balanceAfter: nextStock,
+        unit: ing.unit,
+        reason: reason.trim() || 'Bahan rusak / kedaluwarsa',
+        occurredAt,
+        dateKey,
+      };
+
+      return {
+        ...prev,
+        ingredients: prev.ingredients.map((i) =>
+          i.id === ingredientId ? { ...i, stock: nextStock } : i
+        ),
+        inventoryMovements: [movement, ...prev.inventoryMovements],
+      };
+    });
+    showToast('Catatan stok rusak / terbuang tersimpan', 'info');
   };
 
   const addIngredient: BukuQuContextValue['addIngredient'] = ({
@@ -596,17 +846,43 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     unit,
     suggestedRestock,
   }) => {
+    const now = new Date();
+    const dateKey = toLocalDateKey(now);
+    const occurredAt = now.toISOString();
+    const id = generateId('ing');
+
     const newIng: IngredientItem = {
-      id: `ing-${Date.now()}`,
+      id,
       name: name.trim(),
       stock,
       minStock,
       unit: unit.trim() || 'pcs',
       suggestedRestock: suggestedRestock || Math.max(1, minStock),
+      isActive: true,
     };
+
+    const initMov: InventoryMovement | null =
+      stock > 0
+        ? {
+            id: generateId('mov'),
+            ingredientId: id,
+            ingredientName: newIng.name,
+            type: 'ADJUSTMENT',
+            quantityDelta: stock,
+            balanceAfter: stock,
+            unit: newIng.unit,
+            reason: 'Stok awal bahan baru',
+            occurredAt,
+            dateKey,
+          }
+        : null;
+
     setState((prev) => ({
       ...prev,
       ingredients: [...prev.ingredients, newIng],
+      inventoryMovements: initMov
+        ? [initMov, ...prev.inventoryMovements]
+        : prev.inventoryMovements,
     }));
     showToast(`${newIng.name} ditambahkan ke daftar bahan`);
   };
@@ -626,7 +902,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     unit,
   }) => {
     const newItem: ShoppingItem = {
-      id: `shop-${Date.now()}`,
+      id: generateId('shop'),
       name: name.trim(),
       remainingText: `Beli ${buyQty} ${unit}`,
       buyQty,
@@ -647,29 +923,42 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return;
     }
 
+    const now = new Date();
+    const dateKey = toLocalDateKey(now);
+    const occurredAt = now.toISOString();
+
     setState((prev) => {
       let nextIngredients = [...prev.ingredients];
+      const newMovements: InventoryMovement[] = [];
+
       for (const item of checkedItems) {
-        if (item.ingredientId) {
+        const matched = item.ingredientId
+          ? nextIngredients.find((ing) => ing.id === item.ingredientId)
+          : nextIngredients.find((ing) => ing.name.toLowerCase() === item.name.toLowerCase());
+        if (matched) {
+          const nextStock = Number((matched.stock + item.buyQty).toFixed(3));
           nextIngredients = nextIngredients.map((ing) =>
-            ing.id === item.ingredientId
-              ? { ...ing, stock: ing.stock + item.buyQty }
-              : ing
+            ing.id === matched.id ? { ...ing, stock: nextStock } : ing
           );
-        } else {
-          const matched = nextIngredients.find(
-            (ing) => ing.name.toLowerCase() === item.name.toLowerCase()
-          );
-          if (matched) {
-            nextIngredients = nextIngredients.map((ing) =>
-              ing.id === matched.id ? { ...ing, stock: ing.stock + item.buyQty } : ing
-            );
-          }
+          newMovements.push({
+            id: generateId('mov'),
+            ingredientId: matched.id,
+            ingredientName: matched.name,
+            type: 'PURCHASE',
+            quantityDelta: item.buyQty,
+            balanceAfter: nextStock,
+            unit: matched.unit,
+            reason: 'Belanja selesai dicatat ke stok masuk',
+            occurredAt,
+            dateKey,
+          });
         }
       }
+
       return {
         ...prev,
         ingredients: nextIngredients,
+        inventoryMovements: [...newMovements, ...prev.inventoryMovements],
         shoppingItems: prev.shoppingItems.filter((item) => !item.checked),
       };
     });
@@ -679,13 +968,18 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const payDebt: BukuQuContextValue['payDebt'] = (debtId, amount, method, note) => {
+    const now = new Date();
+    const dateKey = toLocalDateKey(now);
+    const occurredAt = now.toISOString();
+    const cleanAmount = Math.round(amount);
+
     setState((prev) => {
       const target = prev.debts.find((d) => d.id === debtId);
-      if (!target || amount <= 0) return prev;
-      const paid = Math.min(target.remainingAmount, amount);
+      if (!target || target.voided || cleanAmount <= 0) return prev;
+      const paid = Math.min(target.remainingAmount, cleanAmount);
       const nextRemaining = target.remainingAmount - paid;
       const isPaidOff = nextRemaining <= 0;
-      const nowLabel = `Hari ini, ${formatShortTime()}`;
+      const nowLabel = `Hari ini, ${formatShortTime(now)}`;
 
       const nextDebts = prev.debts.map((d) =>
         d.id === debtId
@@ -698,7 +992,8 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               history: [
                 ...d.history,
                 {
-                  id: `dh-${Date.now()}`,
+                  id: generateId('dh'),
+                  dateKey,
                   dateLabel: nowLabel,
                   amount: paid,
                   method,
@@ -708,11 +1003,26 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           : d
       );
 
+      const nextCashMovements: CashMovement[] =
+        method === 'Tunai' && paid > 0
+          ? [
+              {
+                id: generateId('cash'),
+                type: 'DEBT_PAYMENT',
+                amountDelta: paid,
+                referenceId: debtId,
+                note: `Pembayaran utang ${target.customerName}`,
+                occurredAt,
+                dateKey,
+              },
+              ...prev.cashMovements,
+            ]
+          : prev.cashMovements;
+
       return {
         ...prev,
         debts: nextDebts,
-        cashBalanceDelta:
-          method === 'Tunai' ? prev.cashBalanceDelta + paid : prev.cashBalanceDelta,
+        cashMovements: nextCashMovements,
       };
     });
     showToast('Pembayaran utang tersimpan');
@@ -730,6 +1040,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const saveMenuItem: BukuQuContextValue['saveMenuItem'] = (item) => {
+    const nowIso = new Date().toISOString();
     setState((prev) => {
       if (item.id) {
         return {
@@ -740,27 +1051,33 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                   ...m,
                   name: item.name,
                   initials: getInitials(item.name),
-                  price: item.price,
+                  price: Math.round(item.price),
                   category: item.category,
+                  description: item.description,
                   favorite: item.favorite ?? m.favorite,
                   outOfStock: item.outOfStock ?? m.outOfStock,
                   cost: item.cost,
                   imageUrl: item.imageUrl !== undefined ? item.imageUrl : m.imageUrl,
+                  updatedAt: nowIso,
                 }
               : m
           ),
         };
       }
       const created: MenuItem = {
-        id: `menu-${Date.now()}`,
+        id: generateId('menu'),
         name: item.name.trim(),
         initials: getInitials(item.name),
         category: item.category,
-        price: item.price,
+        price: Math.round(item.price),
+        description: item.description,
         favorite: item.favorite ?? false,
         outOfStock: item.outOfStock ?? false,
+        isArchived: false,
         cost: item.cost,
         imageUrl: item.imageUrl,
+        createdAt: nowIso,
+        updatedAt: nowIso,
       };
       return {
         ...prev,
@@ -771,12 +1088,38 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const deleteMenuItem = (menuId: string) => {
+    const isUsedInHistory = state.transactions.some((tx) =>
+      tx.items.some((item) => item.menuId === menuId)
+    );
+
+    if (isUsedInHistory) {
+      setState((prev) => ({
+        ...prev,
+        menus: prev.menus.map((m) =>
+          m.id === menuId ? { ...m, isArchived: true, updatedAt: new Date().toISOString() } : m
+        ),
+        cart: prev.cart.filter((c) => c.menuId !== menuId),
+      }));
+      showToast('Menu diarsipkan agar riwayat transaksi lama tetap utuh', 'info');
+      return;
+    }
+
     setState((prev) => ({
       ...prev,
       menus: prev.menus.filter((m) => m.id !== menuId),
       cart: prev.cart.filter((c) => c.menuId !== menuId),
     }));
     showToast('Menu dihapus dari daftar jualan', 'info');
+  };
+
+  const restoreMenuItem = (menuId: string) => {
+    setState((prev) => ({
+      ...prev,
+      menus: prev.menus.map((m) =>
+        m.id === menuId ? { ...m, isArchived: false, updatedAt: new Date().toISOString() } : m
+      ),
+    }));
+    showToast('Menu diaktifkan kembali');
   };
 
   const toggleMenuOutOfStock = (menuId: string) => {
@@ -789,16 +1132,46 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   };
 
+  const cashBalance = useMemo(
+    () =>
+      calculateCashBalance({
+        initialCashBalance: state.initialCashBalance,
+        transactions: state.transactions,
+        expenses: state.expenses,
+        debts: state.debts,
+      }),
+    [state.initialCashBalance, state.transactions, state.expenses, state.debts]
+  );
+
+  const getPeriodMetrics = (period: PeriodKey): PeriodMetrics =>
+    calculatePeriodMetrics({
+      transactions: state.transactions,
+      expenses: state.expenses,
+      menus: state.menus,
+      period,
+      customStart: state.customStartDate,
+      customEnd: state.customEndDate,
+      customRangeLabel: state.customRangeLabel,
+    });
+
+  const getExpenseBreakdown = (period: PeriodKey) =>
+    calculateExpenseBreakdown({
+      expenses: state.expenses,
+      period,
+      customStart: state.customStartDate,
+      customEnd: state.customEndDate,
+    });
+
   const closeDailyBook = (countedCash: number, note: string) => {
-    const baseCash = state.dataClearedEmpty ? 0 : BASELINE_PERIOD_STATS.todayBaseCashBalance;
-    const expectedCash = baseCash + state.cashBalanceDelta;
     const todayMetrics = getPeriodMetrics('hari-ini');
+    const now = new Date();
     const rec: DailyClosingRecord = {
-      id: `close-${Date.now()}`,
+      id: generateId('close'),
+      dateKey: toLocalDateKey(now),
       dateLabel: state.dateDisplay,
-      expectedCash,
+      expectedCash: cashBalance,
       countedCash,
-      difference: countedCash - expectedCash,
+      difference: countedCash - cashBalance,
       totalSales: todayMetrics.sales,
       totalExpenses: todayMetrics.expenses,
       note: note.trim() || undefined,
@@ -810,11 +1183,15 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast('Tutup buku harian tersimpan');
   };
 
-  const updateBusinessProfile = (profile: BusinessProfile) => {
+  const updateBusinessProfile = (profile: BusinessProfile, initialCashBalance?: number) => {
     const trimmedName = profile.warungName.trim() || state.warungName;
     setState((prev) => ({
       ...prev,
       warungName: trimmedName,
+      initialCashBalance:
+        typeof initialCashBalance === 'number'
+          ? Math.max(0, Math.round(initialCashBalance))
+          : prev.initialCashBalance,
       profile: {
         ...profile,
         warungName: trimmedName,
@@ -823,105 +1200,84 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast('Profil usaha diperbarui');
   };
 
-  const setCustomRangeLabel = (label: string) => {
-    setState((prev) => ({ ...prev, customRangeLabel: label }));
-  };
-
-  const toggleInsufficientDataMode = () => {
+  const setCustomDateRange = (startDate: string, endDate: string) => {
+    const label = startDate <= endDate ? `${startDate} s/d ${endDate}` : `${endDate} s/d ${startDate}`;
     setState((prev) => ({
       ...prev,
-      insufficientDataMode: !prev.insufficientDataMode,
+      customStartDate: startDate <= endDate ? startDate : endDate,
+      customEndDate: startDate <= endDate ? endDate : startDate,
+      customRangeLabel: label,
     }));
   };
 
-  const toggleNeverBackedUpPreview = () => {
-    setState((prev) => {
-      const nextHasBackedUp = !prev.hasBackedUp;
-      return {
-        ...prev,
-        hasBackedUp: nextHasBackedUp,
-        lastBackupLabel: nextHasBackedUp
-          ? 'Cadangan terakhir: 3 hari lalu'
-          : 'Belum pernah dicadangkan',
-      };
-    });
-  };
-
   const runBackupDownload = () => {
-    const nowText = `Hari ini, ${formatShortTime()}`;
+    const now = new Date();
+    const nowText = `Hari ini, ${formatShortTime(now)}`;
     const nextState: PersistedState = {
       ...state,
       hasBackedUp: true,
       lastBackupLabel: 'Cadangan terakhir: Baru saja',
       lastBackupDateText: nowText,
     };
-    const payload = JSON.stringify(nextState, null, 2);
-    downloadTextFile(`cadangan-bukuqu-${TODAY_DATE_KEY}.json`, payload, 'application/json');
+    const payload = buildBackupPayload(nextState);
+    downloadTextFile(
+      `cadangan-bukuqu-${toLocalDateKey(now)}.json`,
+      JSON.stringify(payload, null, 2),
+      'application/json'
+    );
     setState(nextState);
     showToast('Cadangan data berhasil dibuat dan diunduh');
   };
 
   const restoreFromBackupJson = (jsonText: string): boolean => {
-    try {
-      const parsed = JSON.parse(jsonText);
-      if (!parsed || !Array.isArray(parsed.menus) || !Array.isArray(parsed.ingredients)) {
-        showToast('Format file cadangan tidak valid', 'danger');
-        return false;
-      }
-      setState({
-        ...DEFAULT_PERSISTED_STATE,
-        ...parsed,
-        hasBackedUp: true,
-        lastBackupLabel: 'Cadangan terakhir: Baru dipulihkan',
-        lastBackupDateText: `Dipulihkan hari ini, ${formatShortTime()}`,
-      });
-      showToast('Data berhasil dipulihkan dari cadangan');
-      return true;
-    } catch {
-      showToast('Gagal membaca file cadangan', 'danger');
+    const validated = parseAndValidateBackupJson(jsonText);
+    if (!validated.ok) {
+      showToast(validated.error, 'danger');
       return false;
     }
+
+    const restored = normalizeLoadedState({
+      ...validated.state,
+      hasCompletedOnboarding: true,
+      hasBackedUp: true,
+      lastBackupLabel: 'Cadangan terakhir: Baru dipulihkan',
+      lastBackupDateText: `Dipulihkan hari ini, ${formatShortTime()}`,
+    });
+    setState(restored);
+    showToast('Data berhasil dipulihkan dari cadangan');
+    return true;
   };
 
   const eraseAllData = () => {
-    setState((prev) => ({
-      ...prev,
-      hasBackedUp: false,
-      lastBackupLabel: 'Belum pernah dicadangkan',
-      lastBackupDateText: '-',
-      cart: [],
-      transactions: [],
-      expenses: [],
-      ingredients: [],
-      shoppingItems: [],
-      debts: [],
-      closings: [],
-      addedSalesToday: 0,
-      addedTxCountToday: 0,
-      addedExpensesToday: 0,
-      cashBalanceDelta: 0,
-      dataClearedEmpty: true,
-      insufficientDataMode: true,
-    }));
+    clearAllIndexedDbData().catch(() => {});
+    const wiped = createFreshPersistedState({
+      warungName: state.profile.warungName,
+      businessType: state.profile.businessType,
+      ownerName: state.profile.ownerName,
+      phone: state.profile.phone,
+      address: state.profile.address,
+      initialCashBalance: 0,
+    });
+    setState(wiped);
     showToast('Semua data usaha di HP ini telah dihapus', 'info');
   };
 
   const exportCsvReport = () => {
     const rows: string[] = [
-      'Jenis,Tanggal/Waktu,Keterangan,Kategori/Metode,Nominal',
+      'Jenis,Tanggal,Waktu,Keterangan,Kategori/Metode,Nominal',
       ...state.transactions
         .filter((t) => !t.voided)
         .map(
           (t) =>
-            `Penjualan,"${t.dateKey} ${t.timeLabel}","${t.itemsSummary.replace(/"/g, '""')}",${t.method},${t.total}`
+            `Penjualan,${t.dateKey},${t.timeLabel},"${t.itemsSummary.replace(/"/g, '""')}",${t.method},${t.total}`
         ),
       ...state.expenses.map(
         (e) =>
-          `Pengeluaran,"${e.dateLabel}","${(e.note || e.category).replace(/"/g, '""')}",${e.category} (${e.method}),-${e.amount}`
+          `Pengeluaran,${e.dateKey},"${e.dateLabel.replace(/"/g, '""')}","${(e.note || e.category).replace(/"/g, '""')}",${e.category} (${e.method}),-${e.amount}`
       ),
     ];
     downloadTextFile(
-      `laporan-bukuqu-${TODAY_DATE_KEY}.csv`,
+      `laporan-bukuqu-${toLocalDateKey()}.csv`,
       rows.join('\n'),
       'text/csv;charset=utf-8'
     );
@@ -929,27 +1285,23 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const resetDemoData = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setState(DEFAULT_PERSISTED_STATE);
+    const demo = createDemoPersistedState(new Date());
+    setState(demo);
     showToast('Data dikembalikan ke contoh awal');
   };
 
-  const cashBalance =
-    (state.dataClearedEmpty ? 0 : BASELINE_PERIOD_STATS.todayBaseCashBalance) +
-    state.cashBalanceDelta;
-
   const lowStockIngredients = useMemo(
-    () => state.ingredients.filter((i) => i.stock <= i.minStock),
+    () => state.ingredients.filter((i) => i.isActive !== false && i.stock <= i.minStock),
     [state.ingredients]
   );
 
   const unpaidDebts = useMemo(
-    () => state.debts.filter((d) => d.status !== 'lunas'),
+    () => state.debts.filter((d) => !d.voided && d.status !== 'lunas'),
     [state.debts]
   );
 
   const paidDebts = useMemo(
-    () => state.debts.filter((d) => d.status === 'lunas'),
+    () => state.debts.filter((d) => !d.voided && d.status === 'lunas'),
     [state.debts]
   );
 
@@ -958,102 +1310,59 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [unpaidDebts]
   );
 
-  const activeMenus = useMemo(() => state.menus.filter((m) => !m.outOfStock), [state.menus]);
+  const activeMenus = useMemo(
+    () => state.menus.filter((m) => !m.isArchived && !m.outOfStock),
+    [state.menus]
+  );
   const hasAllMenuCosts = useMemo(
-    () => activeMenus.some((m) => typeof m.cost === 'number' && m.cost > 0),
+    () => activeMenus.length > 0 && activeMenus.every((m) => typeof m.cost === 'number' && m.cost > 0),
     [activeMenus]
   );
 
-  const avgMarginRatio = useMemo(() => {
-    const priced = state.menus.filter(
-      (m) => typeof m.cost === 'number' && m.cost >= 0 && m.price > 0
-    );
-    if (priced.length === 0) return null;
-    const totalRev = priced.reduce((sum, m) => sum + m.price, 0);
-    const totalCost = priced.reduce((sum, m) => sum + (m.cost || 0), 0);
-    return (totalRev - totalCost) / totalRev;
-  }, [state.menus]);
+  const weeklyChart = useMemo(
+    () => buildWeeklyChartPoints(state.transactions),
+    [state.transactions]
+  );
 
-  const getPeriodMetrics = (period: PeriodKey) => {
-    if (state.dataClearedEmpty) {
-      return {
-        sales: state.addedSalesToday,
-        txCount: state.addedTxCountToday,
-        expenses: state.addedExpensesToday,
-        profit:
-          avgMarginRatio !== null
-            ? Math.round(state.addedSalesToday * avgMarginRatio - state.addedExpensesToday * 0.35)
-            : null,
-        expenseSubtitle: 'Catatan baru',
-      };
-    }
+  const weeklyCashFlow = useMemo(
+    () => buildWeeklyCashFlowSeries(state.transactions, state.expenses),
+    [state.transactions, state.expenses]
+  );
 
-    const todaySales = BASELINE_PERIOD_STATS.todayBaseSales + state.addedSalesToday;
-    const todayTx = BASELINE_PERIOD_STATS.todayBaseTxCount + state.addedTxCountToday;
-    const todayExpenses = BASELINE_PERIOD_STATS.todayBaseExpenses + state.addedExpensesToday;
-
-    const sevenDaySales = 3214500 + state.addedSalesToday;
-    const sevenDayTx = 224 + state.addedTxCountToday;
-    const sevenDayExpenses = 1402000 + state.addedExpensesToday;
-
-    let sales = todaySales;
-    let txCount = todayTx;
-    let expenses = todayExpenses;
-    let expenseSubtitle = 'Belanja bahan dan gas';
-
-    if (period === 'kemarin') {
-      sales = BASELINE_PERIOD_STATS.yesterdaySales;
-      txCount = BASELINE_PERIOD_STATS.yesterdayTxCount;
-      expenses = BASELINE_PERIOD_STATS.yesterdayExpenses;
-      expenseSubtitle = 'Belanja bahan dapur';
-    } else if (period === '7-hari') {
-      sales = sevenDaySales;
-      txCount = sevenDayTx;
-      expenses = sevenDayExpenses;
-      expenseSubtitle = '7 hari terakhir';
-    } else if (period === 'bulan-ini' || period === 'kustom') {
-      sales = BASELINE_PERIOD_STATS.monthSales + state.addedSalesToday;
-      txCount = BASELINE_PERIOD_STATS.monthTxCount + state.addedTxCountToday;
-      expenses = BASELINE_PERIOD_STATS.monthExpenses + state.addedExpensesToday;
-      expenseSubtitle = period === 'kustom' ? state.customRangeLabel : 'Desember 2026';
-    }
-
-    const profit =
-      avgMarginRatio !== null
-        ? Math.round(sales * avgMarginRatio - expenses * 0.35)
-        : null;
-
-    return { sales, txCount, expenses, profit, expenseSubtitle };
-  };
-
-  const expenseBreakdown = useMemo(() => {
-    const map = new Map<string, number>();
-    if (!state.dataClearedEmpty) {
-      for (const item of BASELINE_WEEKLY_EXPENSE_CATEGORIES) {
-        map.set(item.category, item.amount);
-      }
-    }
-    const userAddedExpenses = state.expenses.filter(
-      (e) => e.id !== 'exp-1' && e.id !== 'exp-2' && e.purpose !== 'tambah-modal'
-    );
-    for (const exp of userAddedExpenses) {
-      const cat = exp.category || 'Lainnya';
-      map.set(cat, (map.get(cat) || 0) + exp.amount);
-    }
-
-    const entries = Array.from(map.entries())
-      .map(([category, amount]) => ({ category, amount }))
-      .sort((a, b) => b.amount - a.amount);
-
-    const total = entries.reduce((s, e) => s + e.amount, 0) || 1;
-    return entries.map((e) => ({
-      ...e,
-      percent: Math.round((e.amount / total) * 100),
-    }));
-  }, [state.expenses, state.dataClearedEmpty]);
+  const insights = useMemo(
+    () =>
+      buildRuleBasedInsights({
+        metrics: calculatePeriodMetrics({
+          transactions: state.transactions,
+          expenses: state.expenses,
+          menus: state.menus,
+          period: laporanPeriod,
+          customStart: state.customStartDate,
+          customEnd: state.customEndDate,
+          customRangeLabel: state.customRangeLabel,
+        }),
+        lowStockIngredients,
+        unpaidDebts,
+        hasBackedUp: state.hasBackedUp,
+      }),
+    [
+      state.transactions,
+      state.expenses,
+      state.menus,
+      laporanPeriod,
+      state.customStartDate,
+      state.customEndDate,
+      state.customRangeLabel,
+      lowStockIngredients,
+      unpaidDebts,
+      state.hasBackedUp,
+    ]
+  );
 
   const value: BukuQuContextValue = {
+    isHydrated,
     state,
+    storageStatus,
     route,
     activeTab,
     stokFilter,
@@ -1072,6 +1381,8 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     openModal: setModal,
     closeModal: () => setModal({ type: 'none' }),
     showToast,
+    completeOnboardingFresh,
+    completeOnboardingDemo,
     updateCartQty,
     clearCart,
     cartSummary,
@@ -1080,6 +1391,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     recordExpense,
     addStockIn,
     saveStockCount,
+    recordStockWaste,
     addIngredient,
     toggleShoppingItem,
     addShoppingItem,
@@ -1088,12 +1400,11 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     saveMenuCosts,
     saveMenuItem,
     deleteMenuItem,
+    restoreMenuItem,
     toggleMenuOutOfStock,
     closeDailyBook,
     updateBusinessProfile,
-    setCustomRangeLabel,
-    toggleInsufficientDataMode,
-    toggleNeverBackedUpPreview,
+    setCustomDateRange,
     runBackupDownload,
     restoreFromBackupJson,
     eraseAllData,
@@ -1105,8 +1416,11 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     paidDebts,
     totalUnpaidDebtAmount,
     hasAllMenuCosts,
+    weeklyChart,
+    weeklyCashFlow,
     getPeriodMetrics,
-    expenseBreakdown,
+    getExpenseBreakdown,
+    insights,
   };
 
   return <BukuQuContext.Provider value={value}>{children}</BukuQuContext.Provider>;

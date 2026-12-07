@@ -41,7 +41,7 @@ export const LainnyaScreen: React.FC = () => {
     },
     {
       title: 'Daftar menu jualan',
-      subtitle: `${state.menus.length} menu terdaftar`,
+      subtitle: `${state.menus.filter((m) => !m.isArchived).length} menu aktif`,
       icon: Utensils,
       onClick: () => navigate('daftar-menu'),
     },

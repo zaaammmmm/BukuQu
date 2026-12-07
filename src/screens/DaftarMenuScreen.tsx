@@ -28,31 +28,37 @@ const MenuThumb: React.FC<{ menu: MenuItem }> = ({ menu }) => {
 };
 
 export const DaftarMenuScreen: React.FC = () => {
-  const { state, navigate, openEditMenuScreen, toggleMenuOutOfStock } = useBukuQu();
+  const { state, navigate, openEditMenuScreen, toggleMenuOutOfStock, restoreMenuItem } =
+    useBukuQu();
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<MenuCategory | 'habis'>('semua');
+  const [filter, setFilter] = useState<MenuCategory | 'habis' | 'arsip'>('semua');
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return state.menus.filter((m) => {
       const catMatch =
-        filter === 'semua'
-          ? true
-          : filter === 'habis'
-            ? Boolean(m.outOfStock)
-            : m.category === filter;
+        filter === 'arsip'
+          ? Boolean(m.isArchived)
+          : !m.isArchived &&
+            (filter === 'semua'
+              ? true
+              : filter === 'habis'
+                ? Boolean(m.outOfStock)
+                : m.category === filter);
       const qMatch = !q || m.name.toLowerCase().includes(q);
       return catMatch && qMatch;
     });
   }, [state.menus, filter, search]);
 
-  const chips: { id: MenuCategory | 'habis'; label: string }[] = [
+  const chips: { id: MenuCategory | 'habis' | 'arsip'; label: string }[] = [
     { id: 'semua', label: 'Semua' },
     { id: 'makanan', label: 'Makanan' },
     { id: 'minuman', label: 'Minuman' },
     { id: 'lauk', label: 'Lauk' },
     { id: 'camilan', label: 'Camilan' },
+    { id: 'tambahan', label: 'Tambahan' },
     { id: 'habis', label: 'Habis' },
+    { id: 'arsip', label: 'Arsip' },
   ];
 
   return (
@@ -172,18 +178,28 @@ export const DaftarMenuScreen: React.FC = () => {
                       </div>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => toggleMenuOutOfStock(m.id)}
-                      className={`min-h-[44px] px-md rounded-control font-label text-label-sm border inline-flex items-center gap-xs shrink-0 cursor-pointer ${
-                        m.outOfStock
-                          ? 'bg-surface border-divider text-on-surface-secondary'
-                          : 'bg-primary-soft border-primary/30 text-primary'
-                      }`}
-                    >
-                      {m.outOfStock && <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />}
-                      <span>{m.outOfStock ? 'Habis' : 'Tersedia'}</span>
-                    </button>
+                    {m.isArchived ? (
+                      <button
+                        type="button"
+                        onClick={() => restoreMenuItem(m.id)}
+                        className="min-h-[44px] px-md rounded-control font-label text-label-sm border bg-surface border-primary text-primary hover:bg-primary-soft shrink-0 cursor-pointer"
+                      >
+                        Aktifkan
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => toggleMenuOutOfStock(m.id)}
+                        className={`min-h-[44px] px-md rounded-control font-label text-label-sm border inline-flex items-center gap-xs shrink-0 cursor-pointer ${
+                          m.outOfStock
+                            ? 'bg-surface border-divider text-on-surface-secondary'
+                            : 'bg-primary-soft border-primary/30 text-primary'
+                        }`}
+                      >
+                        {m.outOfStock && <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                        <span>{m.outOfStock ? 'Habis' : 'Tersedia'}</span>
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

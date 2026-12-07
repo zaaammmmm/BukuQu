@@ -41,7 +41,7 @@ const MenuThumbnail: React.FC<{ menu: MenuItem; selected: boolean }> = ({ menu, 
 };
 
 export const JualScreen: React.FC = () => {
-  const { state, updateCartQty, cartSummary, openModal, clearCart } = useBukuQu();
+  const { state, updateCartQty, cartSummary, openModal, clearCart, navigate } = useBukuQu();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<MenuCategory>('semua');
 
@@ -51,6 +51,7 @@ export const JualScreen: React.FC = () => {
     { id: 'minuman', label: 'Minuman' },
     { id: 'lauk', label: 'Lauk' },
     { id: 'camilan', label: 'Camilan' },
+    { id: 'tambahan', label: 'Tambahan' },
   ];
 
   const qtyByMenuId = useMemo(() => {
@@ -62,6 +63,7 @@ export const JualScreen: React.FC = () => {
   const filteredMenus = useMemo(() => {
     const q = search.trim().toLowerCase();
     return state.menus.filter((m) => {
+      if (m.isArchived) return false;
       const catMatch = category === 'semua' || m.category === category;
       const queryMatch = !q || m.name.toLowerCase().includes(q);
       return catMatch && queryMatch;
@@ -244,18 +246,30 @@ export const JualScreen: React.FC = () => {
           {filteredMenus.length === 0 && (
             <div className="bg-surface border border-divider rounded-surface p-xl text-center flex flex-col items-center gap-sm">
               <p className="font-body text-body-md text-on-surface-secondary">
-                Menu tidak ditemukan untuk &ldquo;{search}&rdquo;
+                {state.menus.filter((m) => !m.isArchived).length === 0
+                  ? 'Belum ada menu jualan. Tambahkan menu pertama Anda.'
+                  : `Menu tidak ditemukan untuk “${search}”`}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('');
-                  setCategory('semua');
-                }}
-                className="min-h-[44px] px-md rounded-control border border-primary text-primary font-label text-label-md cursor-pointer"
-              >
-                Tampilkan semua menu
-              </button>
+              {state.menus.filter((m) => !m.isArchived).length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => navigate('tambah-menu')}
+                  className="min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-md cursor-pointer"
+                >
+                  Tambah menu pertama
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    setCategory('semua');
+                  }}
+                  className="min-h-[44px] px-md rounded-control border border-primary text-primary font-label text-label-md cursor-pointer"
+                >
+                  Tampilkan semua menu
+                </button>
+              )}
             </div>
           )}
         </div>

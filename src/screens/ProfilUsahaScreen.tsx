@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Store } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
+import { formatRupiah, parseRupiahInput } from '../utils/format';
 
 const APP_ICON_URL = '/src/assets/images/bukuqu_icon_512_1796629910188.jpg';
 
@@ -13,6 +14,7 @@ export const ProfilUsahaScreen: React.FC = () => {
   const [phone, setPhone] = useState(state.profile.phone);
   const [address, setAddress] = useState(state.profile.address);
   const [receiptFooter, setReceiptFooter] = useState(state.profile.receiptFooter);
+  const [initialCash, setInitialCash] = useState<number>(state.initialCashBalance);
   const [iconErr, setIconErr] = useState(false);
 
   const businessTypes = [
@@ -28,14 +30,17 @@ export const ProfilUsahaScreen: React.FC = () => {
       showToast('Isi nama usaha terlebih dahulu', 'danger');
       return;
     }
-    updateBusinessProfile({
-      warungName: warungName.trim(),
-      businessType,
-      ownerName: ownerName.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
-      receiptFooter: receiptFooter.trim(),
-    });
+    updateBusinessProfile(
+      {
+        warungName: warungName.trim(),
+        businessType,
+        ownerName: ownerName.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        receiptFooter: receiptFooter.trim(),
+      },
+      initialCash
+    );
     navigate('lainnya');
   };
 
@@ -184,6 +189,21 @@ export const ProfilUsahaScreen: React.FC = () => {
             onChange={(e) => setReceiptFooter(e.target.value)}
             placeholder="Contoh: Terima kasih sudah mampir!"
             className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+          />
+        </div>
+
+        <div className="flex flex-col gap-xs">
+          <label htmlFor="profil-saldo-awal" className="font-label text-label-md text-on-surface">
+            Saldo awal kas laci
+          </label>
+          <input
+            id="profil-saldo-awal"
+            type="text"
+            inputMode="numeric"
+            value={initialCash > 0 ? formatRupiah(initialCash) : ''}
+            onChange={(e) => setInitialCash(parseRupiahInput(e.target.value))}
+            placeholder="Rp0"
+            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 

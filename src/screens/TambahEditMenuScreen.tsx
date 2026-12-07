@@ -141,13 +141,14 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
         {/* Kategori */}
         <section className="flex flex-col gap-sm">
           <p className="font-label text-label-md text-on-surface">Kategori</p>
-          <div className="grid grid-cols-4 gap-sm">
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-sm">
             {(
               [
                 { id: 'makanan', label: 'Makanan' },
                 { id: 'minuman', label: 'Minuman' },
                 { id: 'lauk', label: 'Lauk' },
                 { id: 'camilan', label: 'Camilan' },
+                { id: 'tambahan', label: 'Tambahan' },
               ] as const
             ).map((cat) => {
               const active = category === cat.id;

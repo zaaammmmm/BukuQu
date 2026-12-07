@@ -28,11 +28,11 @@
   --spacing-xl: 24px;
   --spacing-2xl: 32px;
 
-  --font-headline: "Poppins", sans-serif;
-  --font-title: "Poppins", sans-serif;
-  --font-body: "Plus Jakarta Sans", sans-serif;
-  --font-amount: "Plus Jakarta Sans", sans-serif;
-  --font-label: "Plus Jakarta Sans", sans-serif;
+  --font-headline: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-title: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-body: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-amount: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-label: "Poppins", system-ui, -apple-system, sans-serif;
 
   --text-headline-lg: 22px;
   --text-headline-lg--line-height: 28px;

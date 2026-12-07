@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { BarChart2, Calendar, ChevronDown, Download, PlusCircle } from 'lucide-react';
+import { BarChart2, Calendar, ChevronDown, Download, Info, PlusCircle } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
 import { PeriodKey } from '../types';
-import { formatRupiah } from '../utils/format';
+import { formatRupiah, toLocalDateKey } from '../utils/format';
 
 function formatCompactRp(value: number): string {
   if (value >= 1_000_000) {
@@ -18,54 +18,55 @@ export const LaporanScreen: React.FC = () => {
     laporanPeriod,
     setLaporanPeriod,
     getPeriodMetrics,
-    expenseBreakdown,
+    getExpenseBreakdown,
+    weeklyChart,
+    weeklyCashFlow,
+    insights,
     openModal,
     navigate,
     exportCsvReport,
   } = useBukuQu();
 
-  const [selectedDayIdx, setSelectedDayIdx] = useState<number>(4); // Sabtu, 5 Des default
+  const [selectedDayIdx, setSelectedDayIdx] = useState<number>(6);
   const [showTableView, setShowTableView] = useState<boolean>(false);
   const [showAllCategories, setShowAllCategories] = useState<boolean>(false);
 
   const metrics = getPeriodMetrics(laporanPeriod);
-  const weeklyData = state.weeklyChart;
-  const rawMaxWeekly = Math.max(600000, ...weeklyData.map((d) => Math.max(d.sales, d.prevSales)));
-  const yAxisMax = Math.ceil(rawMaxWeekly / 150000) * 150000;
+  const expenseBreakdown = getExpenseBreakdown(laporanPeriod);
+  const weeklyData = weeklyChart;
+  const rawMaxWeekly = Math.max(100000, ...weeklyData.map((d) => Math.max(d.sales, d.prevSales)));
+  const yAxisMax = Math.ceil(rawMaxWeekly / 150000) * 150000 || 150000;
   const yTicks = [yAxisMax, Math.round((yAxisMax * 2) / 3), Math.round(yAxisMax / 3)];
-  const selectedDay = weeklyData[selectedDayIdx] || weeklyData[4];
+  const selectedDay = weeklyData[Math.min(selectedDayIdx, weeklyData.length - 1)] || weeklyData[0];
 
   const totalCurrWeek = weeklyData.reduce((s, d) => s + d.sales, 0);
   const totalPrevWeek = weeklyData.reduce((s, d) => s + d.prevSales, 0) || 1;
   const growthPct = Math.round(((totalCurrWeek - totalPrevWeek) / totalPrevWeek) * 100);
-  const peakDay = weeklyData.reduce((best, cur) => (cur.sales > best.sales ? cur : best), weeklyData[0]);
+  const peakDay = weeklyData.reduce(
+    (best, cur) => (cur.sales > best.sales ? cur : best),
+    weeklyData[0]
+  );
+
+  const uniqueValidDays = new Set(
+    state.transactions.filter((t) => !t.voided).map((t) => t.dateKey)
+  ).size;
+  const isInsufficientData = uniqueValidDays < 3;
 
   const datePillText =
     laporanPeriod === 'hari-ini'
-      ? 'Senin, 7 Des 2026'
+      ? `Hari ini (${toLocalDateKey()})`
       : laporanPeriod === 'bulan-ini'
-        ? '1 sampai 31 Des 2026'
+        ? 'Bulan ini'
         : laporanPeriod === 'kustom'
           ? state.customRangeLabel
-          : '1 sampai 7 Des 2026';
+          : '7 hari terakhir';
 
   const visibleCategories = showAllCategories
     ? expenseBreakdown
     : expenseBreakdown.slice(0, 5);
 
-  const netCashWeek = metrics.sales - metrics.expenses;
-
-  const cashFlowWeeks = [
-    { label: 'Mgg 1', inflow: 2450000, outflow: 1120000, current: false },
-    { label: 'Mgg 2', inflow: 2680000, outflow: 1240000, current: false },
-    { label: 'Mgg 3', inflow: 2910000, outflow: 1380000, current: false },
-    {
-      label: laporanPeriod === 'hari-ini' ? 'Hari ini' : laporanPeriod === 'bulan-ini' ? 'Bulan ini' : 'Periode ini',
-      inflow: metrics.sales,
-      outflow: metrics.expenses,
-      current: true,
-    },
-  ];
+  const netCashWeek = metrics.sales - (metrics.expenses + metrics.inventoryPurchases);
+  const cashFlowWeeks = weeklyCashFlow;
   const maxCashFlow = Math.max(
     1,
     ...cashFlowWeeks.map((w) => Math.max(w.inflow, w.outflow))
@@ -99,7 +100,7 @@ export const LaporanScreen: React.FC = () => {
       </header>
 
       <main className="px-lg lg:px-xl pt-lg flex flex-col gap-xl">
-        {state.insufficientDataMode ? (
+        {isInsufficientData ? (
           /* State Laporan (Data belum cukup) */
           <section
             aria-label="Penjualan 7 hari terakhir"
@@ -179,7 +180,7 @@ export const LaporanScreen: React.FC = () => {
                 </div>
                 <div className="px-lg py-md flex lg:flex-col items-center lg:items-start justify-between gap-md lg:gap-xs">
                   <span className="font-body text-body-md text-on-surface-secondary">
-                    Pengeluaran
+                    Biaya operasional
                   </span>
                   <span className="font-amount text-amount-md lg:text-amount-lg text-on-surface text-right lg:text-left tabular-nums">
                     {formatRupiah(metrics.expenses)}
@@ -187,7 +188,7 @@ export const LaporanScreen: React.FC = () => {
                 </div>
                 <div className="px-lg py-md flex lg:flex-col items-center lg:items-start justify-between gap-md lg:gap-xs">
                   <span className="font-body text-body-md text-on-surface-secondary">
-                    Laba kotor
+                    Estimasi laba bersih
                   </span>
                   {metrics.profit === null ? (
                     <button
@@ -195,7 +196,9 @@ export const LaporanScreen: React.FC = () => {
                       onClick={() => openModal({ type: 'modal-menu' })}
                       className="inline-flex items-center px-sm py-xs rounded-control border border-dashed border-divider font-label text-label-sm text-on-surface-secondary hover:border-primary hover:text-primary cursor-pointer"
                     >
-                      Belum bisa dihitung
+                      {metrics.cogsCoverage === 'partial'
+                        ? 'HPP belum lengkap'
+                        : 'Belum bisa dihitung'}
                     </button>
                   ) : (
                     <span
@@ -421,29 +424,35 @@ export const LaporanScreen: React.FC = () => {
                   </h2>
 
                   <div className="flex flex-col gap-md">
-                    {visibleCategories.map((cat) => (
-                      <div key={cat.category} className="flex flex-col gap-xs">
-                        <div className="flex items-center justify-between gap-md">
-                          <span className="font-body text-body-md text-on-surface">
-                            {cat.category}
-                          </span>
-                          <span className="font-amount text-amount-md text-on-surface tabular-nums">
-                            {formatRupiah(cat.amount)}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-sm">
-                          <div className="flex-1 h-2 bg-background rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-primary rounded-full"
-                              style={{ width: `${Math.max(4, cat.percent)}%` }}
-                            />
+                    {visibleCategories.length === 0 ? (
+                      <p className="font-body text-body-md text-on-surface-secondary">
+                        Belum ada pengeluaran pada periode ini.
+                      </p>
+                    ) : (
+                      visibleCategories.map((cat) => (
+                        <div key={cat.category} className="flex flex-col gap-xs">
+                          <div className="flex items-center justify-between gap-md">
+                            <span className="font-body text-body-md text-on-surface">
+                              {cat.category}
+                            </span>
+                            <span className="font-amount text-amount-md text-on-surface tabular-nums">
+                              {formatRupiah(cat.amount)}
+                            </span>
                           </div>
-                          <span className="font-label text-label-sm text-on-surface-secondary tabular-nums w-9 text-right">
-                            {cat.percent}%
-                          </span>
+                          <div className="flex items-center gap-sm">
+                            <div className="flex-1 h-2 bg-background rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-primary rounded-full"
+                                style={{ width: `${Math.max(4, cat.percent)}%` }}
+                              />
+                            </div>
+                            <span className="font-label text-label-sm text-on-surface-secondary tabular-nums w-9 text-right">
+                              {cat.percent}%
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
 
                   {expenseBreakdown.length > 5 && (
@@ -561,6 +570,84 @@ export const LaporanScreen: React.FC = () => {
                   </div>
                 </section>
               </div>
+            </div>
+
+            {/* Rincian Metode Bayar, Menu Terlaris & Insight */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+              <section
+                aria-label="Metode pembayaran dan menu terlaris"
+                className="lg:col-span-6 bg-surface border border-divider rounded-surface p-lg flex flex-col gap-md"
+              >
+                <div className="flex items-baseline justify-between gap-md">
+                  <h2 className="font-headline text-headline-md text-on-surface">
+                    Metode bayar &amp; terlaris
+                  </h2>
+                  <span className="font-label text-label-sm text-on-surface-secondary tabular-nums">
+                    Rata-rata {formatRupiah(metrics.avgTicket)}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-sm">
+                  {(['Tunai', 'QRIS', 'Transfer', 'Utang'] as const).map((m) => (
+                    <div
+                      key={m}
+                      className="bg-background border border-divider rounded-control px-md py-sm flex items-center justify-between gap-sm"
+                    >
+                      <span className="font-label text-label-sm text-on-surface-secondary">
+                        {m}
+                      </span>
+                      <span className="font-amount text-amount-md text-on-surface tabular-nums">
+                        {formatRupiah(metrics.paymentBreakdown[m])}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {metrics.topMenus.length > 0 && (
+                  <div className="pt-sm border-t border-divider flex flex-col gap-xs">
+                    <p className="font-label text-label-sm text-on-surface-secondary">
+                      Menu terlaris
+                    </p>
+                    <ul className="divide-y divide-divider">
+                      {metrics.topMenus.map((tm) => (
+                        <li
+                          key={tm.name}
+                          className="py-xs flex items-center justify-between gap-md"
+                        >
+                          <span className="font-body text-body-md text-on-surface">
+                            {tm.name} ({tm.qty}×)
+                          </span>
+                          <span className="font-amount text-amount-md text-primary tabular-nums">
+                            {formatRupiah(tm.revenue)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </section>
+
+              <section
+                aria-label="Ringkasan analitik"
+                className="lg:col-span-6 bg-surface border border-divider rounded-surface p-lg flex flex-col gap-md"
+              >
+                <div className="flex items-center gap-sm">
+                  <Info className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+                  <h2 className="font-headline text-headline-md text-on-surface">
+                    Ringkasan otomatis
+                  </h2>
+                </div>
+                <ul className="flex flex-col gap-sm">
+                  {insights.map((line, i) => (
+                    <li
+                      key={i}
+                      className="bg-background border border-divider rounded-control px-md py-sm font-body text-body-md text-on-surface"
+                    >
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             </div>
 
             {/* Catatan kaki & Ekspor CSV */}

@@ -10,7 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
-import { formatRupiah, parseRupiahInput } from '../utils/format';
+import { parseAndValidateBackupJson } from '../domain/accounting';
+import { formatRupiah, parseRupiahInput, toLocalDateKey } from '../utils/format';
 
 export function useDialogA11y(
   isOpen: boolean,
@@ -111,10 +112,11 @@ export const AppModals: React.FC = () => {
     restoreFromBackupJson,
     eraseAllData,
     addShoppingItem,
+    recordStockWaste,
     voidTransaction,
     setBerandaPeriod,
     setLaporanPeriod,
-    setCustomRangeLabel,
+    setCustomDateRange,
     showToast,
   } = useBukuQu();
 
@@ -131,21 +133,28 @@ export const AppModals: React.FC = () => {
   const [shopUnit, setShopUnit] = useState('kg');
 
   // Custom date range
-  const [startDate, setStartDate] = useState('2026-12-01');
-  const [endDate, setEndDate] = useState('2026-12-07');
+  const [startDate, setStartDate] = useState(() => state.customStartDate || toLocalDateKey());
+  const [endDate, setEndDate] = useState(() => state.customEndDate || toLocalDateKey());
 
   // Cadangan Pulihkan Sheet
   const [restoreFileName, setRestoreFileName] = useState<string>('');
   const [restoreJsonText, setRestoreJsonText] = useState<string>('');
+  const [restoreError, setRestoreError] = useState<string>('');
   const [restorePreviewMeta, setRestorePreviewMeta] = useState<{
     warungName: string;
     txCount: number;
+    exportedAt?: string;
+    schemaVersion: number;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Cadangan Hapus Sheet
+  // Cadangan Hapus Sheet & Void / Waste
   const [confirmWipeChecked, setConfirmWipeChecked] = useState(false);
   const [confirmVoidTx, setConfirmVoidTx] = useState(false);
+  const [voidReason, setVoidReason] = useState('');
+  const [wasteIngId, setWasteIngId] = useState('');
+  const [wasteQty, setWasteQty] = useState('1');
+  const [wasteReason, setWasteReason] = useState('');
   const dialogRef = useRef<HTMLElement | null>(null);
   const isModalOpen = modal.type !== 'none' && modal.type !== 'pembayaran';
 
@@ -154,9 +163,11 @@ export const AppModals: React.FC = () => {
   useEffect(() => {
     if (modal.type === 'modal-menu') {
       const map: Record<string, string> = {};
-      state.menus.forEach((m) => {
-        map[m.id] = m.cost ? String(m.cost) : '';
-      });
+      state.menus
+        .filter((m) => !m.isArchived)
+        .forEach((m) => {
+          map[m.id] = m.cost ? String(m.cost) : '';
+        });
       setCostDrafts(map);
     } else if (modal.type === 'tutup-buku') {
       setCountedCash(cashBalance);
@@ -168,13 +179,22 @@ export const AppModals: React.FC = () => {
     } else if (modal.type === 'cadangan-pulihkan') {
       setRestoreFileName('');
       setRestoreJsonText('');
+      setRestoreError('');
       setRestorePreviewMeta(null);
     } else if (modal.type === 'cadangan-hapus') {
       setConfirmWipeChecked(false);
     } else if (modal.type === 'detail-transaksi') {
       setConfirmVoidTx(false);
+      setVoidReason('');
+    } else if (modal.type === 'stok-rusak') {
+      setWasteIngId(state.ingredients[0]?.id || '');
+      setWasteQty('1');
+      setWasteReason('');
+    } else if (modal.type === 'pilih-tanggal') {
+      setStartDate(state.customStartDate || toLocalDateKey());
+      setEndDate(state.customEndDate || toLocalDateKey());
     }
-  }, [modal, state.menus, cashBalance]);
+  }, [modal, state.menus, state.ingredients, state.customStartDate, state.customEndDate, cashBalance]);
 
   if (!isModalOpen) return null;
 
@@ -219,7 +239,7 @@ export const AppModals: React.FC = () => {
             </header>
 
             <div className="divide-y divide-divider border border-divider rounded-surface overflow-hidden">
-              {state.menus.map((m) => (
+              {state.menus.filter((m) => !m.isArchived).map((m) => (
                 <div
                   key={m.id}
                   className="px-lg py-md flex items-center justify-between gap-md bg-surface"
@@ -260,14 +280,16 @@ export const AppModals: React.FC = () => {
                 type="button"
                 onClick={() => {
                   const suggested: Record<string, string> = {};
-                  state.menus.forEach((m) => {
-                    suggested[m.id] = String(Math.round((m.price * 0.52) / 500) * 500);
-                  });
+                  state.menus
+                    .filter((m) => !m.isArchived)
+                    .forEach((m) => {
+                      suggested[m.id] = String(Math.round((m.price * 0.52) / 500) * 500);
+                    });
                   setCostDrafts(suggested);
                 }}
                 className="min-h-[48px] px-md rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft cursor-pointer"
               >
-                Isi perkiraan (52%)
+                Isi contoh (52%)
               </button>
               <button
                 type="button"
@@ -435,13 +457,12 @@ export const AppModals: React.FC = () => {
                 reader.onload = () => {
                   if (typeof reader.result === 'string') {
                     setRestoreJsonText(reader.result);
-                    try {
-                      const parsed = JSON.parse(reader.result);
-                      setRestorePreviewMeta({
-                        warungName: parsed.warungName || 'Warung',
-                        txCount: Array.isArray(parsed.transactions) ? parsed.transactions.length : 0,
-                      });
-                    } catch {
+                    const validated = parseAndValidateBackupJson(reader.result);
+                    if (validated.ok) {
+                      setRestoreError('');
+                      setRestorePreviewMeta(validated.meta);
+                    } else {
+                      setRestoreError(validated.error);
                       setRestorePreviewMeta(null);
                     }
                   }
@@ -459,11 +480,14 @@ export const AppModals: React.FC = () => {
                 <>
                   <FileJson className="w-7 h-7 text-primary" aria-hidden="true" />
                   <span className="font-title text-title-md text-primary">{restoreFileName}</span>
-                  {restorePreviewMeta && (
+                  {restorePreviewMeta ? (
                     <span className="font-label text-label-sm text-on-surface-secondary">
-                      {restorePreviewMeta.warungName}, {restorePreviewMeta.txCount} transaksi
+                      {restorePreviewMeta.warungName}, {restorePreviewMeta.txCount} transaksi (v
+                      {restorePreviewMeta.schemaVersion})
                     </span>
-                  )}
+                  ) : restoreError ? (
+                    <span className="font-label text-label-sm text-danger">{restoreError}</span>
+                  ) : null}
                 </>
               ) : (
                 <>
@@ -481,7 +505,7 @@ export const AppModals: React.FC = () => {
             <div className="flex flex-col gap-sm">
               <button
                 type="button"
-                disabled={!restoreJsonText}
+                disabled={!restoreJsonText || Boolean(restoreError)}
                 onClick={() => {
                   if (restoreFromBackupJson(restoreJsonText)) closeModal();
                 }}
@@ -701,12 +725,28 @@ export const AppModals: React.FC = () => {
                 </div>
               </div>
 
+              {tx.voided && tx.voidReason && (
+                <div className="bg-background border border-danger/40 rounded-control px-lg py-md">
+                  <p className="font-label text-label-sm text-danger">
+                    Alasan pembatalan: {tx.voidReason}
+                  </p>
+                </div>
+              )}
+
               {!tx.voided && (
                 confirmVoidTx ? (
                   <div className="bg-background border border-danger rounded-surface p-md flex flex-col gap-sm">
                     <p className="font-label text-label-md text-danger">
-                      Batalkan transaksi {formatRupiah(tx.total)}? Saldo kas dan laporan akan disesuaikan.
+                      Batalkan transaksi {formatRupiah(tx.total)}? Saldo kas, piutang, dan laporan akan disesuaikan.
                     </p>
+                    <input
+                      type="text"
+                      aria-label="Alasan pembatalan transaksi"
+                      value={voidReason}
+                      onChange={(e) => setVoidReason(e.target.value)}
+                      placeholder="Alasan (mis. salah input menu)…"
+                      className="w-full min-h-[44px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
                     <div className="grid grid-cols-2 gap-sm">
                       <button
                         type="button"
@@ -718,7 +758,7 @@ export const AppModals: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          voidTransaction(tx.id);
+                          voidTransaction(tx.id, voidReason);
                           closeModal();
                         }}
                         className="min-h-[48px] px-md rounded-control bg-danger text-on-danger font-label text-label-md cursor-pointer"
@@ -789,7 +829,7 @@ export const AppModals: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setCustomRangeLabel(`${startDate} s/d ${endDate}`);
+                setCustomDateRange(startDate, endDate);
                 if (modal.target === 'beranda') setBerandaPeriod('kustom');
                 if (modal.target === 'laporan') setLaporanPeriod('kustom');
                 closeModal();
@@ -798,6 +838,94 @@ export const AppModals: React.FC = () => {
             >
               Terapkan tanggal
             </button>
+          </>
+        )}
+
+        {/* 8. STOK RUSAK / TERBUANG */}
+        {modal.type === 'stok-rusak' && (
+          <>
+            <header className="flex items-center justify-between gap-md">
+              <h2 id="modal-title" className="font-headline text-headline-lg text-on-surface">
+                Catat stok rusak / terbuang
+              </h2>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Tutup"
+                className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </header>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const qty = parseFloat(wasteQty || '0');
+                if (!wasteIngId || isNaN(qty) || qty <= 0) {
+                  showToast('Isi bahan dan jumlah rusak lebih dari 0', 'danger');
+                  return;
+                }
+                recordStockWaste({
+                  ingredientId: wasteIngId,
+                  qty,
+                  reason: wasteReason,
+                });
+                closeModal();
+              }}
+              className="flex flex-col gap-md"
+            >
+              <div className="flex flex-col gap-xs">
+                <label htmlFor="waste-ing" className="font-label text-label-md text-on-surface">
+                  Bahan baku
+                </label>
+                <select
+                  id="waste-ing"
+                  value={wasteIngId}
+                  onChange={(e) => setWasteIngId(e.target.value)}
+                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                >
+                  {state.ingredients.map((ing) => (
+                    <option key={ing.id} value={ing.id}>
+                      {ing.name} (sisa {ing.stock} {ing.unit})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-xs">
+                <label htmlFor="waste-qty" className="font-label text-label-md text-on-surface">
+                  Jumlah terbuang
+                </label>
+                <input
+                  id="waste-qty"
+                  type="number"
+                  step="any"
+                  inputMode="decimal"
+                  value={wasteQty}
+                  onChange={(e) => setWasteQty(e.target.value)}
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <div className="flex flex-col gap-xs">
+                <label htmlFor="waste-reason" className="font-label text-label-md text-on-surface">
+                  Keterangan (opsional)
+                </label>
+                <input
+                  id="waste-reason"
+                  type="text"
+                  value={wasteReason}
+                  onChange={(e) => setWasteReason(e.target.value)}
+                  placeholder="Contoh: Basi, pecah, atau tumpah…"
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full h-[52px] rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
+              >
+                Simpan pengurangan stok
+              </button>
+            </form>
           </>
         )}
       </section>
