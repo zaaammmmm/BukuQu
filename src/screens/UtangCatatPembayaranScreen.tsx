@@ -31,7 +31,7 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
 
   if (!debt) {
     return (
-      <div className="w-full max-w-[430px] mx-auto min-h-screen flex flex-col items-center justify-center p-xl gap-md">
+      <div className="w-full max-w-[430px] mx-auto min-h-dvh flex flex-col items-center justify-center p-xl gap-md">
         <p className="font-body text-body-md text-on-surface-secondary">
           Data utang tidak ditemukan.
         </p>
@@ -59,15 +59,15 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] lg:rounded-b-surface flex items-center gap-sm">
+        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('utang-pelanggan')}
             aria-label="Kembali ke Utang pelanggan"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
@@ -85,12 +85,12 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
               <div className="flex items-center gap-sm flex-wrap">
                 {debt.status === 'dibayar-sebagian' ? (
                   <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-soft text-primary font-label text-label-sm">
-                    <CircleDot className="w-4 h-4 shrink-0" />
+                    <CircleDot className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>Dibayar sebagian</span>
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning text-on-warning font-label text-label-sm">
-                    <Clock className="w-4 h-4 shrink-0" />
+                    <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>Belum dibayar</span>
                   </span>
                 )}
@@ -289,7 +289,7 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
       </main>
 
       <footer className="lg:hidden fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
-        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg py-md pointer-events-auto">
+        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg pt-md pb-[calc(16px+env(safe-area-inset-bottom))] pointer-events-auto">
           <button
             type="button"
             onClick={handleSave}

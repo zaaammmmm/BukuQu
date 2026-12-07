@@ -228,9 +228,21 @@ interface BukuQuContextValue {
 
 const BukuQuContext = createContext<BukuQuContextValue | null>(null);
 
+const VALID_ROUTES: ScreenRoute[] = [
+  'beranda', 'jual', 'stok', 'stok-masuk', 'hitung-stok', 'daftar-belanja',
+  'tambah-bahan', 'catat-pengeluaran', 'laporan', 'utang-pelanggan',
+  'utang-catat-pembayaran', 'lainnya', 'daftar-menu', 'tambah-menu', 'edit-menu',
+  'riwayat-transaksi', 'cadangan', 'profil-usaha', 'bantuan', 'splash',
+];
+
+function getInitialRoute(): ScreenRoute {
+  const hash = window.location.hash.replace(/^#\/?/, '') as ScreenRoute;
+  return VALID_ROUTES.includes(hash) ? hash : 'beranda';
+}
+
 export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedState>(loadInitialState);
-  const [route, setRoute] = useState<ScreenRoute>('beranda');
+  const [route, setRoute] = useState<ScreenRoute>(getInitialRoute);
   const [stokFilter, setStokFilter] = useState<'all' | 'menipis'>('all');
   const [selectedDebtId, setSelectedDebtId] = useState<string>('debt-1');
   const [editingMenuId, setEditingMenuId] = useState<string | null>(null);
@@ -257,9 +269,21 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setToast({ id: String(Date.now()), text, variant });
   };
 
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.replace(/^#\/?/, '') as ScreenRoute;
+      if (VALID_ROUTES.includes(hash)) setRoute(hash);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   const navigate = (next: ScreenRoute) => {
     setRoute(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.location.hash !== `#/${next}`) {
+      window.history.pushState(null, '', `#/${next}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const openDebtPaymentScreen = (debtId: string) => {

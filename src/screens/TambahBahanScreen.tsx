@@ -31,19 +31,19 @@ export const TambahBahanScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      <header className="bg-primary text-on-primary px-lg pt-md pb-lg lg:rounded-b-surface flex items-center gap-sm">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+      <header className="bg-surface border-b border-divider px-lg py-md flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('stok')}
           aria-label="Kembali ke Stok bahan"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-surface hover:bg-primary-soft shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
         <div className="flex flex-col">
-          <p className="font-label text-label-sm text-primary-soft">Stok bahan</p>
-          <h1 className="font-headline text-headline-lg text-on-primary">Tambah bahan</h1>
+          <p className="font-label text-label-sm text-on-surface-secondary">Stok bahan</p>
+          <h1 className="font-headline text-headline-lg text-on-surface">Tambah bahan</h1>
         </div>
       </header>
 
@@ -208,7 +208,7 @@ export const TambahBahanScreen: React.FC = () => {
       </main>
 
       <footer className="lg:hidden fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
-        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg py-md pointer-events-auto">
+        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg pt-md pb-[calc(16px+env(safe-area-inset-bottom))] pointer-events-auto">
           <button
             type="button"
             onClick={handleSave}

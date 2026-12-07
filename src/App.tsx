@@ -74,7 +74,7 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-on-background flex">
+    <div className="min-h-dvh bg-background text-on-background flex">
       {route !== 'splash' && <BottomNav />}
       <div className="flex-1 min-w-0">{renderScreen()}</div>
       <PaymentSheet />

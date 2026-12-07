@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  BarChart2,
   ChevronRight,
   ClipboardList,
   HardDriveDownload,
@@ -8,7 +7,6 @@ import {
   History,
   Landmark,
   ShoppingCart,
-  Sparkles,
   Store,
   Users,
   Utensils,
@@ -23,7 +21,6 @@ export const LainnyaScreen: React.FC = () => {
     openModal,
     unpaidDebts,
     totalUnpaidDebtAmount,
-    toggleInsufficientDataMode,
   } = useBukuQu();
 
   const operationalItems = [
@@ -87,18 +84,12 @@ export const LainnyaScreen: React.FC = () => {
       icon: HelpCircle,
       onClick: () => navigate('bantuan'),
     },
-    {
-      title: 'Layar pembuka (Splash)',
-      subtitle: 'Lihat tampilan identitas BukuQu',
-      icon: Sparkles,
-      onClick: () => navigate('splash'),
-    },
   ];
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] lg:rounded-b-surface flex flex-col gap-xs">
+        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] rounded-b-surface flex flex-col gap-xs">
           <p className="font-label text-label-md text-primary-soft">BukuQu</p>
           <h1 className="font-headline text-headline-lg text-on-primary">Lainnya</h1>
           <p className="font-label text-label-sm text-primary-soft">
@@ -117,6 +108,8 @@ export const LainnyaScreen: React.FC = () => {
               <img
                 src="/src/assets/images/bukuqu_icon_512_1796629910188.jpg"
                 alt="Ikon BukuQu"
+                width={48}
+                height={48}
                 className="w-12 h-12 rounded-control object-cover border border-divider shrink-0"
               />
               <div className="flex flex-col gap-xs min-w-0">
@@ -124,7 +117,7 @@ export const LainnyaScreen: React.FC = () => {
                   {state.profile.warungName}
                 </p>
                 <p className="font-label text-label-sm text-on-surface-secondary truncate">
-                  {state.profile.businessType} · {state.profile.ownerName}
+                  {state.profile.businessType}, {state.profile.ownerName}
                 </p>
               </div>
             </div>
@@ -206,43 +199,6 @@ export const LainnyaScreen: React.FC = () => {
                 </button>
               );
             })}
-          </div>
-        </section>
-
-        {/* Pengaturan tampilan laporan (untuk melihat state Data Belum Cukup) */}
-        <section aria-label="Tampilan laporan" className="flex flex-col gap-sm">
-          <h2 className="font-label text-label-sm text-on-surface-secondary px-xs">
-            Pratinjau status laporan
-          </h2>
-          <div className="bg-surface border border-divider rounded-surface px-lg py-md flex items-center justify-between gap-md">
-            <div className="flex items-center gap-md min-w-0">
-              <span className="w-11 h-11 rounded-control bg-background border border-divider text-on-surface-secondary flex items-center justify-center shrink-0">
-                <BarChart2 className="w-5 h-5" aria-hidden="true" />
-              </span>
-              <div className="flex flex-col gap-xs min-w-0">
-                <span className="font-body text-body-md text-on-surface">
-                  Pratinjau laporan data &lt;3 hari
-                </span>
-                <span className="font-label text-label-sm text-on-surface-secondary">
-                  Lihat tampilan grafik saat data masih sedikit
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={state.insufficientDataMode}
-              onClick={toggleInsufficientDataMode}
-              className={`relative inline-flex items-center w-[48px] h-[28px] rounded-full p-xs shrink-0 transition-colors cursor-pointer ${
-                state.insufficientDataMode ? 'bg-primary' : 'bg-divider'
-              }`}
-            >
-              <span
-                className={`w-[20px] h-[20px] rounded-full bg-surface transition-transform ${
-                  state.insufficientDataMode ? 'translate-x-[20px]' : 'translate-x-0'
-                }`}
-              />
-            </button>
           </div>
         </section>
       </main>

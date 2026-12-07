@@ -30,10 +30,10 @@ export const StokScreen: React.FC = () => {
   }, [state.ingredients, stokFilter, search]);
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      {/* Header */}
+    <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+      {/* Header bertingkat */}
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] lg:rounded-b-surface flex flex-col gap-xs">
+        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] rounded-b-surface flex flex-col gap-xs">
           <p className="font-label text-label-md text-primary-soft">{state.warungName}</p>
           <h1 className="font-headline text-headline-lg text-on-primary">Stok bahan</h1>
           <p className="font-label text-label-sm text-primary-soft">
@@ -42,15 +42,15 @@ export const StokScreen: React.FC = () => {
         </div>
 
         <div className="px-lg lg:px-xl -mt-[24px]">
-          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary">
+          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
             <Search className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari bahan"
+              placeholder="Cari bahan…"
               aria-label="Cari bahan"
-              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:ring-0 focus:outline-none"
+              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:outline-none"
             />
           </label>
         </div>

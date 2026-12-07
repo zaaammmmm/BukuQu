@@ -41,16 +41,9 @@ export const BottomNav: React.FC = () => {
     target: ScreenRoute;
     label: string;
     icon: React.FC<{ className?: string }>;
-    alwaysPrimaryPill?: boolean;
   }[] = [
     { tab: 'beranda', target: 'beranda', label: 'Beranda', icon: Home },
-    {
-      tab: 'jual',
-      target: 'jual',
-      label: 'Jual',
-      icon: ShoppingBag,
-      alwaysPrimaryPill: true,
-    },
+    { tab: 'jual', target: 'jual', label: 'Jual', icon: ShoppingBag },
     { tab: 'stok', target: 'stok', label: 'Stok', icon: Package },
     { tab: 'laporan', target: 'laporan', label: 'Laporan', icon: BookOpen },
     { tab: 'lainnya', target: 'lainnya', label: 'Lainnya', icon: Menu },
@@ -61,7 +54,7 @@ export const BottomNav: React.FC = () => {
       {/* Desktop Left Navigation Rail (lg+) */}
       <aside
         aria-label="Navigasi desktop"
-        className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface border-r border-divider min-h-screen sticky top-0 h-screen justify-between p-lg"
+        className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface border-r border-divider min-h-dvh sticky top-0 h-dvh justify-between p-lg"
       >
         <div className="flex flex-col gap-xl overflow-y-auto no-scrollbar">
           <div className="px-sm pt-xs">
@@ -85,25 +78,17 @@ export const BottomNav: React.FC = () => {
                   onClick={() => navigate(item.target)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`w-full min-h-[48px] px-md py-sm rounded-control flex items-center justify-between gap-sm font-label text-label-md transition-colors duration-100 cursor-pointer ${
-                    item.alwaysPrimaryPill
-                      ? isActive
-                        ? 'bg-primary text-on-primary shadow-sm'
-                        : 'bg-primary-soft text-primary border border-primary/30 hover:bg-primary hover:text-on-primary'
-                      : isActive
-                        ? 'bg-primary-soft text-primary font-semibold'
-                        : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
+                    isActive
+                      ? 'bg-primary-soft text-primary font-semibold'
+                      : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
                   }`}
                 >
                   <span className="inline-flex items-center gap-md">
-                    <Icon className="w-5 h-5 shrink-0" />
+                    <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
                     <span>{item.label}</span>
                   </span>
                   {item.tab === 'jual' && cartSummary.totalCount > 0 && (
-                    <span
-                      className={`text-label-sm tabular-nums ${
-                        isActive ? 'text-primary-soft' : 'text-primary'
-                      }`}
-                    >
+                    <span className="text-label-sm text-primary tabular-nums">
                       {cartSummary.totalCount} item
                     </span>
                   )}
@@ -130,7 +115,7 @@ export const BottomNav: React.FC = () => {
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
               }`}
             >
-              <Receipt className="w-4 h-4 shrink-0" />
+              <Receipt className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Catat pengeluaran</span>
             </button>
             <button
@@ -142,7 +127,7 @@ export const BottomNav: React.FC = () => {
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
               }`}
             >
-              <History className="w-4 h-4 shrink-0" />
+              <History className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Riwayat transaksi</span>
             </button>
             <button
@@ -154,7 +139,7 @@ export const BottomNav: React.FC = () => {
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
               }`}
             >
-              <Utensils className="w-4 h-4 shrink-0" />
+              <Utensils className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Daftar menu</span>
             </button>
             <button
@@ -167,7 +152,7 @@ export const BottomNav: React.FC = () => {
               }`}
             >
               <span className="inline-flex items-center gap-md">
-                <Users className="w-4 h-4 shrink-0" />
+                <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Utang</span>
               </span>
               {totalUnpaidDebtAmount > 0 && (
@@ -185,7 +170,7 @@ export const BottomNav: React.FC = () => {
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
               }`}
             >
-              <ShoppingCart className="w-4 h-4 shrink-0" />
+              <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Daftar belanja</span>
             </button>
             <button
@@ -197,7 +182,7 @@ export const BottomNav: React.FC = () => {
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
               }`}
             >
-              <ClipboardList className="w-4 h-4 shrink-0" />
+              <ClipboardList className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Hitung stok</span>
             </button>
           </div>
@@ -213,7 +198,7 @@ export const BottomNav: React.FC = () => {
                 : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
             }`}
           >
-            <Landmark className="w-4 h-4 shrink-0" />
+            <Landmark className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{state.lastBackupLabel}</span>
           </button>
         </div>
@@ -223,7 +208,7 @@ export const BottomNav: React.FC = () => {
       {!hideMobileDock && (
         <nav
           aria-label="Navigasi utama"
-          className="lg:hidden fixed bottom-md inset-x-0 z-30 flex justify-center px-lg pointer-events-none"
+          className="lg:hidden fixed bottom-[calc(16px+env(safe-area-inset-bottom))] inset-x-0 z-30 flex justify-center px-lg pointer-events-none"
         >
           <div className="w-full max-w-[390px] bg-surface border border-divider rounded-surface shadow-[0_6px_20px_rgba(32,43,36,0.12)] px-xs py-xs grid grid-cols-5 gap-xs pointer-events-auto">
             {navItems.map((item) => {
@@ -234,29 +219,27 @@ export const BottomNav: React.FC = () => {
                   key={item.tab}
                   type="button"
                   onClick={() => navigate(item.target)}
+                  aria-label={item.label}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`min-h-[48px] flex flex-col items-center justify-center gap-xs cursor-pointer transition-colors ${
-                    item.alwaysPrimaryPill || isActive
-                      ? 'text-primary'
+                  className={`min-h-[54px] px-xs py-xs rounded-control flex flex-col items-center justify-center cursor-pointer transition-colors duration-200 ${
+                    isActive
+                      ? 'bg-primary-soft text-primary'
                       : 'text-on-surface-secondary hover:text-on-surface'
                   }`}
                 >
                   <span
-                    className={`inline-flex items-center justify-center px-md py-xs rounded-full transition-colors ${
-                      item.alwaysPrimaryPill
-                        ? 'bg-primary text-on-primary'
-                        : isActive
-                          ? 'bg-primary-soft text-primary'
-                          : ''
+                    className={`inline-flex items-center justify-center transition-transform duration-200 ease-[var(--ease-out)] ${
+                      isActive ? 'translate-y-0 scale-[0.84]' : 'translate-y-[8px] scale-100'
                     }`}
                   >
-                    <Icon className="w-5 h-5" aria-hidden="true" />
+                    <Icon className="w-6 h-6" aria-hidden="true" />
                   </span>
                   <span
-                    className={`font-label text-label-sm whitespace-nowrap ${
-                      item.alwaysPrimaryPill || isActive
-                        ? 'font-semibold text-primary'
-                        : ''
+                    aria-hidden={!isActive}
+                    className={`font-label text-[11px] leading-[14px] font-semibold whitespace-nowrap transition-[transform,opacity] duration-200 ease-[var(--ease-out)] ${
+                      isActive
+                        ? 'opacity-100 translate-y-0'
+                        : 'opacity-0 translate-y-1 pointer-events-none'
                     }`}
                   >
                     {item.label}

@@ -4,6 +4,14 @@ import { useBukuQu } from '../context/BukuQuContext';
 import { PeriodKey } from '../types';
 import { formatRupiah } from '../utils/format';
 
+function formatCompactRp(value: number): string {
+  if (value >= 1_000_000) {
+    const jt = value / 1_000_000;
+    return `Rp${Number.isInteger(jt) ? jt : jt.toFixed(1).replace('.', ',')}jt`;
+  }
+  return `Rp${Math.round(value / 1000)}rb`;
+}
+
 export const LaporanScreen: React.FC = () => {
   const {
     state,
@@ -22,10 +30,9 @@ export const LaporanScreen: React.FC = () => {
 
   const metrics = getPeriodMetrics(laporanPeriod);
   const weeklyData = state.weeklyChart;
-  const maxWeeklySales = Math.max(
-    650000,
-    ...weeklyData.map((d) => Math.max(d.sales, d.prevSales))
-  );
+  const rawMaxWeekly = Math.max(600000, ...weeklyData.map((d) => Math.max(d.sales, d.prevSales)));
+  const yAxisMax = Math.ceil(rawMaxWeekly / 150000) * 150000;
+  const yTicks = [yAxisMax, Math.round((yAxisMax * 2) / 3), Math.round(yAxisMax / 3)];
   const selectedDay = weeklyData[selectedDayIdx] || weeklyData[4];
 
   const totalCurrWeek = weeklyData.reduce((s, d) => s + d.sales, 0);
@@ -48,11 +55,27 @@ export const LaporanScreen: React.FC = () => {
 
   const netCashWeek = metrics.sales - metrics.expenses;
 
+  const cashFlowWeeks = [
+    { label: 'Mgg 1', inflow: 2450000, outflow: 1120000, current: false },
+    { label: 'Mgg 2', inflow: 2680000, outflow: 1240000, current: false },
+    { label: 'Mgg 3', inflow: 2910000, outflow: 1380000, current: false },
+    {
+      label: laporanPeriod === 'hari-ini' ? 'Hari ini' : laporanPeriod === 'bulan-ini' ? 'Bulan ini' : 'Periode ini',
+      inflow: metrics.sales,
+      outflow: metrics.expenses,
+      current: true,
+    },
+  ];
+  const maxCashFlow = Math.max(
+    1,
+    ...cashFlowWeeks.map((w) => Math.max(w.inflow, w.outflow))
+  );
+
   return (
-    <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      {/* Header */}
+    <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+      {/* Header bertingkat */}
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] lg:rounded-b-surface flex flex-col gap-xs">
+        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] rounded-b-surface flex flex-col gap-xs">
           <p className="font-label text-label-md text-primary-soft">{state.warungName}</p>
           <h1 className="font-headline text-headline-lg text-on-primary">Laporan</h1>
           <p className="font-label text-label-sm text-primary-soft">
@@ -230,13 +253,16 @@ export const LaporanScreen: React.FC = () => {
                         {weeklyData.map((pt, idx) => (
                           <tr
                             key={pt.dayShort}
-                            onClick={() => setSelectedDayIdx(idx)}
-                            className={`cursor-pointer ${
-                              idx === selectedDayIdx ? 'bg-primary-soft' : 'hover:bg-background'
-                            }`}
+                            className={idx === selectedDayIdx ? 'bg-primary-soft' : 'hover:bg-background'}
                           >
                             <td className="py-sm px-md text-on-surface font-medium">
-                              {pt.dayFull}
+                              <button
+                                type="button"
+                                onClick={() => setSelectedDayIdx(idx)}
+                                className="text-left w-full font-medium text-on-surface hover:text-primary cursor-pointer"
+                              >
+                                {pt.dayFull}
+                              </button>
                             </td>
                             <td className="py-sm px-md text-right tabular-nums text-on-surface-secondary">
                               {pt.txCount}
@@ -262,27 +288,23 @@ export const LaporanScreen: React.FC = () => {
                         peakDay.sales
                       )} pada hari ${peakDay.dayFull}`}
                     >
-                      <line x1="56" y1="30" x2="322" y2="30" stroke="#DCE3DC" strokeWidth="1" />
-                      <text x="0" y="34" fill="#4F5A52" fontFamily="Poppins, sans-serif" fontSize="12">
-                        Rp600rb
-                      </text>
-                      <line x1="56" y1="74" x2="322" y2="74" stroke="#DCE3DC" strokeWidth="1" />
-                      <text x="0" y="78" fill="#4F5A52" fontFamily="Poppins, sans-serif" fontSize="12">
-                        Rp400rb
-                      </text>
-                      <line x1="56" y1="118" x2="322" y2="118" stroke="#DCE3DC" strokeWidth="1" />
-                      <text x="0" y="122" fill="#4F5A52" fontFamily="Poppins, sans-serif" fontSize="12">
-                        Rp200rb
-                      </text>
+                      {[30, 74, 118].map((lineY, tIdx) => (
+                        <g key={lineY}>
+                          <line x1="56" y1={lineY} x2="322" y2={lineY} stroke="#DCE3DC" strokeWidth="1" />
+                          <text x="0" y={lineY + 4} fill="#4F5A52" fontFamily="Plus Jakarta Sans, sans-serif" fontSize="11">
+                            {formatCompactRp(yTicks[tIdx])}
+                          </text>
+                        </g>
+                      ))}
                       <line x1="56" y1="162" x2="322" y2="162" stroke="#DCE3DC" strokeWidth="1" />
 
                       {weeklyData.map((pt, idx) => {
                         const x = 64 + idx * 36;
                         const chartHeight = 132;
-                        const barH = Math.max(8, Math.round((pt.sales / maxWeeklySales) * chartHeight));
+                        const barH = Math.max(8, Math.round((pt.sales / yAxisMax) * chartHeight));
                         const prevH = Math.max(
                           8,
-                          Math.round((pt.prevSales / maxWeeklySales) * chartHeight)
+                          Math.round((pt.prevSales / yAxisMax) * chartHeight)
                         );
                         const y = 162 - barH;
                         const prevY = 162 - prevH;
@@ -292,8 +314,18 @@ export const LaporanScreen: React.FC = () => {
                         return (
                           <g
                             key={pt.dayShort}
+                            role="button"
+                            tabIndex={0}
+                            aria-pressed={isSelected}
+                            aria-label={`${pt.dayFull}: ${formatRupiah(pt.sales)}, ${pt.txCount} transaksi`}
                             onClick={() => setSelectedDayIdx(idx)}
-                            className="cursor-pointer"
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setSelectedDayIdx(idx);
+                              }
+                            }}
+                            className="cursor-pointer focus:outline-none"
                           >
                             {isPeak && (
                               <text
@@ -301,7 +333,7 @@ export const LaporanScreen: React.FC = () => {
                                 y={Math.max(14, y - 6)}
                                 textAnchor="middle"
                                 fill="#202B24"
-                                fontFamily="Poppins, sans-serif"
+                                fontFamily="Plus Jakarta Sans, sans-serif"
                                 fontSize="11"
                                 fontWeight="600"
                               >
@@ -325,14 +357,14 @@ export const LaporanScreen: React.FC = () => {
                                 barH - 6
                               )} h-24 z`}
                               fill="#006437"
-                              opacity={isSelected ? 1 : 0.85}
+                              opacity={isSelected ? 1 : 0.8}
                             />
                             <text
                               x={x + 12}
                               y="180"
                               textAnchor="middle"
                               fill={pt.isToday ? '#006437' : isSelected ? '#202B24' : '#4F5A52'}
-                              fontFamily="Poppins, sans-serif"
+                              fontFamily="Plus Jakarta Sans, sans-serif"
                               fontSize={pt.isToday ? '11' : '12'}
                               fontWeight={pt.isToday || isSelected ? '600' : '400'}
                             >
@@ -459,77 +491,47 @@ export const LaporanScreen: React.FC = () => {
                       <line x1="0" y1="74" x2="326" y2="74" stroke="#DCE3DC" strokeWidth="1" />
                       <line x1="0" y1="124" x2="326" y2="124" stroke="#DCE3DC" strokeWidth="1" />
 
-                      {/* M1 */}
-                      <rect x="20" y="54" width="22" height="70" rx="4" fill="#006437" />
-                      <rect
-                        x="46"
-                        y="88"
-                        width="22"
-                        height="36"
-                        rx="4"
-                        fill="url(#diagonal-hatch)"
-                        stroke="#006437"
-                        strokeWidth="1.5"
-                      />
-                      <text x="44" y="142" textAnchor="middle" fill="#4F5A52" fontFamily="Poppins, sans-serif" fontSize="12">
-                        Mgg 1
-                      </text>
-
-                      {/* M2 */}
-                      <rect x="98" y="48" width="22" height="76" rx="4" fill="#006437" />
-                      <rect
-                        x="124"
-                        y="84"
-                        width="22"
-                        height="40"
-                        rx="4"
-                        fill="url(#diagonal-hatch)"
-                        stroke="#006437"
-                        strokeWidth="1.5"
-                      />
-                      <text x="122" y="142" textAnchor="middle" fill="#4F5A52" fontFamily="Poppins, sans-serif" fontSize="12">
-                        Mgg 2
-                      </text>
-
-                      {/* M3 */}
-                      <rect x="176" y="42" width="22" height="82" rx="4" fill="#006437" />
-                      <rect
-                        x="202"
-                        y="78"
-                        width="22"
-                        height="46"
-                        rx="4"
-                        fill="url(#diagonal-hatch)"
-                        stroke="#006437"
-                        strokeWidth="1.5"
-                      />
-                      <text x="200" y="142" textAnchor="middle" fill="#4F5A52" fontFamily="Poppins, sans-serif" fontSize="12">
-                        Mgg 3
-                      </text>
-
-                      {/* Minggu ini */}
-                      <rect x="254" y="30" width="22" height="94" rx="4" fill="#006437" />
-                      <rect
-                        x="280"
-                        y="82"
-                        width="22"
-                        height="42"
-                        rx="4"
-                        fill="url(#diagonal-hatch)"
-                        stroke="#006437"
-                        strokeWidth="1.5"
-                      />
-                      <text
-                        x="278"
-                        y="142"
-                        textAnchor="middle"
-                        fill="#006437"
-                        fontFamily="Poppins, sans-serif"
-                        fontSize="12"
-                        fontWeight="600"
-                      >
-                        Minggu ini
-                      </text>
+                      {cashFlowWeeks.map((w, idx) => {
+                        const baseX = 20 + idx * 78;
+                        const maxBarH = 100;
+                        const inH = w.inflow > 0 ? Math.max(6, Math.round((w.inflow / maxCashFlow) * maxBarH)) : 4;
+                        const outH = w.outflow > 0 ? Math.max(6, Math.round((w.outflow / maxCashFlow) * maxBarH)) : 4;
+                        return (
+                          <g key={w.label}>
+                            <rect
+                              x={baseX}
+                              y={124 - inH}
+                              width="22"
+                              height={inH}
+                              rx="4"
+                              fill="#006437"
+                              opacity={w.current ? 1 : 0.78}
+                            />
+                            <rect
+                              x={baseX + 26}
+                              y={124 - outH}
+                              width="22"
+                              height={outH}
+                              rx="4"
+                              fill="url(#diagonal-hatch)"
+                              stroke="#006437"
+                              strokeWidth="1.5"
+                              opacity={w.current ? 1 : 0.78}
+                            />
+                            <text
+                              x={baseX + 24}
+                              y="142"
+                              textAnchor="middle"
+                              fill={w.current ? '#006437' : '#4F5A52'}
+                              fontFamily="Plus Jakarta Sans, sans-serif"
+                              fontSize="12"
+                              fontWeight={w.current ? '600' : '400'}
+                            >
+                              {w.label}
+                            </text>
+                          </g>
+                        );
+                      })}
                     </svg>
                   </div>
 

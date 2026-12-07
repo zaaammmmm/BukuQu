@@ -28,8 +28,10 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
   );
   const [favorite, setFavorite] = useState<boolean>(existing?.favorite ?? false);
   const [outOfStock, setOutOfStock] = useState<boolean>(existing?.outOfStock ?? false);
+  const [confirmDelete, setConfirmDelete] = useState<boolean>(false);
 
   useEffect(() => {
+    setConfirmDelete(false);
     if (mode === 'edit' && existing) {
       setName(existing.name);
       setPrice(existing.price);
@@ -77,19 +79,19 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      <header className="bg-primary text-on-primary px-lg pt-md pb-lg lg:rounded-b-surface flex items-center gap-sm">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+      <header className="bg-surface border-b border-divider px-lg py-md flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('daftar-menu')}
           aria-label="Kembali ke Daftar menu jualan"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-surface hover:bg-primary-soft shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
         <div className="flex flex-col">
-          <p className="font-label text-label-sm text-primary-soft">Daftar menu jualan</p>
-          <h1 className="font-headline text-headline-lg text-on-primary">
+          <p className="font-label text-label-sm text-on-surface-secondary">Daftar menu jualan</p>
+          <h1 className="font-headline text-headline-lg text-on-surface">
             {mode === 'edit' ? 'Edit menu' : 'Tambah menu'}
           </h1>
         </div>
@@ -271,21 +273,45 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
         </section>
 
         {mode === 'edit' && existing && (
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-danger text-danger font-label text-label-md inline-flex items-center justify-center gap-sm hover:bg-danger/5 cursor-pointer"
-          >
-            <Trash2 className="w-4 h-4" />
-            <span>Hapus menu ini</span>
-          </button>
+          confirmDelete ? (
+            <div className="bg-surface border border-danger rounded-surface p-md flex flex-col gap-sm">
+              <p className="font-label text-label-md text-danger">
+                Yakin hapus menu &ldquo;{existing.name}&rdquo;?
+              </p>
+              <div className="grid grid-cols-2 gap-sm">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="min-h-[48px] px-md rounded-control bg-surface border border-divider text-on-surface font-label text-label-md cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  className="min-h-[48px] px-md rounded-control bg-danger text-on-danger font-label text-label-md cursor-pointer"
+                >
+                  Ya, hapus menu
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-danger text-danger font-label text-label-md inline-flex items-center justify-center gap-sm hover:bg-danger/5 cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              <span>Hapus menu ini</span>
+            </button>
+          )
         )}
 
         <div className="hidden lg:block">
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer hover:opacity-95"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
           >
             {mode === 'edit' ? 'Simpan perubahan' : 'Simpan menu'}
           </button>
@@ -293,7 +319,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
       </main>
 
       <footer className="lg:hidden fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
-        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg py-md pointer-events-auto">
+        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg pt-md pb-[calc(16px+env(safe-area-inset-bottom))] pointer-events-auto">
           <button
             type="button"
             onClick={handleSave}

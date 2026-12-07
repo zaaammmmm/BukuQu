@@ -40,15 +40,15 @@ export const ProfilUsahaScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-screen flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] lg:rounded-b-surface flex items-center gap-sm">
+        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('lainnya')}
             aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
@@ -65,12 +65,14 @@ export const ProfilUsahaScreen: React.FC = () => {
               <img
                 src={APP_ICON_URL}
                 alt="Ikon BukuQu"
+                width={48}
+                height={48}
                 onError={() => setIconErr(true)}
                 className="w-12 h-12 rounded-control object-cover shrink-0 border border-divider"
               />
             ) : (
               <span className="w-12 h-12 rounded-control bg-primary-soft text-primary flex items-center justify-center shrink-0">
-                <Store className="w-6 h-6" />
+                <Store className="w-6 h-6" aria-hidden="true" />
               </span>
             )}
             <div className="min-w-0">
@@ -78,7 +80,7 @@ export const ProfilUsahaScreen: React.FC = () => {
                 {warungName.trim() || 'Nama usaha'}
               </p>
               <p className="font-label text-label-sm text-on-surface-secondary">
-                {businessType} · {ownerName || 'Pemilik usaha'}
+                {businessType}, {ownerName || 'Pemilik usaha'}
               </p>
             </div>
           </div>
@@ -197,7 +199,7 @@ export const ProfilUsahaScreen: React.FC = () => {
       </main>
 
       <footer className="lg:hidden fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
-        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg py-md pointer-events-auto">
+        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg pt-md pb-[calc(16px+env(safe-area-inset-bottom))] pointer-events-auto">
           <button
             type="button"
             onClick={handleSave}

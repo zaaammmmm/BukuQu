@@ -11,6 +11,9 @@ const MenuThumb: React.FC<{ menu: MenuItem }> = ({ menu }) => {
       <img
         src={menu.imageUrl}
         alt={menu.name}
+        width={48}
+        height={48}
+        loading="lazy"
         referrerPolicy="no-referrer"
         onError={() => setErr(true)}
         className="w-12 h-12 rounded-control object-cover border border-divider shrink-0"
@@ -53,14 +56,14 @@ export const DaftarMenuScreen: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-4xl mx-auto min-h-screen flex flex-col bg-background pb-[176px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-4xl mx-auto min-h-dvh flex flex-col bg-background pb-[176px] lg:pb-2xl">
       <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-lg pb-[44px] lg:rounded-b-surface flex items-center gap-sm">
+        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('lainnya')}
             aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
@@ -71,15 +74,15 @@ export const DaftarMenuScreen: React.FC = () => {
         </div>
 
         <div className="px-lg lg:px-xl -mt-[24px]">
-          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary">
+          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
             <Search className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari menu jualan"
+              placeholder="Cari menu jualan…"
               aria-label="Cari menu jualan"
-              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:ring-0 focus:outline-none"
+              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:outline-none"
             />
           </label>
         </div>
@@ -172,13 +175,13 @@ export const DaftarMenuScreen: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toggleMenuOutOfStock(m.id)}
-                      className={`min-h-[40px] px-md rounded-control font-label text-label-sm border inline-flex items-center gap-xs shrink-0 cursor-pointer ${
+                      className={`min-h-[44px] px-md rounded-control font-label text-label-sm border inline-flex items-center gap-xs shrink-0 cursor-pointer ${
                         m.outOfStock
                           ? 'bg-surface border-divider text-on-surface-secondary'
                           : 'bg-primary-soft border-primary/30 text-primary'
                       }`}
                     >
-                      {m.outOfStock && <XCircle className="w-4 h-4 shrink-0" />}
+                      {m.outOfStock && <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />}
                       <span>{m.outOfStock ? 'Habis' : 'Tersedia'}</span>
                     </button>
                   </li>
@@ -189,15 +192,15 @@ export const DaftarMenuScreen: React.FC = () => {
         </section>
       </main>
 
-      {/* Mobile sticky action above bottom dock */}
-      <div className="lg:hidden fixed bottom-[88px] inset-x-0 z-20 flex justify-center px-lg pointer-events-none">
+      {/* Mobile sticky action above floating dock */}
+      <div className="lg:hidden fixed bottom-[calc(92px+env(safe-area-inset-bottom))] inset-x-0 z-20 flex justify-center px-lg pointer-events-none">
         <div className="w-full max-w-[390px] flex justify-end pointer-events-auto">
           <button
             type="button"
             onClick={() => navigate('tambah-menu')}
-            className="w-full h-[52px] px-xl rounded-surface bg-primary text-on-primary font-label text-label-lg shadow-[0_6px_20px_rgba(32,43,36,0.18)] inline-flex items-center justify-center gap-sm hover:opacity-95 cursor-pointer"
+            className="w-full h-[52px] px-xl rounded-surface bg-primary hover-primary text-on-primary font-label text-label-lg shadow-[0_6px_20px_rgba(32,43,36,0.18)] inline-flex items-center justify-center gap-sm cursor-pointer"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-5 h-5" aria-hidden="true" />
             <span>Tambah menu</span>
           </button>
         </div>

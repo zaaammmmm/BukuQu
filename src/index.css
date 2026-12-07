@@ -2,6 +2,7 @@
 
 @theme {
   --color-primary: #006437;
+  --color-primary-hover: #00522D;
   --color-on-primary: #FFFFFF;
   --color-primary-soft: #E8F3EC;
   --color-on-primary-soft: #202B24;
@@ -29,9 +30,9 @@
 
   --font-headline: "Poppins", sans-serif;
   --font-title: "Poppins", sans-serif;
-  --font-body: "Poppins", sans-serif;
-  --font-amount: "Poppins", sans-serif;
-  --font-label: "Poppins", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-amount: "Plus Jakarta Sans", sans-serif;
+  --font-label: "Plus Jakarta Sans", sans-serif;
 
   --text-headline-lg: 22px;
   --text-headline-lg--line-height: 28px;
@@ -70,6 +71,37 @@
   --text-label-sm--font-weight: 400;
 }
 
+@layer base {
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled):not([role="switch"]) {
+    transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  button:not(:disabled):not([role="switch"]):active {
+    transform: scale(0.97);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -78,12 +110,31 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  .sheet-enter {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+  @starting-style {
+    .sheet-enter {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-primary:hover {
+    background-color: var(--color-primary-hover);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  button:not(:disabled):not([role="switch"]):active {
+    transform: none;
+  }
+  .sheet-enter {
+    transform: none !important;
+    transition: opacity 150ms ease !important;
   }
 }
