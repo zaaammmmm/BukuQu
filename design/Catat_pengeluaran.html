@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catat pengeluaran — BukuQu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="43290dbfa5dd5db2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006437',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F3EC',
+        'on-primary-soft': '#202B24',
+        'background': '#F8FAF8',
+        'on-background': '#202B24',
+        'surface': '#FFFFFF',
+        'on-surface': '#202B24',
+        'on-surface-secondary': '#4F5A52',
+        'divider': '#DCE3DC',
+        'success': '#12883E',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'warning': '#FFF1D6',
+        'on-warning': '#8A5300',
+      },
+      borderRadius: {
+        'control': '12px',
+        'surface': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'amount': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'amount-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'amount-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'sheet-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen antialiased">
+
+  <div class="w-full max-w-[390px] mx-auto min-h-screen flex flex-col bg-background pb-[104px]">
+
+    <!-- Header Task Flow: selaras dengan header hijau Beranda & Jual + tombol kembali -->
+    <header class="bg-primary text-on-primary px-lg pt-lg pb-xl flex items-center gap-sm">
+      <button type="button" aria-label="Kembali" class="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0">
+        <i data-lucide="arrow-left" class="w-6 h-6" aria-hidden="true"></i>
+      </button>
+      <div class="flex flex-col">
+        <p class="font-label text-label-sm text-primary-soft" data-design-text-token="label-sm">Warung Bu Tini</p>
+        <h1 class="font-headline text-headline-lg text-on-primary" data-design-text-token="headline-lg">Catat pengeluaran</h1>
+      </div>
+    </header>
+
+    <main class="px-lg pt-lg flex flex-col gap-xl">
+
+      <!-- Pertanyaan pertama: Uang ini untuk apa? -->
+      <section aria-label="Tujuan pengeluaran" class="flex flex-col gap-sm">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Uang ini untuk apa?</h2>
+
+        <div class="flex flex-col gap-sm" role="radiogroup" aria-label="Uang ini untuk apa?">
+          <button type="button" role="radio" aria-checked="false" class="purpose-row w-full text-left px-lg py-md min-h-[48px] rounded-control bg-surface border border-divider flex items-start justify-between gap-md transition-colors duration-state-change ease-state-change hover:bg-primary-soft">
+            <div class="flex flex-col gap-xs">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Beli bahan (masuk stok)</span>
+              <span class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Menambah stok. Belum jadi biaya.</span>
+            </div>
+            <i data-lucide="circle" class="purpose-icon w-5 h-5 text-on-surface-secondary shrink-0 mt-xs" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" role="radio" aria-checked="true" class="purpose-row w-full text-left px-lg py-md min-h-[48px] rounded-control bg-primary-soft border border-primary flex items-start justify-between gap-md transition-colors duration-state-change ease-state-change">
+            <div class="flex flex-col gap-xs">
+              <span class="font-title text-title-md text-primary" data-design-text-token="title-md">Biaya usaha</span>
+              <span class="font-label text-label-sm text-on-primary-soft" data-design-text-token="label-sm">Gas, listrik, sewa, gaji, dan sejenisnya.</span>
+            </div>
+            <i data-lucide="check-circle-2" class="purpose-icon w-5 h-5 text-primary shrink-0 mt-xs" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" class="purpose-row w-full text-left px-lg py-md min-h-[48px] rounded-control bg-surface border border-divider flex items-start justify-between gap-md transition-colors duration-state-change ease-state-change hover:bg-primary-soft">
+            <div class="flex flex-col gap-xs">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Ambil uang pribadi</span>
+              <span class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Tidak dihitung sebagai biaya usaha.</span>
+            </div>
+            <i data-lucide="circle" class="purpose-icon w-5 h-5 text-on-surface-secondary shrink-0 mt-xs" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" class="purpose-row w-full text-left px-lg py-md min-h-[48px] rounded-control bg-surface border border-divider flex items-start justify-between gap-md transition-colors duration-state-change ease-state-change hover:bg-primary-soft">
+            <div class="flex flex-col gap-xs">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Tambah modal</span>
+              <span class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Uang pribadi yang Anda masukkan ke usaha.</span>
+            </div>
+            <i data-lucide="circle" class="purpose-icon w-5 h-5 text-on-surface-secondary shrink-0 mt-xs" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Field Nominal dengan inline error Danger -->
+      <section aria-label="Nominal pengeluaran" class="flex flex-col gap-xs">
+        <label for="nominal-input" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Nominal</label>
+        <input id="nominal-input" type="text" value="Rp0" aria-invalid="true" aria-describedby="nominal-error" class="w-full min-h-[56px] px-lg rounded-control bg-surface border border-danger font-headline text-headline-lg text-on-surface text-right tabular-nums focus:border-danger focus:ring-0">
+        <p id="nominal-error" class="inline-flex items-center gap-xs text-danger font-label text-label-md pt-xs" role="alert">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Isi nominal lebih dari Rp0</span>
+        </p>
+      </section>
+
+      <!-- Chip kategori -->
+      <section aria-label="Kategori biaya" class="flex flex-col gap-sm">
+        <h2 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Kategori</h2>
+        <div class="flex flex-wrap gap-sm" role="group" aria-label="Pilih kategori pengeluaran">
+          <button type="button" aria-pressed="false" class="cat-chip min-h-[48px] px-md py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Bahan baku</span>
+          </button>
+          <button type="button" aria-pressed="true" class="cat-chip min-h-[48px] px-md py-sm rounded-control bg-primary-soft border border-primary text-primary font-label text-label-md">
+            <span data-design-text-token="label-md">Gas</span>
+          </button>
+          <button type="button" aria-pressed="false" class="cat-chip min-h-[48px] px-md py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Listrik</span>
+          </button>
+          <button type="button" aria-pressed="false" class="cat-chip min-h-[48px] px-md py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Air</span>
+          </button>
+          <button type="button" aria-pressed="false" class="cat-chip min-h-[48px] px-md py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Sewa</span>
+          </button>
+          <button type="button" aria-pressed="false" class="cat-chip min-h-[48px] px-md py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Gaji</span>
+          </button>
+          <button type="button" aria-pressed="false" class="cat-chip min-h-[48px] px-md py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Transportasi</span>
+          </button>
+          <button type="button" aria-pressed="false" class="cat-chip min-h-[48px] px-md py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Peralatan</span>
+          </button>
+          <button type="button" aria-pressed="false" class="cat-chip min-h-[48px] px-md py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Perawatan</span>
+          </button>
+          <button type="button" aria-pressed="false" class="cat-chip min-h-[48px] px-md py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Lainnya</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Metode bayar, Tanggal, Catatan -->
+      <section aria-label="Detail pengeluaran" class="flex flex-col gap-lg">
+        <div class="flex flex-col gap-sm">
+          <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Metode bayar</p>
+          <div class="grid grid-cols-3 gap-sm" role="group" aria-label="Pilih metode bayar">
+            <button type="button" aria-pressed="true" class="pay-chip min-h-[48px] px-sm rounded-control bg-primary-soft border border-primary text-primary font-label text-label-md inline-flex items-center justify-center gap-xs">
+              <i data-lucide="banknote" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Tunai</span>
+            </button>
+            <button type="button" aria-pressed="false" class="pay-chip min-h-[48px] px-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md inline-flex items-center justify-center gap-xs hover:bg-primary-soft">
+              <i data-lucide="qr-code" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">QRIS</span>
+            </button>
+            <button type="button" aria-pressed="false" class="pay-chip min-h-[48px] px-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md inline-flex items-center justify-center gap-xs hover:bg-primary-soft">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Transfer</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Tanggal</span>
+          <div class="grid grid-cols-3 gap-sm" role="group" aria-label="Pilih tanggal pengeluaran">
+            <button type="button" aria-pressed="true" class="date-chip min-h-[48px] px-sm rounded-control bg-primary-soft border border-primary text-primary font-label text-label-sm inline-flex items-center justify-center">
+              <span data-design-text-token="label-sm">Hari ini</span>
+            </button>
+            <button type="button" aria-pressed="false" class="date-chip min-h-[48px] px-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-sm inline-flex items-center justify-center hover:bg-primary-soft">
+              <span data-design-text-token="label-sm">Kemarin</span>
+            </button>
+            <button type="button" aria-pressed="false" class="date-chip min-h-[48px] px-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-sm inline-flex items-center justify-center gap-xs hover:bg-primary-soft">
+              <i data-lucide="calendar" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">Pilih tanggal</span>
+            </button>
+          </div>
+          <p class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Tercatat: Hari ini, 14.20</p>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="catatan-input" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Catatan</label>
+          <input id="catatan-input" type="text" placeholder="Contoh: Beli 2 tabung gas 3 kg" class="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:border-primary focus:ring-0">
+        </div>
+      </section>
+
+      <!-- Baris opsional -->
+      <section aria-label="Tambahan opsional" class="bg-surface border border-divider rounded-surface overflow-hidden divide-y divide-divider">
+        <button type="button" class="w-full min-h-[48px] px-lg py-md flex items-center justify-between gap-md text-on-surface hover:bg-primary-soft">
+          <span class="inline-flex items-center gap-sm">
+            <i data-lucide="store" class="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true"></i>
+            <span class="font-body text-body-md" data-design-text-token="body-md">Pemasok</span>
+          </span>
+          <i data-lucide="chevron-down" class="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true"></i>
+        </button>
+
+        <button type="button" class="w-full min-h-[48px] px-lg py-md flex items-center justify-between gap-md text-on-surface hover:bg-primary-soft">
+          <span class="inline-flex items-center gap-sm">
+            <i data-lucide="camera" class="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true"></i>
+            <span class="font-body text-body-md" data-design-text-token="body-md">Tambah foto nota</span>
+          </span>
+          <i data-lucide="plus" class="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true"></i>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Sticky bottom primary button -->
+    <div class="fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
+      <div class="w-full max-w-[390px] bg-surface border-t border-divider shadow-[0_-2px_12px_rgba(32,43,36,0.08)] px-lg py-md pointer-events-auto">
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:opacity-95 active:scale-[0.99]">
+          <span data-design-text-token="label-lg">Simpan pengeluaran</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      const toggleGroup = (selector) => {
+        const items = document.querySelectorAll(selector);
+        items.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            items.forEach((el) => {
+              el.setAttribute('aria-pressed', 'false');
+              el.classList.remove('bg-primary-soft', 'border-primary', 'text-primary');
+              el.classList.add('bg-surface', 'border-divider', 'text-on-surface');
+            });
+            btn.setAttribute('aria-pressed', 'true');
+            btn.classList.remove('bg-surface', 'border-divider', 'text-on-surface');
+            btn.classList.add('bg-primary-soft', 'border-primary', 'text-primary');
+          });
+        });
+      };
+
+      toggleGroup('.cat-chip');
+      toggleGroup('.pay-chip');
+      toggleGroup('.date-chip');
+    });
+  </script>
+
+
+</body></html>

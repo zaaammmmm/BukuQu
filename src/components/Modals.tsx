@@ -1,0 +1,692 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  FileJson,
+  Landmark,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import { useBukuQu } from '../context/BukuQuContext';
+import { formatRupiah, parseRupiahInput } from '../utils/format';
+
+export const ToastHost: React.FC = () => {
+  const { toast } = useBukuQu();
+  if (!toast) return null;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed top-lg inset-x-0 z-[60] flex justify-center px-lg pointer-events-none"
+    >
+      <div
+        className={`pointer-events-auto max-w-[380px] w-full px-lg py-md rounded-surface shadow-lg border flex items-center gap-sm font-label text-label-md ${
+          toast.variant === 'danger'
+            ? 'bg-danger text-on-danger border-danger'
+            : toast.variant === 'info'
+              ? 'bg-surface text-on-surface border-divider'
+              : 'bg-primary text-on-primary border-primary'
+        }`}
+      >
+        {toast.variant === 'danger' ? (
+          <AlertCircle className="w-5 h-5 shrink-0" />
+        ) : (
+          <CheckCircle2 className="w-5 h-5 shrink-0" />
+        )}
+        <span>{toast.text}</span>
+      </div>
+    </div>
+  );
+};
+
+export const AppModals: React.FC = () => {
+  const {
+    modal,
+    closeModal,
+    state,
+    saveMenuCosts,
+    cashBalance,
+    closeDailyBook,
+    getPeriodMetrics,
+    restoreFromBackupJson,
+    eraseAllData,
+    addShoppingItem,
+    voidTransaction,
+    setBerandaPeriod,
+    setLaporanPeriod,
+    setCustomRangeLabel,
+    showToast,
+  } = useBukuQu();
+
+  // Modal Bahan per Menu (HPP)
+  const [costDrafts, setCostDrafts] = useState<Record<string, string>>({});
+
+  // Tutup Buku
+  const [countedCash, setCountedCash] = useState(cashBalance);
+  const [closingNote, setClosingNote] = useState('');
+
+  // Tambah Belanja
+  const [shopName, setShopName] = useState('');
+  const [shopQty, setShopQty] = useState('1');
+  const [shopUnit, setShopUnit] = useState('kg');
+
+  // Custom date range
+  const [startDate, setStartDate] = useState('2026-12-01');
+  const [endDate, setEndDate] = useState('2026-12-07');
+
+  // Cadangan Pulihkan Sheet
+  const [restoreFileName, setRestoreFileName] = useState<string>('');
+  const [restoreJsonText, setRestoreJsonText] = useState<string>('');
+  const [restorePreviewMeta, setRestorePreviewMeta] = useState<{
+    warungName: string;
+    txCount: number;
+  } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Cadangan Hapus Sheet
+  const [confirmWipeChecked, setConfirmWipeChecked] = useState(false);
+
+  useEffect(() => {
+    if (modal.type === 'modal-menu') {
+      const map: Record<string, string> = {};
+      state.menus.forEach((m) => {
+        map[m.id] = m.cost ? String(m.cost) : '';
+      });
+      setCostDrafts(map);
+    } else if (modal.type === 'tutup-buku') {
+      setCountedCash(cashBalance);
+      setClosingNote('');
+    } else if (modal.type === 'tambah-belanja') {
+      setShopName('');
+      setShopQty('1');
+      setShopUnit('kg');
+    } else if (modal.type === 'cadangan-pulihkan') {
+      setRestoreFileName('');
+      setRestoreJsonText('');
+      setRestorePreviewMeta(null);
+    } else if (modal.type === 'cadangan-hapus') {
+      setConfirmWipeChecked(false);
+    }
+  }, [modal, state.menus, cashBalance]);
+
+  if (modal.type === 'none' || modal.type === 'pembayaran') return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+      <div
+        className="absolute inset-0 bg-on-surface/50 backdrop-blur-[1px]"
+        onClick={closeModal}
+        aria-hidden="true"
+      />
+
+      <section
+        role="dialog"
+        aria-modal="true"
+        className="relative z-10 w-full max-w-[430px] max-h-[90vh] overflow-y-auto bg-surface rounded-t-surface sm:rounded-surface shadow-[0_-6px_24px_rgba(32,43,36,0.18)] px-lg pt-md pb-xl flex flex-col gap-lg"
+      >
+        <div className="w-10 h-1 rounded-full bg-divider mx-auto sm:hidden" aria-hidden="true" />
+
+        {/* 1. MODAL BAHAN PER MENU */}
+        {modal.type === 'modal-menu' && (
+          <>
+            <header className="flex items-center justify-between gap-md">
+              <div>
+                <h2 className="font-headline text-headline-lg text-on-surface">
+                  Modal bahan per menu
+                </h2>
+                <p className="font-label text-label-sm text-on-surface-secondary">
+                  Isi perkiraan modal per porsi agar laba kotor bisa dihitung otomatis
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Tutup"
+                className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </header>
+
+            <div className="divide-y divide-divider border border-divider rounded-surface overflow-hidden">
+              {state.menus.map((m) => (
+                <div
+                  key={m.id}
+                  className="px-lg py-md flex items-center justify-between gap-md bg-surface"
+                >
+                  <div className="min-w-0">
+                    <p className="font-body text-body-md text-on-surface truncate">{m.name}</p>
+                    <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
+                      Jual {formatRupiah(m.price)}
+                    </p>
+                  </div>
+                  <div className="w-[140px] shrink-0">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      aria-label={`Modal ${m.name}`}
+                      placeholder="Modal Rp0"
+                      value={
+                        costDrafts[m.id]
+                          ? formatRupiah(parseInt(costDrafts[m.id], 10) || 0)
+                          : ''
+                      }
+                      onChange={(e) => {
+                        const val = parseRupiahInput(e.target.value);
+                        setCostDrafts((prev) => ({
+                          ...prev,
+                          [m.id]: val > 0 ? String(val) : '',
+                        }));
+                      }}
+                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-amount text-amount-md text-on-surface text-right tabular-nums focus:border-primary focus:ring-0"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex gap-sm">
+              <button
+                type="button"
+                onClick={() => {
+                  const suggested: Record<string, string> = {};
+                  state.menus.forEach((m) => {
+                    suggested[m.id] = String(Math.round((m.price * 0.52) / 500) * 500);
+                  });
+                  setCostDrafts(suggested);
+                }}
+                className="min-h-[48px] px-md rounded-control bg-surface border border-divider text-on-surface font-label text-label-md hover:bg-primary-soft cursor-pointer"
+              >
+                Isi perkiraan (52%)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const parsed: Record<string, number | undefined> = {};
+                  Object.entries(costDrafts).forEach(([k, v]) => {
+                    const n = parseInt(v, 10);
+                    parsed[k] = !isNaN(n) && n > 0 ? n : undefined;
+                  });
+                  saveMenuCosts(parsed);
+                  closeModal();
+                }}
+                className="flex-1 min-h-[48px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95 cursor-pointer"
+              >
+                Simpan modal menu
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* 2. TUTUP BUKU HARIAN */}
+        {modal.type === 'tutup-buku' && (
+          <>
+            <header className="flex items-center justify-between gap-md">
+              <div className="flex items-center gap-sm">
+                <Landmark className="w-6 h-6 text-primary" />
+                <h2 className="font-headline text-headline-lg text-on-surface">
+                  Tutup buku harian
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Tutup"
+                className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </header>
+
+            {(() => {
+              const todayStats = getPeriodMetrics('hari-ini');
+              const diff = countedCash - cashBalance;
+              return (
+                <div className="flex flex-col gap-md">
+                  <div className="bg-background border border-divider rounded-surface divide-y divide-divider">
+                    <div className="px-lg py-md flex justify-between">
+                      <span className="font-body text-body-md text-on-surface-secondary">
+                        Omzet hari ini
+                      </span>
+                      <span className="font-amount text-amount-md text-on-surface tabular-nums">
+                        {formatRupiah(todayStats.sales)}
+                      </span>
+                    </div>
+                    <div className="px-lg py-md flex justify-between">
+                      <span className="font-body text-body-md text-on-surface-secondary">
+                        Pengeluaran hari ini
+                      </span>
+                      <span className="font-amount text-amount-md text-on-surface tabular-nums">
+                        {formatRupiah(todayStats.expenses)}
+                      </span>
+                    </div>
+                    <div className="px-lg py-md flex justify-between">
+                      <span className="font-body text-body-md text-on-surface-secondary">
+                        Catatan saldo kas laci
+                      </span>
+                      <span className="font-amount text-amount-md text-primary tabular-nums">
+                        {formatRupiah(cashBalance)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-md text-on-surface">
+                      Uang tunai fisik di laci sekarang
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={formatRupiah(countedCash)}
+                      onChange={(e) => setCountedCash(parseRupiahInput(e.target.value))}
+                      className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-lg text-right tabular-nums focus:border-primary focus:ring-0"
+                    />
+                    <p
+                      className={`font-label text-label-sm tabular-nums ${
+                        diff === 0
+                          ? 'text-success'
+                          : diff < 0
+                            ? 'text-danger'
+                            : 'text-primary'
+                      }`}
+                    >
+                      {diff === 0
+                        ? 'Cocok dengan catatan kas'
+                        : `Selisih kas: ${diff > 0 ? '+' : ''}${formatRupiah(diff)}`}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-xs">
+                    <label className="font-label text-label-md text-on-surface">
+                      Catatan tutup buku (opsional)
+                    </label>
+                    <input
+                      type="text"
+                      value={closingNote}
+                      onChange={(e) => setClosingNote(e.target.value)}
+                      placeholder="Contoh: Setor ke rekening Rp500.000"
+                      className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeDailyBook(countedCash, closingNote);
+                      closeModal();
+                    }}
+                    className="w-full h-[56px] rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer"
+                  >
+                    Simpan tutup buku
+                  </button>
+                </div>
+              );
+            })()}
+          </>
+        )}
+
+        {/* 3. CADANGAN PULIHKAN SHEET (CadanganPulihkanSheet.html) */}
+        {modal.type === 'cadangan-pulihkan' && (
+          <>
+            <header className="flex items-center justify-between gap-md">
+              <h2 className="font-headline text-headline-lg text-on-surface">Pulihkan cadangan</h2>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Tutup"
+                className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </header>
+
+            <div className="bg-warning rounded-control px-lg py-md flex items-start gap-sm">
+              <AlertTriangle className="w-5 h-5 text-on-warning shrink-0 mt-0.5" />
+              <p className="font-label text-label-md text-on-warning">
+                Catatan yang ada di HP ini sekarang akan diganti dengan isi file cadangan yang Anda
+                pilih.
+              </p>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setRestoreFileName(file.name);
+                const reader = new FileReader();
+                reader.onload = () => {
+                  if (typeof reader.result === 'string') {
+                    setRestoreJsonText(reader.result);
+                    try {
+                      const parsed = JSON.parse(reader.result);
+                      setRestorePreviewMeta({
+                        warungName: parsed.warungName || 'Warung',
+                        txCount: Array.isArray(parsed.transactions) ? parsed.transactions.length : 0,
+                      });
+                    } catch {
+                      setRestorePreviewMeta(null);
+                    }
+                  }
+                };
+                reader.readAsText(file);
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full min-h-[96px] px-lg py-md rounded-surface border-2 border-dashed border-primary/50 bg-primary-soft/50 flex flex-col items-center justify-center gap-xs hover:bg-primary-soft transition-colors cursor-pointer"
+            >
+              {restoreFileName ? (
+                <>
+                  <FileJson className="w-7 h-7 text-primary" />
+                  <span className="font-title text-title-md text-primary">{restoreFileName}</span>
+                  {restorePreviewMeta && (
+                    <span className="font-label text-label-sm text-on-surface-secondary">
+                      {restorePreviewMeta.warungName} · {restorePreviewMeta.txCount} transaksi
+                    </span>
+                  )}
+                </>
+              ) : (
+                <>
+                  <Upload className="w-7 h-7 text-primary" />
+                  <span className="font-title text-title-md text-primary">
+                    Pilih file cadangan (.json)
+                  </span>
+                  <span className="font-label text-label-sm text-on-surface-secondary">
+                    Ketuk untuk mencari file di HP Anda
+                  </span>
+                </>
+              )}
+            </button>
+
+            <div className="flex flex-col gap-sm">
+              <button
+                type="button"
+                disabled={!restoreJsonText}
+                onClick={() => {
+                  if (restoreFromBackupJson(restoreJsonText)) closeModal();
+                }}
+                className="w-full h-[52px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Pulihkan data sekarang
+              </button>
+              <button
+                type="button"
+                onClick={closeModal}
+                className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider text-on-surface font-label text-label-md cursor-pointer"
+              >
+                Batal
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* 4. CADANGAN HAPUS SHEET (CadanganHapusSheet.html) */}
+        {modal.type === 'cadangan-hapus' && (
+          <>
+            <header className="flex items-center justify-between gap-md">
+              <h2 className="font-headline text-headline-lg text-on-surface">Hapus semua data?</h2>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Tutup"
+                className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </header>
+
+            <div className="flex flex-col items-center text-center gap-sm py-xs">
+              <span className="w-14 h-14 rounded-full bg-danger/10 text-danger flex items-center justify-center">
+                <AlertTriangle className="w-8 h-8" />
+              </span>
+              <p className="font-body text-body-md text-on-surface">
+                Semua catatan penjualan, pengeluaran, stok bahan, dan utang pelanggan di HP ini akan
+                dihapus permanen.
+              </p>
+            </div>
+
+            <label className="bg-background border border-divider rounded-control px-lg py-md flex items-center gap-md cursor-pointer">
+              <input
+                type="checkbox"
+                checked={confirmWipeChecked}
+                onChange={(e) => setConfirmWipeChecked(e.target.checked)}
+                className="w-5 h-5 rounded border-divider text-danger focus:ring-danger shrink-0"
+              />
+              <span className="font-label text-label-md text-on-surface">
+                Saya paham data tidak bisa dikembalikan kecuali ada file cadangan
+              </span>
+            </label>
+
+            <div className="flex flex-col gap-sm">
+              <button
+                type="button"
+                disabled={!confirmWipeChecked}
+                onClick={() => {
+                  eraseAllData();
+                  closeModal();
+                }}
+                className="w-full h-[52px] px-lg rounded-control bg-danger text-on-danger font-label text-label-lg inline-flex items-center justify-center gap-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <Trash2 className="w-5 h-5" />
+                <span>Ya, hapus semua data</span>
+              </button>
+              <button
+                type="button"
+                onClick={closeModal}
+                className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider text-on-surface font-label text-label-md cursor-pointer"
+              >
+                Batal
+              </button>
+            </div>
+          </>
+        )}
+
+        {/* 5. TAMBAH BELANJA */}
+        {modal.type === 'tambah-belanja' && (
+          <>
+            <header className="flex items-center justify-between gap-md">
+              <h2 className="font-headline text-headline-lg text-on-surface">
+                Tambah ke daftar belanja
+              </h2>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Tutup"
+                className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </header>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!shopName.trim()) {
+                  showToast('Isi nama barang belanja', 'danger');
+                  return;
+                }
+                addShoppingItem({
+                  name: shopName,
+                  buyQty: Math.max(1, parseInt(shopQty || '1', 10) || 1),
+                  unit: shopUnit,
+                });
+                closeModal();
+              }}
+              className="flex flex-col gap-md"
+            >
+              <div className="flex flex-col gap-xs">
+                <label className="font-label text-label-md text-on-surface">Nama bahan</label>
+                <input
+                  type="text"
+                  value={shopName}
+                  onChange={(e) => setShopName(e.target.value)}
+                  placeholder="Contoh: Gula pasir"
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-sm">
+                <div className="flex flex-col gap-xs">
+                  <label className="font-label text-label-md text-on-surface">Jumlah beli</label>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    value={shopQty}
+                    onChange={(e) => setShopQty(e.target.value)}
+                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:border-primary focus:ring-0"
+                  />
+                </div>
+                <div className="flex flex-col gap-xs">
+                  <label className="font-label text-label-md text-on-surface">Satuan</label>
+                  <input
+                    type="text"
+                    value={shopUnit}
+                    onChange={(e) => setShopUnit(e.target.value)}
+                    placeholder="kg"
+                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="w-full h-[52px] rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer"
+              >
+                Tambahkan
+              </button>
+            </form>
+          </>
+        )}
+
+        {/* 6. DETAIL TRANSAKSI */}
+        {modal.type === 'detail-transaksi' && (() => {
+          const tx = state.transactions.find((t) => t.id === modal.txId);
+          if (!tx) return null;
+          return (
+            <>
+              <header className="flex items-center justify-between gap-md">
+                <div>
+                  <h2 className="font-headline text-headline-lg text-on-surface">
+                    Detail transaksi
+                  </h2>
+                  <p className="font-label text-label-sm text-on-surface-secondary">
+                    {tx.timeLabel} · {tx.method}
+                    {tx.customerName ? ` (${tx.customerName})` : ''}
+                    {tx.voided ? ' · Dibatalkan' : ''}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="Tutup"
+                  className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </header>
+
+              <div className="bg-background border border-divider rounded-surface divide-y divide-divider">
+                {tx.items.map((item, idx) => (
+                  <div key={idx} className="px-lg py-md flex justify-between gap-md">
+                    <span className="font-body text-body-md text-on-surface">
+                      {item.name} × {item.qty}
+                    </span>
+                    <span className="font-amount text-amount-md text-on-surface tabular-nums">
+                      {formatRupiah(item.price * item.qty)}
+                    </span>
+                  </div>
+                ))}
+                {tx.discount > 0 && (
+                  <div className="px-lg py-md flex justify-between gap-md text-on-surface-secondary">
+                    <span className="font-label text-label-md">Diskon</span>
+                    <span className="font-amount text-amount-md tabular-nums">
+                      -{formatRupiah(tx.discount)}
+                    </span>
+                  </div>
+                )}
+                <div className="px-lg py-md flex justify-between gap-md">
+                  <span className="font-title text-title-md text-on-surface">Total</span>
+                  <span className="font-amount text-amount-lg text-primary tabular-nums">
+                    {formatRupiah(tx.total)}
+                  </span>
+                </div>
+              </div>
+
+              {!tx.voided && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    voidTransaction(tx.id);
+                    closeModal();
+                  }}
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-danger text-danger font-label text-label-md inline-flex items-center justify-center gap-sm hover:bg-danger/5 cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>Batalkan transaksi ini</span>
+                </button>
+              )}
+            </>
+          );
+        })()}
+
+        {/* 7. PILIH RENTANG TANGGAL */}
+        {modal.type === 'pilih-tanggal' && (
+          <>
+            <header className="flex items-center justify-between gap-md">
+              <h2 className="font-headline text-headline-lg text-on-surface">Pilih tanggal</h2>
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Tutup"
+                className="w-[44px] h-[44px] inline-flex items-center justify-center rounded-control text-on-surface-secondary hover:bg-primary-soft cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </header>
+
+            <div className="grid grid-cols-2 gap-sm">
+              <div className="flex flex-col gap-xs">
+                <label className="font-label text-label-md text-on-surface">Dari tanggal</label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                />
+              </div>
+              <div className="flex flex-col gap-xs">
+                <label className="font-label text-label-md text-on-surface">Sampai</label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCustomRangeLabel(`${startDate} s/d ${endDate}`);
+                if (modal.target === 'beranda') setBerandaPeriod('kustom');
+                if (modal.target === 'laporan') setLaporanPeriod('kustom');
+                closeModal();
+              }}
+              className="w-full h-[52px] rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer"
+            >
+              Terapkan tanggal
+            </button>
+          </>
+        )}
+      </section>
+    </div>
+  );
+};

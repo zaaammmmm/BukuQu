@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan (Data belum cukup) — BukuQu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="43290dbfa5dd5db2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006437',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F3EC',
+        'on-primary-soft': '#202B24',
+        'background': '#F8FAF8',
+        'on-background': '#202B24',
+        'surface': '#FFFFFF',
+        'on-surface': '#202B24',
+        'on-surface-secondary': '#4F5A52',
+        'divider': '#DCE3DC',
+        'success': '#12883E',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'warning': '#FFF1D6',
+        'on-warning': '#8A5300',
+      },
+      borderRadius: {
+        'control': '12px',
+        'surface': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'amount': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'amount-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'amount-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'sheet-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen antialiased">
+
+  <div class="w-full max-w-[390px] mx-auto min-h-screen flex flex-col bg-background pb-[104px]">
+
+    <!-- Header: Selaras dengan Laporan -->
+    <header class="flex flex-col">
+      <div class="bg-primary text-on-primary px-lg pt-xl pb-[44px] flex flex-col gap-xs">
+        <p class="font-label text-label-md text-primary-soft" data-design-text-token="label-md">Warung Bu Tini</p>
+        <h1 class="font-headline text-headline-lg text-on-primary" data-design-text-token="headline-lg">Laporan</h1>
+        <p class="font-label text-label-sm text-primary-soft" data-design-text-token="label-sm">Ringkasan usaha dari catatan di HP ini</p>
+      </div>
+
+      <div class="px-lg -mt-[24px]">
+        <button type="button" class="w-full flex items-center justify-between gap-sm min-h-[48px] px-lg py-sm rounded-surface bg-surface border border-divider text-on-surface font-label text-label-md shadow-[0_4px_12px_rgba(32,43,36,0.08)]">
+          <span class="inline-flex items-center gap-sm">
+            <i data-lucide="calendar" class="w-5 h-5 text-primary shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">1 sampai 7 Des 2026</span>
+          </span>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-secondary shrink-0" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-lg pt-lg flex flex-col gap-xl">
+
+      <!-- State data belum cukup untuk grafik tren -->
+      <section aria-label="Penjualan 7 hari terakhir" class="bg-surface border border-divider rounded-surface p-lg flex flex-col gap-md">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Penjualan 7 hari terakhir</h2>
+
+        <div class="border border-dashed border-divider rounded-surface p-xl flex flex-col items-center text-center gap-lg">
+          <i data-lucide="bar-chart-2" class="w-8 h-8 text-on-surface-secondary" aria-hidden="true"></i>
+          <p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">
+            Belum cukup data untuk tren. Catat penjualan 3 hari berturut-turut untuk melihat grafik.
+          </p>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-xs min-h-[48px] px-xl py-md rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-colors duration-state-change ease-state-change">
+            <i data-lucide="plus-circle" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Catat penjualan</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation: Floating dock, Laporan aktif -->
+    <nav aria-label="Navigasi utama" class="fixed bottom-md inset-x-0 z-30 flex justify-center px-lg pointer-events-none">
+      <div class="w-full max-w-[358px] bg-surface border border-divider rounded-surface shadow-[0_6px_20px_rgba(32,43,36,0.12)] px-xs py-xs grid grid-cols-5 gap-xs pointer-events-auto">
+        <a href="#beranda" class="min-h-[48px] flex flex-col items-center justify-center gap-xs text-on-surface-secondary hover:text-on-surface">
+          <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+            <i data-lucide="home" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Beranda</span>
+        </a>
+
+        <a href="#jual" class="min-h-[48px] flex flex-col items-center justify-center gap-xs text-primary">
+          <span class="inline-flex items-center justify-center px-md py-xs rounded-full bg-primary text-on-primary">
+            <i data-lucide="shopping-bag" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-sm font-semibold text-primary" data-design-text-token="label-sm">Jual</span>
+        </a>
+
+        <a href="#stok" class="min-h-[48px] flex flex-col items-center justify-center gap-xs text-on-surface-secondary hover:text-on-surface">
+          <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+            <i data-lucide="package" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Stok</span>
+        </a>
+
+        <a href="#laporan" aria-current="page" class="min-h-[48px] flex flex-col items-center justify-center gap-xs text-primary">
+          <span class="inline-flex items-center justify-center px-md py-xs rounded-full bg-primary-soft text-primary">
+            <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-sm font-semibold text-primary" data-design-text-token="label-sm">Laporan</span>
+        </a>
+
+        <a href="#lainnya" class="min-h-[48px] flex flex-col items-center justify-center gap-xs text-on-surface-secondary hover:text-on-surface">
+          <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Lainnya</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>

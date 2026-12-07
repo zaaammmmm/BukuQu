@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stok bahan — BukuQu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="43290dbfa5dd5db2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006437',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F3EC',
+        'on-primary-soft': '#202B24',
+        'background': '#F8FAF8',
+        'on-background': '#202B24',
+        'surface': '#FFFFFF',
+        'on-surface': '#202B24',
+        'on-surface-secondary': '#4F5A52',
+        'divider': '#DCE3DC',
+        'success': '#12883E',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'warning': '#FFF1D6',
+        'on-warning': '#8A5300',
+      },
+      borderRadius: {
+        'control': '12px',
+        'surface': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'amount': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'amount-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'amount-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'sheet-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen antialiased">
+
+  <div class="w-full max-w-[390px] mx-auto min-h-screen flex flex-col bg-background pb-[104px]">
+
+    <!-- Header: Selaras dengan Beranda & Jual, latar Primary solid + Cari bahan menumpuk -->
+    <header class="flex flex-col">
+      <div class="bg-primary text-on-primary px-lg pt-xl pb-[44px] flex flex-col gap-xs">
+        <p class="font-label text-label-md text-primary-soft" data-design-text-token="label-md">Warung Bu Tini</p>
+        <h1 class="font-headline text-headline-lg text-on-primary" data-design-text-token="headline-lg">Stok bahan</h1>
+        <p class="font-label text-label-sm text-primary-soft" data-design-text-token="label-sm">Pantau sisa bahan baku warung</p>
+      </div>
+
+      <div class="px-lg -mt-[24px]">
+        <label class="w-full flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary">
+          <i data-lucide="search" class="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true"></i>
+          <input id="search-bahan" type="search" placeholder="Cari bahan" aria-label="Cari bahan" class="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:ring-0">
+        </label>
+      </div>
+    </header>
+
+    <main class="px-lg pt-lg flex flex-col gap-lg">
+
+      <!-- Segmented control: Semua | Menipis (3) -->
+      <section aria-label="Filter stok">
+        <div class="bg-surface border border-divider rounded-control p-xs grid grid-cols-2 gap-xs" role="group" aria-label="Tampilkan stok">
+          <button type="button" data-filter="all" aria-pressed="true" class="stok-seg min-h-[48px] px-md rounded-control bg-primary-soft border border-primary text-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Semua</span>
+          </button>
+          <button type="button" data-filter="menipis" aria-pressed="false" class="stok-seg min-h-[48px] px-md rounded-control bg-surface border border-transparent text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Menipis (3)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Baris aksi: Stok masuk (primary), Hitung stok (secondary), Daftar belanja (secondary) -->
+      <section aria-label="Aksi stok" class="flex flex-wrap gap-sm">
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded-control bg-primary text-on-primary font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:opacity-95">
+          <i data-lucide="package-plus" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Stok masuk</span>
+        </button>
+
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded-control bg-surface border border-primary text-primary font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-primary-soft">
+          <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Hitung stok</span>
+        </button>
+
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded-control bg-surface border border-primary text-primary font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-primary-soft">
+          <i data-lucide="shopping-cart" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-sm">Daftar belanja</span>
+        </button>
+      </section>
+
+      <!-- Daftar stok bahan (baris bergaris, tanpa progress ring) -->
+      <section aria-label="Daftar bahan">
+        <div class="bg-surface border border-divider rounded-surface overflow-hidden">
+          <ul class="divide-y divide-divider" id="stok-list">
+
+            <li class="stok-row px-lg py-md min-h-[64px] flex items-start justify-between gap-md" data-name="Telur" data-status="menipis">
+              <div class="flex flex-col gap-xs min-w-0">
+                <div class="flex items-center gap-sm flex-wrap">
+                  <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Telur</p>
+                  <!-- COMPONENT: badge-warning -->
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning text-on-warning font-label text-label-sm shrink-0">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Menipis</span>
+                  </span>
+                </div>
+                <p class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Batas minimum 20</p>
+              </div>
+              <p class="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0" data-design-text-token="amount-md">8 butir</p>
+            </li>
+
+            <li class="stok-row px-lg py-md min-h-[64px] flex items-start justify-between gap-md" data-name="Beras" data-status="aman">
+              <div class="flex flex-col gap-xs min-w-0">
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Beras</p>
+                <p class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Batas minimum 5 kg</p>
+              </div>
+              <p class="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0" data-design-text-token="amount-md">12 kg</p>
+            </li>
+
+            <li class="stok-row px-lg py-md min-h-[64px] flex items-start justify-between gap-md" data-name="Minyak goreng" data-status="menipis">
+              <div class="flex flex-col gap-xs min-w-0">
+                <div class="flex items-center gap-sm flex-wrap">
+                  <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Minyak goreng</p>
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning text-on-warning font-label text-label-sm shrink-0">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Menipis</span>
+                  </span>
+                </div>
+                <p class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Batas minimum 5 liter</p>
+              </div>
+              <p class="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0" data-design-text-token="amount-md">3 liter</p>
+            </li>
+
+            <li class="stok-row px-lg py-md min-h-[64px] flex items-start justify-between gap-md" data-name="Cabai rawit" data-status="aman">
+              <div class="flex flex-col gap-xs min-w-0">
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Cabai rawit</p>
+                <p class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Batas minimum 250 gram</p>
+              </div>
+              <p class="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0" data-design-text-token="amount-md">450 gram</p>
+            </li>
+
+            <li class="stok-row px-lg py-md min-h-[64px] flex items-start justify-between gap-md" data-name="Kecap manis" data-status="aman">
+              <div class="flex flex-col gap-xs min-w-0">
+                <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Kecap manis</p>
+                <p class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Batas minimum 3 botol</p>
+              </div>
+              <p class="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0" data-design-text-token="amount-md">5 botol</p>
+            </li>
+
+          </ul>
+        </div>
+      </section>
+
+      <!-- Tombol Tambah bahan di bagian bawah daftar -->
+      <div>
+        <button type="button" class="w-full min-h-[48px] px-lg rounded-control bg-surface border border-primary text-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:bg-primary-soft transition-colors duration-state-change ease-state-change">
+          <i data-lucide="plus" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Tambah bahan</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation: Floating dock, Stok aktif -->
+    <nav aria-label="Navigasi utama" class="fixed bottom-md inset-x-0 z-30 flex justify-center px-lg pointer-events-none">
+      <div class="w-full max-w-[358px] bg-surface border border-divider rounded-surface shadow-[0_6px_20px_rgba(32,43,36,0.12)] px-xs py-xs grid grid-cols-5 gap-xs pointer-events-auto">
+        <a href="#beranda" class="min-h-[48px] flex flex-col items-center justify-center gap-xs text-on-surface-secondary hover:text-on-surface">
+          <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+            <i data-lucide="home" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Beranda</span>
+        </a>
+
+        <a href="#jual" class="min-h-[48px] flex flex-col items-center justify-center gap-xs text-primary">
+          <span class="inline-flex items-center justify-center px-md py-xs rounded-full bg-primary text-on-primary">
+            <i data-lucide="shopping-bag" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-sm font-semibold text-primary" data-design-text-token="label-sm">Jual</span>
+        </a>
+
+        <a href="#stok" aria-current="page" class="min-h-[48px] flex flex-col items-center justify-center gap-xs text-primary">
+          <span class="inline-flex items-center justify-center px-md py-xs rounded-full bg-primary-soft text-primary">
+            <i data-lucide="package" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-sm font-semibold text-primary" data-design-text-token="label-sm">Stok</span>
+        </a>
+
+        <a href="#laporan" class="min-h-[48px] flex flex-col items-center justify-center gap-xs text-on-surface-secondary hover:text-on-surface">
+          <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+            <i data-lucide="book-open" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Laporan</span>
+        </a>
+
+        <a href="#lainnya" class="min-h-[48px] flex flex-col items-center justify-center gap-xs text-on-surface-secondary hover:text-on-surface">
+          <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Lainnya</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      const segButtons = document.querySelectorAll('.stok-seg');
+      const searchInput = document.getElementById('search-bahan');
+      let activeFilter = 'all';
+
+      const applyFilters = () => {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        document.querySelectorAll('.stok-row').forEach((row) => {
+          const matchesFilter = activeFilter === 'all' || row.dataset.status === activeFilter;
+          const matchesQuery = !query || row.dataset.name.toLowerCase().includes(query);
+          row.style.display = (matchesFilter && matchesQuery) ? '' : 'none';
+        });
+      };
+
+      segButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          segButtons.forEach((b) => {
+            b.setAttribute('aria-pressed', 'false');
+            b.classList.remove('bg-primary-soft', 'border-primary', 'text-primary');
+            b.classList.add('bg-surface', 'border-transparent', 'text-on-surface');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.remove('bg-surface', 'border-transparent', 'text-on-surface');
+          btn.classList.add('bg-primary-soft', 'border-primary', 'text-primary');
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+    });
+  </script>
+
+
+</body></html>

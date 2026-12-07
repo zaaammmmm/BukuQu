@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembayaran (Tersimpan) — BukuQu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="43290dbfa5dd5db2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006437',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F3EC',
+        'on-primary-soft': '#202B24',
+        'background': '#F8FAF8',
+        'on-background': '#202B24',
+        'surface': '#FFFFFF',
+        'on-surface': '#202B24',
+        'on-surface-secondary': '#4F5A52',
+        'divider': '#DCE3DC',
+        'success': '#12883E',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'warning': '#FFF1D6',
+        'on-warning': '#8A5300',
+      },
+      borderRadius: {
+        'control': '12px',
+        'surface': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'amount': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'amount-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'amount-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'sheet-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen antialiased">
+
+  <div class="relative w-full max-w-[390px] mx-auto min-h-screen flex flex-col justify-end bg-background overflow-hidden">
+
+    <!-- Latar belakang layar Jual yang diredupkan -->
+    <div class="absolute inset-0 flex flex-col pointer-events-none select-none" aria-hidden="true">
+      <div class="bg-primary text-on-primary px-lg pt-xl pb-[44px] flex flex-col gap-xs">
+        <p class="font-label text-label-md text-primary-soft">Warung Bu Tini</p>
+        <p class="font-headline text-headline-lg text-on-primary">Penjualan baru</p>
+      </div>
+      <div class="absolute inset-0 bg-on-surface/50"></div>
+    </div>
+
+    <!-- Bottom Sheet Pembayaran (State Tersimpan) -->
+    <section role="dialog" aria-modal="true" aria-labelledby="sheet-success-title" class="relative z-10 w-full bg-surface rounded-t-surface shadow-[0_-6px_24px_rgba(32,43,36,0.18)] px-lg pt-md pb-xl flex flex-col gap-lg">
+      <div class="w-10 h-1 rounded-full bg-divider mx-auto" aria-hidden="true"></div>
+
+      <div class="pt-md flex flex-col items-center text-center gap-md">
+        <span class="w-16 h-16 rounded-full bg-primary-soft flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-10 h-10 text-success" aria-hidden="true"></i>
+        </span>
+
+        <div class="flex flex-col gap-xs">
+          <h1 id="sheet-success-title" class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Transaksi tersimpan</h1>
+          <p class="font-body text-body-md text-on-surface-secondary" data-design-text-token="body-md">
+            Tunai Rp50.000, kembalian Rp16.000
+          </p>
+        </div>
+      </div>
+
+      <!-- Ringkasan singkat transaksi tersimpan -->
+      <div class="bg-background border border-divider rounded-surface px-lg py-md divide-y divide-divider">
+        <div class="pb-sm flex items-center justify-between gap-md">
+          <span class="font-body text-body-md text-on-surface-secondary" data-design-text-token="body-md">Total penjualan</span>
+          <span class="font-amount text-amount-lg text-on-surface text-right tabular-nums" data-design-text-token="amount-lg">Rp34.000</span>
+        </div>
+        <div class="pt-sm flex items-center justify-between gap-md">
+          <span class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Jumlah item</span>
+          <span class="font-label text-label-md text-on-surface text-right" data-design-text-token="label-md">3 item</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-sm">
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:opacity-95 active:scale-[0.99]">
+          <span data-design-text-token="label-lg">Catat penjualan lagi</span>
+        </button>
+
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[48px] px-lg rounded-control bg-surface border border-primary text-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:bg-primary-soft transition-colors duration-state-change ease-state-change">
+          <i data-lucide="share-2" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Bagikan nota</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>

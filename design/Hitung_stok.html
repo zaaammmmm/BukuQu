@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hitung stok — BukuQu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="43290dbfa5dd5db2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006437',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F3EC',
+        'on-primary-soft': '#202B24',
+        'background': '#F8FAF8',
+        'on-background': '#202B24',
+        'surface': '#FFFFFF',
+        'on-surface': '#202B24',
+        'on-surface-secondary': '#4F5A52',
+        'divider': '#DCE3DC',
+        'success': '#12883E',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'warning': '#FFF1D6',
+        'on-warning': '#8A5300',
+      },
+      borderRadius: {
+        'control': '12px',
+        'surface': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'amount': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'amount-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'amount-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'sheet-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen antialiased">
+
+  <div class="w-full max-w-[390px] mx-auto min-h-screen flex flex-col bg-background pb-[104px]">
+
+    <!-- Header Task Flow -->
+    <header class="bg-primary text-on-primary px-lg pt-md pb-lg flex items-center gap-sm">
+      <button type="button" aria-label="Kembali ke Stok bahan" class="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0">
+        <i data-lucide="arrow-left" class="w-6 h-6" aria-hidden="true"></i>
+      </button>
+      <div class="flex flex-col">
+        <p class="font-label text-label-sm text-primary-soft" data-design-text-token="label-sm">Stok bahan</p>
+        <h1 class="font-headline text-headline-lg text-on-primary" data-design-text-token="headline-lg">Hitung stok</h1>
+      </div>
+    </header>
+
+    <main class="px-lg pt-md flex flex-col gap-md">
+
+      <!-- Penjelasan singkat -->
+      <section aria-label="Petunjuk hitung stok">
+        <div class="bg-primary-soft rounded-control px-lg py-md flex items-center gap-sm">
+          <i data-lucide="clipboard-check" class="w-5 h-5 text-primary shrink-0" aria-hidden="true"></i>
+          <p class="font-label text-label-sm text-on-primary-soft" data-design-text-token="label-sm">
+            Isi jumlah fisik di dapur agar catatan stok tetap akurat.
+          </p>
+        </div>
+      </section>
+
+      <!-- Daftar bahan untuk dihitung -->
+      <section aria-label="Daftar hitung stok">
+        <div class="bg-surface border border-divider rounded-surface overflow-hidden">
+          <ul class="divide-y divide-divider" id="count-list">
+
+            <!-- Telur (ada selisih -2) -->
+            <li class="count-row px-lg py-md flex items-center justify-between gap-md" data-expected="8" data-unit="butir">
+              <div class="flex flex-col gap-xs min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Telur</p>
+                <p class="font-label text-label-sm text-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Catatan: 8 butir</p>
+                <p class="diff-label font-label text-label-sm text-danger tabular-nums" data-design-text-token="label-sm">Selisih -2 butir</p>
+              </div>
+              <div class="inline-flex items-center rounded-control bg-surface border border-divider overflow-hidden shrink-0">
+                <button type="button" aria-label="Kurangi Telur" class="btn-dec w-[44px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft">
+                  <i data-lucide="minus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <input type="number" value="6" aria-label="Jumlah fisik Telur" class="count-input w-[48px] h-[48px] border-0 p-0 text-center font-amount text-amount-md text-on-surface tabular-nums focus:ring-0">
+                <button type="button" aria-label="Tambah Telur" class="btn-inc w-[44px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft">
+                  <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </li>
+
+            <!-- Beras (sesuai) -->
+            <li class="count-row px-lg py-md flex items-center justify-between gap-md" data-expected="12" data-unit="kg">
+              <div class="flex flex-col gap-xs min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Beras</p>
+                <p class="font-label text-label-sm text-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Catatan: 12 kg</p>
+                <p class="diff-label font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">Sesuai</p>
+              </div>
+              <div class="inline-flex items-center rounded-control bg-surface border border-divider overflow-hidden shrink-0">
+                <button type="button" aria-label="Kurangi Beras" class="btn-dec w-[44px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft">
+                  <i data-lucide="minus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <input type="number" value="12" aria-label="Jumlah fisik Beras" class="count-input w-[48px] h-[48px] border-0 p-0 text-center font-amount text-amount-md text-on-surface tabular-nums focus:ring-0">
+                <button type="button" aria-label="Tambah Beras" class="btn-inc w-[44px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft">
+                  <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </li>
+
+            <!-- Minyak goreng (sesuai) -->
+            <li class="count-row px-lg py-md flex items-center justify-between gap-md" data-expected="3" data-unit="liter">
+              <div class="flex flex-col gap-xs min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Minyak goreng</p>
+                <p class="font-label text-label-sm text-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Catatan: 3 liter</p>
+                <p class="diff-label font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">Sesuai</p>
+              </div>
+              <div class="inline-flex items-center rounded-control bg-surface border border-divider overflow-hidden shrink-0">
+                <button type="button" aria-label="Kurangi Minyak goreng" class="btn-dec w-[44px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft">
+                  <i data-lucide="minus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <input type="number" value="3" aria-label="Jumlah fisik Minyak goreng" class="count-input w-[48px] h-[48px] border-0 p-0 text-center font-amount text-amount-md text-on-surface tabular-nums focus:ring-0">
+                <button type="button" aria-label="Tambah Minyak goreng" class="btn-inc w-[44px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft">
+                  <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </li>
+
+            <!-- Cabai rawit -->
+            <li class="count-row px-lg py-md flex items-center justify-between gap-md" data-expected="450" data-unit="gram">
+              <div class="flex flex-col gap-xs min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Cabai rawit</p>
+                <p class="font-label text-label-sm text-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Catatan: 450 gram</p>
+                <p class="diff-label font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">Sesuai</p>
+              </div>
+              <div class="inline-flex items-center rounded-control bg-surface border border-divider overflow-hidden shrink-0">
+                <button type="button" aria-label="Kurangi Cabai rawit" class="btn-dec w-[44px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft">
+                  <i data-lucide="minus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <input type="number" value="450" aria-label="Jumlah fisik Cabai rawit" class="count-input w-[48px] h-[48px] border-0 p-0 text-center font-amount text-amount-md text-on-surface tabular-nums focus:ring-0">
+                <button type="button" aria-label="Tambah Cabai rawit" class="btn-inc w-[44px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft">
+                  <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </li>
+
+            <!-- Kecap manis -->
+            <li class="count-row px-lg py-md flex items-center justify-between gap-md" data-expected="5" data-unit="botol">
+              <div class="flex flex-col gap-xs min-w-0">
+                <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Kecap manis</p>
+                <p class="font-label text-label-sm text-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Catatan: 5 botol</p>
+                <p class="diff-label font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">Sesuai</p>
+              </div>
+              <div class="inline-flex items-center rounded-control bg-surface border border-divider overflow-hidden shrink-0">
+                <button type="button" aria-label="Kurangi Kecap manis" class="btn-dec w-[44px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft">
+                  <i data-lucide="minus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <input type="number" value="5" aria-label="Jumlah fisik Kecap manis" class="count-input w-[48px] h-[48px] border-0 p-0 text-center font-amount text-amount-md text-on-surface tabular-nums focus:ring-0">
+                <button type="button" aria-label="Tambah Kecap manis" class="btn-inc w-[44px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft">
+                  <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </li>
+
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sticky primary button -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
+      <div class="w-full max-w-[390px] bg-surface border-t border-divider px-lg py-md pointer-events-auto">
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:opacity-95 transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Simpan hasil hitungan</span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      function updateRow(row) {
+        const expected = parseInt(row.dataset.expected, 10) || 0;
+        const unit = row.dataset.unit || '';
+        const input = row.querySelector('.count-input');
+        const diffLabel = row.querySelector('.diff-label');
+        const actual = Math.max(0, parseInt(input.value || '0', 10) || 0);
+        const diff = actual - expected;
+
+        diffLabel.classList.remove('text-success', 'text-danger', 'text-primary');
+        if (diff === 0) {
+          diffLabel.textContent = 'Sesuai';
+          diffLabel.classList.add('text-success');
+        } else if (diff < 0) {
+          diffLabel.textContent = `Selisih ${diff} ${unit}`;
+          diffLabel.classList.add('text-danger');
+        } else {
+          diffLabel.textContent = `Selisih +${diff} ${unit}`;
+          diffLabel.classList.add('text-primary');
+        }
+      }
+
+      document.querySelectorAll('.count-row').forEach((row) => {
+        const input = row.querySelector('.count-input');
+        row.querySelector('.btn-dec').addEventListener('click', () => {
+          input.value = Math.max(0, (parseInt(input.value || '0', 10) || 0) - 1);
+          updateRow(row);
+        });
+        row.querySelector('.btn-inc').addEventListener('click', () => {
+          input.value = (parseInt(input.value || '0', 10) || 0) + 1;
+          updateRow(row);
+        });
+        input.addEventListener('input', () => updateRow(row));
+      });
+    });
+  </script>
+
+
+</body></html>

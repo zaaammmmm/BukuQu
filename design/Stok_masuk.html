@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stok masuk — BukuQu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="43290dbfa5dd5db2===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006437',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8F3EC',
+        'on-primary-soft': '#202B24',
+        'background': '#F8FAF8',
+        'on-background': '#202B24',
+        'surface': '#FFFFFF',
+        'on-surface': '#202B24',
+        'on-surface-secondary': '#4F5A52',
+        'divider': '#DCE3DC',
+        'success': '#12883E',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'warning': '#FFF1D6',
+        'on-warning': '#8A5300',
+      },
+      borderRadius: {
+        'control': '12px',
+        'surface': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'amount': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'amount-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'amount-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'sheet-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen antialiased">
+
+  <div class="w-full max-w-[390px] mx-auto min-h-screen flex flex-col bg-background pb-[104px]">
+
+    <!-- Header Task Flow -->
+    <header class="bg-primary text-on-primary px-lg pt-md pb-lg flex items-center gap-sm">
+      <button type="button" aria-label="Kembali ke Stok bahan" class="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:opacity-90 shrink-0">
+        <i data-lucide="arrow-left" class="w-6 h-6" aria-hidden="true"></i>
+      </button>
+      <div class="flex flex-col">
+        <p class="font-label text-label-sm text-primary-soft" data-design-text-token="label-sm">Stok bahan</p>
+        <h1 class="font-headline text-headline-lg text-on-primary" data-design-text-token="headline-lg">Stok masuk</h1>
+      </div>
+    </header>
+
+    <main class="px-lg pt-md flex flex-col gap-md">
+
+      <!-- Pilih bahan -->
+      <section aria-label="Pilih bahan" class="flex flex-col gap-sm">
+        <h2 class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Pilih bahan</h2>
+        <div class="flex flex-wrap gap-sm" role="group" aria-label="Daftar bahan">
+          <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" data-name="Telur" data-current="8" data-unit="butir" aria-pressed="true" type="button" class="bahan-chip min-h-[48px] px-lg py-sm rounded-control bg-primary-soft border border-primary text-primary font-label text-label-md inline-flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Telur</span>
+          </button>
+
+          <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" data-name="Minyak goreng" data-current="3" data-unit="liter" aria-pressed="false" type="button" class="bahan-chip min-h-[48px] px-lg py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Minyak goreng</span>
+          </button>
+
+          <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" data-name="Beras" data-current="12" data-unit="kg" aria-pressed="false" type="button" class="bahan-chip min-h-[48px] px-lg py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Beras</span>
+          </button>
+
+          <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" data-name="Cabai rawit" data-current="450" data-unit="gram" aria-pressed="false" type="button" class="bahan-chip min-h-[48px] px-lg py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Cabai rawit</span>
+          </button>
+
+          <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" data-name="Kecap manis" data-current="5" data-unit="botol" aria-pressed="false" type="button" class="bahan-chip min-h-[48px] px-lg py-sm rounded-control bg-surface border border-divider text-on-surface font-label text-label-md inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-primary-soft">
+            <span data-design-text-token="label-md">Kecap manis</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Info stok saat ini & perkiraan setelah masuk -->
+      <section aria-label="Ringkasan stok">
+        <div class="bg-primary-soft rounded-control px-lg py-md flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <span id="stok-sekarang" class="font-label text-label-sm text-on-surface-secondary tabular-nums" data-design-text-token="label-sm">Stok Telur saat ini: 8 butir</span>
+            <span id="stok-sesudah" class="font-title text-title-md text-primary tabular-nums" data-design-text-token="title-md">Setelah masuk: 38 butir</span>
+          </div>
+          <i data-lucide="package-plus" class="w-6 h-6 text-primary shrink-0" aria-hidden="true"></i>
+        </div>
+      </section>
+
+      <!-- Jumlah masuk -->
+      <section aria-label="Jumlah masuk" class="flex flex-col gap-xs">
+        <label for="jumlah-masuk" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Jumlah masuk</label>
+        <div class="flex items-center gap-sm">
+          <input id="jumlah-masuk" type="number" inputmode="numeric" value="30" class="w-full min-h-[56px] px-lg rounded-control bg-surface border border-divider font-headline text-headline-lg text-on-surface text-right tabular-nums focus:border-primary focus:ring-0">
+          <span id="unit-label" class="min-h-[56px] px-lg rounded-control bg-surface border border-divider font-label text-label-md text-on-surface-secondary inline-flex items-center justify-center shrink-0" data-design-text-token="label-md">
+            butir
+          </span>
+        </div>
+        <div class="flex items-center gap-sm pt-xs" role="group" aria-label="Tambah cepat">
+          <button type="button" data-add="10" class="qty-quick min-h-[48px] px-md rounded-control bg-surface border border-divider font-label text-label-sm text-on-surface hover:bg-primary-soft tabular-nums">
+            <span data-design-text-token="label-sm">+10</span>
+          </button>
+          <button type="button" data-add="25" class="qty-quick min-h-[48px] px-md rounded-control bg-surface border border-divider font-label text-label-sm text-on-surface hover:bg-primary-soft tabular-nums">
+            <span data-design-text-token="label-sm">+25</span>
+          </button>
+          <button type="button" data-add="50" class="qty-quick min-h-[48px] px-md rounded-control bg-surface border border-divider font-label text-label-sm text-on-surface hover:bg-primary-soft tabular-nums">
+            <span data-design-text-token="label-sm">+50</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Total harga beli (opsional) -->
+      <section aria-label="Total harga beli" class="flex flex-col gap-xs">
+        <label for="harga-beli" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Total harga beli <span class="text-on-surface-secondary font-normal">(opsional)</span></label>
+        <input id="harga-beli" type="text" value="Rp65.000" placeholder="Rp0" class="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-lg text-on-surface text-right tabular-nums placeholder:text-on-surface-secondary focus:border-primary focus:ring-0">
+      </section>
+
+      <!-- Catat di kas sebagai beli bahan -->
+      <section aria-label="Pengaturan kas">
+        <div class="bg-surface border border-divider rounded-surface px-lg py-md min-h-[64px] flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs min-w-0">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Catat di kas keluar</span>
+            <span class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Menambah stok. Belum jadi biaya.</span>
+          </div>
+          <button id="kas-switch" type="button" role="switch" aria-checked="true" aria-label="Catat di kas keluar" class="relative inline-flex items-center w-[48px] h-[28px] rounded-full bg-primary p-xs shrink-0 transition-colors duration-state-change ease-state-change">
+            <span id="kas-knob" class="w-[20px] h-[20px] rounded-full bg-surface translate-x-[20px] transition-transform duration-state-change ease-state-change"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Pemasok / catatan (opsional) -->
+      <section aria-label="Pemasok atau catatan" class="flex flex-col gap-xs">
+        <label for="pemasok" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Pemasok / catatan <span class="text-on-surface-secondary font-normal">(opsional)</span></label>
+        <input id="pemasok" type="text" value placeholder="Contoh: Agen Telur Pak Budi" class="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:border-primary focus:ring-0">
+      </section>
+
+    </main>
+
+    <!-- Sticky primary button -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
+      <div class="w-full max-w-[390px] bg-surface border-t border-divider px-lg py-md pointer-events-auto">
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:opacity-95 transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Simpan stok masuk</span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      const qtyInput = document.getElementById('jumlah-masuk');
+      const unitLabel = document.getElementById('unit-label');
+      const stokSekarang = document.getElementById('stok-sekarang');
+      const stokSesudah = document.getElementById('stok-sesudah');
+      let selectedName = 'Telur';
+      let currentStock = 8;
+      let currentUnit = 'butir';
+
+      function updateSummary() {
+        const added = parseInt(qtyInput.value || '0', 10) || 0;
+        stokSekarang.textContent = `Stok ${selectedName} saat ini: ${currentStock} ${currentUnit}`;
+        stokSesudah.textContent = `Setelah masuk: ${currentStock + added} ${currentUnit}`;
+        unitLabel.textContent = currentUnit;
+      }
+
+      document.querySelectorAll('.bahan-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          selectedName = chip.dataset.name;
+          currentStock = parseInt(chip.dataset.current, 10) || 0;
+          currentUnit = chip.dataset.unit || '';
+          document.querySelectorAll('.bahan-chip').forEach((c) => {
+            const active = c === chip;
+            c.setAttribute('aria-pressed', active ? 'true' : 'false');
+            c.classList.toggle('bg-primary-soft', active);
+            c.classList.toggle('border-primary', active);
+            c.classList.toggle('text-primary', active);
+            c.classList.toggle('bg-surface', !active);
+            c.classList.toggle('border-divider', !active);
+            c.classList.toggle('text-on-surface', !active);
+          });
+          updateSummary();
+        });
+      });
+
+      document.querySelectorAll('.qty-quick').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const add = parseInt(btn.dataset.add, 10) || 0;
+          const cur = parseInt(qtyInput.value || '0', 10) || 0;
+          qtyInput.value = cur + add;
+          updateSummary();
+        });
+      });
+
+      qtyInput.addEventListener('input', updateSummary);
+
+      const kasSwitch = document.getElementById('kas-switch');
+      const kasKnob = document.getElementById('kas-knob');
+      kasSwitch.addEventListener('click', () => {
+        const next = kasSwitch.getAttribute('aria-checked') !== 'true';
+        kasSwitch.setAttribute('aria-checked', next ? 'true' : 'false');
+        kasSwitch.classList.toggle('bg-primary', next);
+        kasSwitch.classList.toggle('bg-divider', !next);
+        kasKnob.classList.toggle('translate-x-[20px]', next);
+        kasKnob.classList.toggle('translate-x-0', !next);
+      });
+    });
+  </script>
+
+
+</body></html>

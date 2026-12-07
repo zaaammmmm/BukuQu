@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #006437;
+  --color-on-primary: #FFFFFF;
+  --color-primary-soft: #E8F3EC;
+  --color-on-primary-soft: #202B24;
+  --color-background: #F8FAF8;
+  --color-on-background: #202B24;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #202B24;
+  --color-on-surface-secondary: #4F5A52;
+  --color-divider: #DCE3DC;
+  --color-success: #12883E;
+  --color-danger: #DC2626;
+  --color-on-danger: #FFFFFF;
+  --color-warning: #FFF1D6;
+  --color-on-warning: #8A5300;
+
+  --radius-control: 12px;
+  --radius-surface: 16px;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+
+  --font-headline: "Poppins", sans-serif;
+  --font-title: "Poppins", sans-serif;
+  --font-body: "Poppins", sans-serif;
+  --font-amount: "Poppins", sans-serif;
+  --font-label: "Poppins", sans-serif;
+
+  --text-headline-lg: 22px;
+  --text-headline-lg--line-height: 28px;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 24px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-md--font-weight: 400;
+
+  --text-amount-lg: 18px;
+  --text-amount-lg--line-height: 24px;
+  --text-amount-lg--font-weight: 600;
+
+  --text-amount-md: 16px;
+  --text-amount-md--line-height: 22px;
+  --text-amount-md--font-weight: 600;
+
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 22px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 14px;
+  --text-label-md--line-height: 20px;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 13px;
+  --text-label-sm--line-height: 18px;
+  --text-label-sm--font-weight: 400;
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
