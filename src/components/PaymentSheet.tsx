@@ -23,6 +23,7 @@ export const PaymentSheet: React.FC = () => {
     modal,
     closeModal,
     cartSummary,
+    setCartItemPrice,
     recordSale,
     clearCart,
     unpaidDebts,
@@ -35,6 +36,7 @@ export const PaymentSheet: React.FC = () => {
   const [customerName, setCustomerName] = useState<string>('');
   const [discountOpen, setDiscountOpen] = useState<boolean>(false);
   const [noteOpen, setNoteOpen] = useState<boolean>(false);
+  const [priceEditOpen, setPriceEditOpen] = useState<boolean>(false);
   const [discount, setDiscount] = useState<number>(0);
   const [note, setNote] = useState<string>('');
   const [phase, setPhase] = useState<'form' | 'saved'>('form');
@@ -54,6 +56,7 @@ export const PaymentSheet: React.FC = () => {
       setCustomerName('');
       setDiscountOpen(false);
       setNoteOpen(false);
+      setPriceEditOpen(false);
       setDiscount(0);
       setNote('');
       setPhase('form');
@@ -414,6 +417,57 @@ export const PaymentSheet: React.FC = () => {
 
             {/* Baris lipat opsional */}
             <div className="border-t border-b border-divider divide-y divide-divider">
+              <div>
+                <button
+                  type="button"
+                  aria-expanded={priceEditOpen}
+                  onClick={() => setPriceEditOpen((v) => !v)}
+                  className="w-full min-h-[48px] py-sm flex items-center justify-between gap-md text-on-surface hover:text-primary cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-sm">
+                    <Banknote className="w-4 h-4 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                    <span className="font-body text-body-md">
+                      Ubah harga item transaksi
+                      {cartSummary.items.some((i) => i.isPriceOverridden) ? ' (diubah)' : ''}
+                    </span>
+                  </span>
+                  {priceEditOpen ? (
+                    <ChevronUp className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+                {priceEditOpen && (
+                  <div className="pb-md flex flex-col gap-sm">
+                    {cartSummary.items.map((item) => (
+                      <div
+                        key={item.menu.id}
+                        className="flex items-center justify-between gap-sm bg-background border border-divider rounded-control px-md py-sm"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-label text-label-md text-on-surface truncate">
+                            {item.menu.name} × {item.qty}
+                          </p>
+                          <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
+                            Harga normal {formatRupiah(item.menu.price)}
+                          </p>
+                        </div>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          aria-label={`Harga khusus ${item.menu.name}`}
+                          value={formatRupiah(item.effectivePrice)}
+                          onChange={(e) =>
+                            setCartItemPrice(item.menu.id, parseRupiahInput(e.target.value))
+                          }
+                          className="w-32 min-h-[44px] px-sm rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div>
                 <button
                   type="button"

@@ -8,9 +8,16 @@ import {
   calculateCashBalance,
   calculateExpenseBreakdown,
   calculatePeriodMetrics,
+  calculateRecipeCostPerPortion,
   parseAndValidateBackupJson,
 } from '../src/domain/accounting.ts';
 import { createDemoPersistedState, createFreshPersistedState } from '../src/data/initialData.ts';
+import {
+  decryptBackupPayload,
+  encryptBackupPayload,
+  isEncryptedBackupJson,
+} from '../src/services/cryptoBackup.ts';
+import { buildInAppReminders } from '../src/services/notifications.ts';
 import { ExpenseRecord, MenuItem, SaleTransaction } from '../src/types.ts';
 import { offsetDateKey, toLocalDateKey } from '../src/utils/format.ts';
 
@@ -312,4 +319,39 @@ test('backup payload validation rejects corrupt JSON and accepts v1 backup', () 
     hasBackedUp: state.hasBackedUp,
   });
   assert.ok(insights.length >= 2);
+});
+
+test('calculateRecipeCostPerPortion, encrypted backup roundtrip, and local reminders work accurately', async () => {
+  const demo = createDemoPersistedState(fixedNow);
+  const recipeResult = calculateRecipeCostPerPortion({
+    batchYield: 10,
+    ingredients: demo.ingredients,
+    items: [
+      { ingredientId: 'beras', qty: 2 }, // 2 * 14500 = 29000
+      { ingredientId: 'telur', qty: 10 }, // 10 * 2200 = 22000
+    ],
+  });
+  assert.equal(recipeResult.totalBatchCost, 51000);
+  assert.equal(recipeResult.costPerPortion, 5100);
+  assert.equal(recipeResult.missingPriceIngredients.length, 0);
+
+  const payload = buildBackupPayload(demo);
+  const encrypted = await encryptBackupPayload(payload, 'warung123');
+  const encryptedStr = JSON.stringify(encrypted);
+  assert.equal(isEncryptedBackupJson(encryptedStr), true);
+
+  await assert.rejects(() => decryptBackupPayload(encryptedStr, 'salah'));
+  const decrypted = await decryptBackupPayload(encryptedStr, 'warung123');
+  const parsed = parseAndValidateBackupJson(decrypted);
+  assert.equal(parsed.ok, true);
+
+  const reminders = buildInAppReminders({
+    lowStockIngredients: demo.ingredients.filter((i) => i.stock <= i.minStock),
+    unpaidDebts: demo.debts.filter((d) => d.status !== 'lunas'),
+    hasBackedUp: false,
+    hasClosingToday: false,
+    prefs: { enabled: true, lowStock: true, debt: true, backup: true, dailyClosing: true },
+    now: new Date(2026, 11, 7, 19, 30, 0),
+  });
+  assert.equal(reminders.length, 4);
 });

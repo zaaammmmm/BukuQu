@@ -293,13 +293,13 @@ export const LaporanScreen: React.FC = () => {
                     >
                       {[30, 74, 118].map((lineY, tIdx) => (
                         <g key={lineY}>
-                          <line x1="56" y1={lineY} x2="322" y2={lineY} stroke="#DCE3DC" strokeWidth="1" />
-                          <text x="0" y={lineY + 4} fill="#4F5A52" fontFamily="Plus Jakarta Sans, sans-serif" fontSize="11">
+                          <line x1="56" y1={lineY} x2="322" y2={lineY} stroke="var(--color-divider)" strokeWidth="1" />
+                          <text x="0" y={lineY + 4} fill="var(--color-on-surface-secondary)" fontFamily="Poppins, sans-serif" fontSize="11">
                             {formatCompactRp(yTicks[tIdx])}
                           </text>
                         </g>
                       ))}
-                      <line x1="56" y1="162" x2="322" y2="162" stroke="#DCE3DC" strokeWidth="1" />
+                      <line x1="56" y1="162" x2="322" y2="162" stroke="var(--color-divider)" strokeWidth="1" />
 
                       {weeklyData.map((pt, idx) => {
                         const x = 64 + idx * 36;
@@ -335,8 +335,8 @@ export const LaporanScreen: React.FC = () => {
                                 x={x + 12}
                                 y={Math.max(14, y - 6)}
                                 textAnchor="middle"
-                                fill="#202B24"
-                                fontFamily="Plus Jakarta Sans, sans-serif"
+                                fill="var(--color-on-surface)"
+                                fontFamily="Poppins, sans-serif"
                                 fontSize="11"
                                 fontWeight="600"
                               >
@@ -350,7 +350,7 @@ export const LaporanScreen: React.FC = () => {
                               height={prevH}
                               rx="6"
                               fill="none"
-                              stroke="#4F5A52"
+                              stroke="var(--color-on-surface-secondary)"
                               strokeWidth="1"
                               strokeDasharray="3 3"
                             />
@@ -359,15 +359,15 @@ export const LaporanScreen: React.FC = () => {
                                 2,
                                 barH - 6
                               )} h-24 z`}
-                              fill="#006437"
+                              fill="var(--color-primary)"
                               opacity={isSelected ? 1 : 0.8}
                             />
                             <text
                               x={x + 12}
                               y="180"
                               textAnchor="middle"
-                              fill={pt.isToday ? '#006437' : isSelected ? '#202B24' : '#4F5A52'}
-                              fontFamily="Plus Jakarta Sans, sans-serif"
+                              fill={pt.isToday ? 'var(--color-primary)' : isSelected ? 'var(--color-on-surface)' : 'var(--color-on-surface-secondary)'}
+                              fontFamily="Poppins, sans-serif"
                               fontSize={pt.isToday ? '11' : '12'}
                               fontWeight={pt.isToday || isSelected ? '600' : '400'}
                             >
@@ -492,13 +492,13 @@ export const LaporanScreen: React.FC = () => {
                           patternTransform="rotate(45 0 0)"
                           patternUnits="userSpaceOnUse"
                         >
-                          <line x1="0" y1="0" x2="0" y2="6" stroke="#006437" strokeWidth="1.5" />
+                          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--color-primary)" strokeWidth="1.5" />
                         </pattern>
                       </defs>
 
-                      <line x1="0" y1="24" x2="326" y2="24" stroke="#DCE3DC" strokeWidth="1" />
-                      <line x1="0" y1="74" x2="326" y2="74" stroke="#DCE3DC" strokeWidth="1" />
-                      <line x1="0" y1="124" x2="326" y2="124" stroke="#DCE3DC" strokeWidth="1" />
+                      <line x1="0" y1="24" x2="326" y2="24" stroke="var(--color-divider)" strokeWidth="1" />
+                      <line x1="0" y1="74" x2="326" y2="74" stroke="var(--color-divider)" strokeWidth="1" />
+                      <line x1="0" y1="124" x2="326" y2="124" stroke="var(--color-divider)" strokeWidth="1" />
 
                       {cashFlowWeeks.map((w, idx) => {
                         const baseX = 20 + idx * 78;
@@ -513,7 +513,7 @@ export const LaporanScreen: React.FC = () => {
                               width="22"
                               height={inH}
                               rx="4"
-                              fill="#006437"
+                              fill="var(--color-primary)"
                               opacity={w.current ? 1 : 0.78}
                             />
                             <rect
@@ -523,7 +523,7 @@ export const LaporanScreen: React.FC = () => {
                               height={outH}
                               rx="4"
                               fill="url(#diagonal-hatch)"
-                              stroke="#006437"
+                              stroke="var(--color-primary)"
                               strokeWidth="1.5"
                               opacity={w.current ? 1 : 0.78}
                             />
@@ -531,8 +531,8 @@ export const LaporanScreen: React.FC = () => {
                               x={baseX + 24}
                               y="142"
                               textAnchor="middle"
-                              fill={w.current ? '#006437' : '#4F5A52'}
-                              fontFamily="Plus Jakarta Sans, sans-serif"
+                              fill={w.current ? 'var(--color-primary)' : 'var(--color-on-surface-secondary)'}
+                              fontFamily="Poppins, sans-serif"
                               fontSize="12"
                               fontWeight={w.current ? '600' : '400'}
                             >

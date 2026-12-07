@@ -32,6 +32,7 @@ export const BerandaScreen: React.FC = () => {
     totalUnpaidDebtAmount,
     getPeriodMetrics,
     setStokFilter,
+    reminders,
   } = useBukuQu();
 
   const metrics = getPeriodMetrics(berandaPeriod);
@@ -289,7 +290,10 @@ export const BerandaScreen: React.FC = () => {
               <h2 className="font-headline text-headline-md text-on-surface">Perlu perhatian</h2>
 
               <div className="bg-surface border border-divider rounded-surface overflow-hidden divide-y divide-divider">
-                {lowStockIngredients.length === 0 && unpaidDebts.length === 0 ? (
+                {lowStockIngredients.length === 0 &&
+                unpaidDebts.length === 0 &&
+                reminders.filter((r) => r.category === 'backup' || r.category === 'dailyClosing')
+                  .length === 0 ? (
                   <div className="px-lg py-md flex items-center gap-sm text-on-surface-secondary">
                     <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />
                     <span className="font-body text-body-md">
@@ -340,6 +344,28 @@ export const BerandaScreen: React.FC = () => {
                         </span>
                       </button>
                     )}
+
+                    {reminders
+                      .filter((r) => r.category === 'backup' || r.category === 'dailyClosing')
+                      .map((rem) => (
+                        <button
+                          key={rem.id}
+                          type="button"
+                          onClick={() =>
+                            rem.category === 'dailyClosing'
+                              ? openModal({ type: 'tutup-buku' })
+                              : navigate(rem.targetRoute)
+                          }
+                          className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft transition-colors cursor-pointer"
+                        >
+                          <span className="font-body text-body-md text-on-surface">
+                            {rem.title}
+                          </span>
+                          <span className="font-label text-label-sm text-primary shrink-0">
+                            {rem.category === 'dailyClosing' ? 'Tutup buku' : 'Cadangkan'}
+                          </span>
+                        </button>
+                      ))}
                   </>
                 )}
               </div>

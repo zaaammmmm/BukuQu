@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   Download,
   FileSpreadsheet,
   HardDriveDownload,
+  Lock,
   RotateCcw,
   Trash2,
   Upload,
@@ -22,6 +23,7 @@ export const CadanganScreen: React.FC = () => {
     exportCsvReport,
     resetDemoData,
   } = useBukuQu();
+  const [backupPassword, setBackupPassword] = useState('');
 
   const totalRecords =
     state.transactions.length + state.expenses.length + state.ingredients.length + state.debts.length;
@@ -104,14 +106,36 @@ export const CadanganScreen: React.FC = () => {
             </div>
           </div>
 
+          <div className="flex flex-col gap-xs">
+            <label
+              htmlFor="backup-password"
+              className="font-label text-label-sm text-on-surface-secondary inline-flex items-center gap-xs"
+            >
+              <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Kata sandi enkripsi backup (opsional, min. 4 karakter)</span>
+            </label>
+            <input
+              id="backup-password"
+              type="password"
+              value={backupPassword}
+              onChange={(e) => setBackupPassword(e.target.value)}
+              placeholder="Kosongkan untuk file JSON biasa…"
+              className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+
           <button
             type="button"
-            onClick={runBackupDownload}
-            className="w-full h-[52px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:opacity-95 transition-colors cursor-pointer"
+            onClick={() => runBackupDownload(backupPassword || undefined)}
+            className="w-full h-[52px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm cursor-pointer"
           >
             <Download className="w-5 h-5 shrink-0" aria-hidden="true" />
             <span>
-              {state.hasBackedUp ? 'Buat cadangan sekarang' : 'Buat cadangan pertama'}
+              {backupPassword.trim()
+                ? 'Buat cadangan terenkripsi'
+                : state.hasBackedUp
+                  ? 'Buat cadangan sekarang'
+                  : 'Buat cadangan pertama'}
             </span>
           </button>
         </section>

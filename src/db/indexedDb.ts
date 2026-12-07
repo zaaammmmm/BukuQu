@@ -1,7 +1,7 @@
 import { PersistedState } from '../types';
 
 const DB_NAME = 'BukuQuDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const SNAPSHOT_STORE = 'snapshots';
 const SNAPSHOT_KEY = 'primary';
 
@@ -11,6 +11,7 @@ export const PREFS_STORAGE_KEY = 'bukuqu_prefs_v1';
 const OPERATIONAL_STORES = [
   'snapshots',
   'menus',
+  'recipes',
   'transactions',
   'expenses',
   'ingredients',
@@ -38,6 +39,10 @@ function openBukuQuDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('menus')) {
         const store = db.createObjectStore('menus', { keyPath: 'id' });
         store.createIndex('category', 'category', { unique: false });
+      }
+      if (!db.objectStoreNames.contains('recipes')) {
+        const store = db.createObjectStore('recipes', { keyPath: 'id' });
+        store.createIndex('menuId', 'menuId', { unique: false });
       }
       if (!db.objectStoreNames.contains('transactions')) {
         const store = db.createObjectStore('transactions', { keyPath: 'id' });
@@ -140,6 +145,7 @@ export async function savePersistedStateToDb(state: PersistedState): Promise<voi
       };
 
       syncCollection('menus', state.menus);
+      syncCollection('recipes', state.recipes);
       syncCollection('transactions', state.transactions);
       syncCollection('expenses', state.expenses);
       syncCollection('ingredients', state.ingredients);

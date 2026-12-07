@@ -62,6 +62,30 @@ export interface MenuItem {
 export interface CartItem {
   menuId: string;
   qty: number;
+  customPrice?: number;
+}
+
+export interface RecipeItem {
+  ingredientId: string;
+  qty: number;
+}
+
+export interface Recipe {
+  id: string;
+  menuId: string;
+  batchYield: number; // jumlah porsi per batch
+  items: RecipeItem[];
+  updatedAt: string;
+}
+
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+export interface NotificationPrefs {
+  enabled: boolean;
+  lowStock: boolean;
+  debt: boolean;
+  backup: boolean;
+  dailyClosing: boolean;
 }
 
 export interface SaleLineItem {
@@ -210,6 +234,7 @@ export interface PersistedState {
   hasBackedUp: boolean;
   lastBackupDateText: string;
   menus: MenuItem[];
+  recipes: Recipe[];
   cart: CartItem[];
   transactions: SaleTransaction[];
   expenses: ExpenseRecord[];
@@ -229,6 +254,19 @@ export interface BackupPayloadV1 {
   schemaVersion: 1;
   exportedAt: string;
   state: PersistedState;
+}
+
+export interface EncryptedBackupPayloadV1 {
+  app: 'BukuQu';
+  schemaVersion: 1;
+  encrypted: true;
+  algorithm: 'AES-GCM';
+  kdf: 'PBKDF2-SHA256';
+  iterations: number;
+  salt: string;
+  iv: string;
+  ciphertext: string;
+  exportedAt: string;
 }
 
 export type ActiveModal =

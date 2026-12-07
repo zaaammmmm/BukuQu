@@ -8,6 +8,7 @@ import {
   PaymentMethod,
   PeriodKey,
   PersistedState,
+  RecipeItem,
   SaleTransaction,
 } from '../types';
 import { formatRupiah, formatShortDayLabel, offsetDateKey, toLocalDateKey } from '../utils/format';
@@ -352,6 +353,45 @@ export function buildRuleBasedInsights(params: {
   }
 
   return insights;
+}
+
+export function calculateRecipeCostPerPortion(params: {
+  items: RecipeItem[];
+  ingredients: IngredientItem[];
+  batchYield: number;
+}): {
+  totalBatchCost: number;
+  costPerPortion: number | null;
+  missingPriceIngredients: string[];
+} {
+  const { items, ingredients, batchYield } = params;
+  if (items.length === 0 || batchYield <= 0) {
+    return { totalBatchCost: 0, costPerPortion: null, missingPriceIngredients: [] };
+  }
+
+  let totalBatchCost = 0;
+  const missingPriceIngredients: string[] = [];
+
+  for (const item of items) {
+    if (item.qty <= 0) continue;
+    const ing = ingredients.find((i) => i.id === item.ingredientId);
+    if (!ing) continue;
+    if (typeof ing.lastPurchasePrice === 'number' && ing.lastPurchasePrice > 0) {
+      totalBatchCost += ing.lastPurchasePrice * item.qty;
+    } else {
+      missingPriceIngredients.push(ing.name);
+    }
+  }
+
+  if (missingPriceIngredients.length > 0 || totalBatchCost <= 0) {
+    return { totalBatchCost: Math.round(totalBatchCost), costPerPortion: null, missingPriceIngredients };
+  }
+
+  return {
+    totalBatchCost: Math.round(totalBatchCost),
+    costPerPortion: Math.round(totalBatchCost / batchYield),
+    missingPriceIngredients,
+  };
 }
 
 export function buildBackupPayload(state: PersistedState): BackupPayloadV1 {

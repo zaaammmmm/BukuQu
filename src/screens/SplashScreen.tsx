@@ -27,7 +27,7 @@ export const SplashScreen: React.FC = () => {
         )}
 
         <div className="flex flex-col gap-xs">
-          <h1 className="font-headline text-[32px] leading-[40px] font-bold text-on-primary tracking-tight">
+          <h1 className="font-headline text-[26px] leading-[34px] font-bold text-on-primary tracking-tight">
             BukuQu
           </h1>
           <p className="font-body text-body-md text-primary-soft">

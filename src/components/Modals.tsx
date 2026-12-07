@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
 import { parseAndValidateBackupJson } from '../domain/accounting';
+import { decryptBackupPayload, isEncryptedBackupJson } from '../services/cryptoBackup';
 import { formatRupiah, parseRupiahInput, toLocalDateKey } from '../utils/format';
 
 export function useDialogA11y(
@@ -139,6 +140,8 @@ export const AppModals: React.FC = () => {
   // Cadangan Pulihkan Sheet
   const [restoreFileName, setRestoreFileName] = useState<string>('');
   const [restoreJsonText, setRestoreJsonText] = useState<string>('');
+  const [restoreEncrypted, setRestoreEncrypted] = useState<boolean>(false);
+  const [restorePassword, setRestorePassword] = useState<string>('');
   const [restoreError, setRestoreError] = useState<string>('');
   const [restorePreviewMeta, setRestorePreviewMeta] = useState<{
     warungName: string;
@@ -179,6 +182,8 @@ export const AppModals: React.FC = () => {
     } else if (modal.type === 'cadangan-pulihkan') {
       setRestoreFileName('');
       setRestoreJsonText('');
+      setRestoreEncrypted(false);
+      setRestorePassword('');
       setRestoreError('');
       setRestorePreviewMeta(null);
     } else if (modal.type === 'cadangan-hapus') {
@@ -457,6 +462,14 @@ export const AppModals: React.FC = () => {
                 reader.onload = () => {
                   if (typeof reader.result === 'string') {
                     setRestoreJsonText(reader.result);
+                    setRestorePassword('');
+                    if (isEncryptedBackupJson(reader.result)) {
+                      setRestoreEncrypted(true);
+                      setRestoreError('');
+                      setRestorePreviewMeta(null);
+                      return;
+                    }
+                    setRestoreEncrypted(false);
                     const validated = parseAndValidateBackupJson(reader.result);
                     if (validated.ok) {
                       setRestoreError('');
@@ -480,7 +493,11 @@ export const AppModals: React.FC = () => {
                 <>
                   <FileJson className="w-7 h-7 text-primary" aria-hidden="true" />
                   <span className="font-title text-title-md text-primary">{restoreFileName}</span>
-                  {restorePreviewMeta ? (
+                  {restoreEncrypted ? (
+                    <span className="font-label text-label-sm text-primary">
+                      File terenkripsi — masukkan kata sandi di bawah
+                    </span>
+                  ) : restorePreviewMeta ? (
                     <span className="font-label text-label-sm text-on-surface-secondary">
                       {restorePreviewMeta.warungName}, {restorePreviewMeta.txCount} transaksi (v
                       {restorePreviewMeta.schemaVersion})
@@ -502,11 +519,47 @@ export const AppModals: React.FC = () => {
               )}
             </button>
 
+            {restoreEncrypted && (
+              <div className="flex flex-col gap-xs">
+                <label
+                  htmlFor="restore-password"
+                  className="font-label text-label-md text-on-surface"
+                >
+                  Kata sandi cadangan
+                </label>
+                <input
+                  id="restore-password"
+                  type="password"
+                  value={restorePassword}
+                  onChange={(e) => {
+                    setRestorePassword(e.target.value);
+                    setRestoreError('');
+                  }}
+                  placeholder="Masukkan kata sandi file cadangan…"
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+                {restoreError && (
+                  <p className="font-label text-label-sm text-danger">{restoreError}</p>
+                )}
+              </div>
+            )}
+
             <div className="flex flex-col gap-sm">
               <button
                 type="button"
-                disabled={!restoreJsonText || Boolean(restoreError)}
-                onClick={() => {
+                disabled={!restoreJsonText || (!restoreEncrypted && Boolean(restoreError))}
+                onClick={async () => {
+                  if (restoreEncrypted) {
+                    try {
+                      const plain = await decryptBackupPayload(restoreJsonText, restorePassword);
+                      if (restoreFromBackupJson(plain)) closeModal();
+                    } catch (err) {
+                      setRestoreError(
+                        err instanceof Error ? err.message : 'Gagal mendekripsi cadangan.'
+                      );
+                    }
+                    return;
+                  }
                   if (restoreFromBackupJson(restoreJsonText)) closeModal();
                 }}
                 className="w-full h-[52px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"

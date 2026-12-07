@@ -1,17 +1,21 @@
 import React from 'react';
 import {
+  Bell,
   ChevronRight,
   ClipboardList,
   HardDriveDownload,
   HelpCircle,
   History,
   Landmark,
+  Moon,
   ShoppingCart,
   Store,
+  Sun,
   Users,
   Utensils,
 } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
+import { ThemeMode } from '../types';
 import { formatRupiah } from '../utils/format';
 
 export const LainnyaScreen: React.FC = () => {
@@ -21,6 +25,11 @@ export const LainnyaScreen: React.FC = () => {
     openModal,
     unpaidDebts,
     totalUnpaidDebtAmount,
+    themeMode,
+    setThemeMode,
+    notificationPrefs,
+    setNotificationPrefs,
+    requestBrowserNotifications,
   } = useBukuQu();
 
   const operationalItems = [
@@ -197,6 +206,116 @@ export const LainnyaScreen: React.FC = () => {
                     aria-hidden="true"
                   />
                 </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Tema tampilan */}
+        <section aria-label="Tema tampilan" className="flex flex-col gap-sm">
+          <h2 className="font-label text-label-sm text-on-surface-secondary px-xs">
+            Tema tampilan
+          </h2>
+          <div
+            className="bg-surface border border-divider rounded-surface p-xs grid grid-cols-3 gap-xs"
+            role="group"
+            aria-label="Pilih tema aplikasi"
+          >
+            {(
+              [
+                { id: 'light', label: 'Terang', icon: Sun },
+                { id: 'dark', label: 'Gelap', icon: Moon },
+                { id: 'system', label: 'Perangkat', icon: Store },
+              ] as { id: ThemeMode; label: string; icon: React.FC<{ className?: string }> }[]
+            ).map((opt) => {
+              const Icon = opt.icon;
+              const active = themeMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setThemeMode(opt.id)}
+                  className={`min-h-[48px] px-sm rounded-control font-label text-label-md inline-flex items-center justify-center gap-xs cursor-pointer ${
+                    active
+                      ? 'bg-primary-soft border border-primary text-primary'
+                      : 'text-on-surface hover:bg-primary-soft'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Pengingat lokal */}
+        <section aria-label="Pengingat lokal" className="flex flex-col gap-sm">
+          <h2 className="font-label text-label-sm text-on-surface-secondary px-xs">
+            Pengingat lokal
+          </h2>
+          <div className="bg-surface border border-divider rounded-surface overflow-hidden divide-y divide-divider">
+            <div className="px-lg py-md flex items-center justify-between gap-md">
+              <div className="flex items-center gap-md min-w-0">
+                <span className="w-10 h-10 rounded-control bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                  <Bell className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <div className="flex flex-col gap-xs min-w-0">
+                  <p className="font-title text-title-md text-on-surface">Notifikasi browser</p>
+                  <p className="font-label text-label-sm text-on-surface-secondary">
+                    {notificationPrefs.enabled
+                      ? 'Aktif saat aplikasi dibuka (tanpa server)'
+                      : 'Opsional; pengingat tetap tampil di Beranda'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={requestBrowserNotifications}
+                className="min-h-[44px] px-md rounded-control border border-primary text-primary font-label text-label-sm hover:bg-primary-soft shrink-0 cursor-pointer"
+              >
+                {notificationPrefs.enabled ? 'Uji' : 'Aktifkan'}
+              </button>
+            </div>
+
+            {(
+              [
+                { key: 'lowStock', label: 'Stok bahan menipis' },
+                { key: 'debt', label: 'Piutang pelanggan belum lunas' },
+                { key: 'backup', label: 'Pengingat buat cadangan' },
+                { key: 'dailyClosing', label: 'Pengingat tutup buku malam' },
+              ] as const
+            ).map((item) => {
+              const checked = notificationPrefs[item.key];
+              return (
+                <div
+                  key={item.key}
+                  className="px-lg py-sm min-h-[56px] flex items-center justify-between gap-md"
+                >
+                  <span className="font-body text-body-md text-on-surface">{item.label}</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-label={item.label}
+                    aria-checked={checked}
+                    onClick={() =>
+                      setNotificationPrefs({
+                        ...notificationPrefs,
+                        [item.key]: !checked,
+                      })
+                    }
+                    className={`relative inline-flex items-center w-[48px] h-[28px] rounded-full p-xs shrink-0 transition-colors cursor-pointer ${
+                      checked ? 'bg-primary' : 'bg-divider'
+                    }`}
+                  >
+                    <span
+                      className={`w-[20px] h-[20px] rounded-full bg-surface transition-transform ${
+                        checked ? 'translate-x-[20px]' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
               );
             })}
           </div>

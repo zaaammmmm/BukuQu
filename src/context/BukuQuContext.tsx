@@ -35,13 +35,23 @@ import {
   InventoryMovement,
   MainTab,
   MenuItem,
+  NotificationPrefs,
   PaymentMethod,
   PeriodKey,
   PersistedState,
+  Recipe,
+  RecipeItem,
   SaleTransaction,
   ScreenRoute,
   ShoppingItem,
+  ThemeMode,
 } from '../types';
+import { encryptBackupPayload } from '../services/cryptoBackup';
+import {
+  AppReminder,
+  buildInAppReminders,
+  triggerLocalBrowserNotification,
+} from '../services/notifications';
 import {
   downloadTextFile,
   formatIndonesianDate,
@@ -63,7 +73,17 @@ interface UiPrefs {
   berandaPeriod?: PeriodKey;
   laporanPeriod?: PeriodKey;
   stokFilter?: 'all' | 'menipis';
+  themeMode?: ThemeMode;
+  notificationPrefs?: NotificationPrefs;
 }
+
+const DEFAULT_NOTIFICATION_PREFS: NotificationPrefs = {
+  enabled: false,
+  lowStock: true,
+  debt: true,
+  backup: true,
+  dailyClosing: true,
+};
 
 function loadUiPrefs(): UiPrefs {
   try {
@@ -108,6 +128,7 @@ function normalizeLoadedState(raw: Partial<PersistedState>): PersistedState {
       warungName: raw.profile?.warungName || raw.warungName || base.profile.warungName,
     },
     menus: Array.isArray(raw.menus) ? raw.menus : [],
+    recipes: Array.isArray(raw.recipes) ? raw.recipes : [],
     cart: Array.isArray(raw.cart) ? raw.cart : [],
     transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
     expenses: Array.isArray(raw.expenses) ? raw.expenses : [],
@@ -131,6 +152,12 @@ interface BukuQuContextValue {
   editingMenuId: string | null;
   berandaPeriod: PeriodKey;
   laporanPeriod: PeriodKey;
+  themeMode: ThemeMode;
+  setThemeMode: (mode: ThemeMode) => void;
+  notificationPrefs: NotificationPrefs;
+  setNotificationPrefs: (prefs: NotificationPrefs) => void;
+  requestBrowserNotifications: () => Promise<void>;
+  reminders: AppReminder[];
   modal: ActiveModal;
   toast: ToastMessage | null;
   navigate: (next: ScreenRoute) => void;
@@ -154,9 +181,10 @@ interface BukuQuContextValue {
   completeOnboardingDemo: () => void;
   // Cart & POS
   updateCartQty: (menuId: string, delta: number) => void;
+  setCartItemPrice: (menuId: string, customPrice: number | undefined) => void;
   clearCart: () => void;
   cartSummary: {
-    items: { menu: MenuItem; qty: number }[];
+    items: { menu: MenuItem; qty: number; effectivePrice: number; isPriceOverridden: boolean }[];
     totalCount: number;
     subtotal: number;
   };
@@ -211,7 +239,8 @@ interface BukuQuContextValue {
   saveMenuCosts: (costs: Record<string, number | undefined>) => void;
   saveMenuItem: (
     item: Partial<MenuItem> & { name: string; price: number; category: MenuItem['category'] }
-  ) => void;
+  ) => string;
+  saveMenuRecipe: (menuId: string, batchYield: number, items: RecipeItem[]) => void;
   deleteMenuItem: (menuId: string) => void;
   restoreMenuItem: (menuId: string) => void;
   toggleMenuOutOfStock: (menuId: string) => void;
@@ -219,7 +248,7 @@ interface BukuQuContextValue {
   updateBusinessProfile: (profile: BusinessProfile, initialCashBalance?: number) => void;
   setCustomDateRange: (startDate: string, endDate: string) => void;
   // Backup & Export
-  runBackupDownload: () => void;
+  runBackupDownload: (password?: string) => Promise<void>;
   restoreFromBackupJson: (jsonText: string) => boolean;
   eraseAllData: () => void;
   exportCsvReport: () => void;
@@ -272,6 +301,10 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [laporanPeriod, setLaporanPeriod] = useState<PeriodKey>(
     initialPrefs.laporanPeriod || '7-hari'
   );
+  const [themeMode, setThemeMode] = useState<ThemeMode>(initialPrefs.themeMode || 'light');
+  const [notificationPrefs, setNotificationPrefs] = useState<NotificationPrefs>(
+    initialPrefs.notificationPrefs || DEFAULT_NOTIFICATION_PREFS
+  );
   const [modal, setModal] = useState<ActiveModal>({ type: 'none' });
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const hasHydratedRef = useRef(false);
@@ -318,12 +351,34 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       localStorage.setItem(
         PREFS_STORAGE_KEY,
-        JSON.stringify({ berandaPeriod, laporanPeriod, stokFilter })
+        JSON.stringify({
+          berandaPeriod,
+          laporanPeriod,
+          stokFilter,
+          themeMode,
+          notificationPrefs,
+        })
       );
     } catch {
       // Ignore
     }
-  }, [berandaPeriod, laporanPeriod, stokFilter]);
+  }, [berandaPeriod, laporanPeriod, stokFilter, themeMode, notificationPrefs]);
+
+  // Apply light/dark theme class and PWA theme-color
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const applyTheme = () => {
+      const isDark = themeMode === 'dark' || (themeMode === 'system' && media.matches);
+      document.documentElement.classList.toggle('dark', isDark);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute('content', isDark ? '#17201B' : '#006437');
+      }
+    };
+    applyTheme();
+    media.addEventListener('change', applyTheme);
+    return () => media.removeEventListener('change', applyTheme);
+  }, [themeMode]);
 
   useEffect(() => {
     if (!toast) return;
@@ -393,19 +448,50 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const cartSummary = useMemo(() => {
-    const items: { menu: MenuItem; qty: number }[] = [];
+    const items: {
+      menu: MenuItem;
+      qty: number;
+      effectivePrice: number;
+      isPriceOverridden: boolean;
+    }[] = [];
     let totalCount = 0;
     let subtotal = 0;
     for (const ci of state.cart) {
       const menu = state.menus.find((m) => m.id === ci.menuId);
       if (menu && !menu.isArchived && !menu.outOfStock && ci.qty > 0) {
-        items.push({ menu, qty: ci.qty });
+        const effectivePrice =
+          typeof ci.customPrice === 'number' && ci.customPrice >= 0
+            ? Math.round(ci.customPrice)
+            : Math.round(menu.price);
+        items.push({
+          menu,
+          qty: ci.qty,
+          effectivePrice,
+          isPriceOverridden: effectivePrice !== Math.round(menu.price),
+        });
         totalCount += ci.qty;
-        subtotal += Math.round(menu.price) * ci.qty;
+        subtotal += effectivePrice * ci.qty;
       }
     }
     return { items, totalCount, subtotal };
   }, [state.cart, state.menus]);
+
+  const setCartItemPrice = (menuId: string, customPrice: number | undefined) => {
+    setState((prev) => ({
+      ...prev,
+      cart: prev.cart.map((c) =>
+        c.menuId === menuId
+          ? {
+              ...c,
+              customPrice:
+                typeof customPrice === 'number' && customPrice >= 0
+                  ? Math.round(customPrice)
+                  : undefined,
+            }
+          : c
+      ),
+    }));
+  };
 
   const updateCartQty = (menuId: string, delta: number) => {
     setState((prev) => {
@@ -452,7 +538,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         menuId: i.menu.id,
         name: i.menu.name,
         qty: i.qty,
-        price: Math.round(i.menu.price),
+        price: i.effectivePrice,
         cost: i.menu.cost,
       })),
       subtotal,
@@ -1041,6 +1127,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const saveMenuItem: BukuQuContextValue['saveMenuItem'] = (item) => {
     const nowIso = new Date().toISOString();
+    const targetId = item.id || generateId('menu');
     setState((prev) => {
       if (item.id) {
         return {
@@ -1065,7 +1152,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         };
       }
       const created: MenuItem = {
-        id: generateId('menu'),
+        id: targetId,
         name: item.name.trim(),
         initials: getInitials(item.name),
         category: item.category,
@@ -1085,6 +1172,44 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       };
     });
     showToast('Menu berhasil disimpan');
+    return targetId;
+  };
+
+  const saveMenuRecipe = (menuId: string, batchYield: number, items: RecipeItem[]) => {
+    const cleanItems = items.filter((i) => i.ingredientId && i.qty > 0);
+    const safeYield = Math.max(1, Math.round(batchYield || 1));
+    const nowIso = new Date().toISOString();
+
+    setState((prev) => {
+      const existing = prev.recipes.find((r) => r.menuId === menuId);
+      if (cleanItems.length === 0) {
+        return {
+          ...prev,
+          recipes: prev.recipes.filter((r) => r.menuId !== menuId),
+        };
+      }
+      if (existing) {
+        return {
+          ...prev,
+          recipes: prev.recipes.map((r) =>
+            r.menuId === menuId
+              ? { ...r, batchYield: safeYield, items: cleanItems, updatedAt: nowIso }
+              : r
+          ),
+        };
+      }
+      const created: Recipe = {
+        id: generateId('rec'),
+        menuId,
+        batchYield: safeYield,
+        items: cleanItems,
+        updatedAt: nowIso,
+      };
+      return {
+        ...prev,
+        recipes: [...prev.recipes, created],
+      };
+    });
   };
 
   const deleteMenuItem = (menuId: string) => {
@@ -1210,7 +1335,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   };
 
-  const runBackupDownload = () => {
+  const runBackupDownload = async (password?: string) => {
     const now = new Date();
     const nowText = `Hari ini, ${formatShortTime(now)}`;
     const nextState: PersistedState = {
@@ -1220,6 +1345,25 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       lastBackupDateText: nowText,
     };
     const payload = buildBackupPayload(nextState);
+    if (password && password.trim().length > 0) {
+      try {
+        const encrypted = await encryptBackupPayload(payload, password.trim());
+        downloadTextFile(
+          `cadangan-bukuqu-terenkripsi-${toLocalDateKey(now)}.json`,
+          JSON.stringify(encrypted, null, 2),
+          'application/json'
+        );
+        setState(nextState);
+        showToast('Cadangan terenkripsi berhasil diunduh');
+      } catch (err) {
+        showToast(
+          err instanceof Error ? err.message : 'Gagal mengenkripsi cadangan',
+          'danger'
+        );
+      }
+      return;
+    }
+
     downloadTextFile(
       `cadangan-bukuqu-${toLocalDateKey(now)}.json`,
       JSON.stringify(payload, null, 2),
@@ -1359,6 +1503,36 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     ]
   );
 
+  const reminders = useMemo(() => {
+    const todayKey = toLocalDateKey();
+    const hasClosingToday = state.closings.some((c) => c.dateKey === todayKey);
+    return buildInAppReminders({
+      lowStockIngredients,
+      unpaidDebts,
+      hasBackedUp: state.hasBackedUp,
+      hasClosingToday,
+      prefs: notificationPrefs,
+    });
+  }, [lowStockIngredients, unpaidDebts, state.hasBackedUp, state.closings, notificationPrefs]);
+
+  const requestBrowserNotifications = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      showToast('Browser ini belum mendukung notifikasi sistem; pengingat tetap tampil di aplikasi', 'info');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') {
+      setNotificationPrefs((p) => ({ ...p, enabled: true }));
+      if (reminders.length > 0) {
+        await triggerLocalBrowserNotification('Pengingat BukuQu', reminders[0].title);
+      }
+      showToast('Notifikasi lokal diaktifkan');
+    } else {
+      setNotificationPrefs((p) => ({ ...p, enabled: false }));
+      showToast('Izin notifikasi ditolak; pengingat tetap tampil di beranda', 'info');
+    }
+  };
+
   const value: BukuQuContextValue = {
     isHydrated,
     state,
@@ -1370,6 +1544,12 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     editingMenuId,
     berandaPeriod,
     laporanPeriod,
+    themeMode,
+    setThemeMode,
+    notificationPrefs,
+    setNotificationPrefs,
+    requestBrowserNotifications,
+    reminders,
     modal,
     toast,
     navigate,
@@ -1384,6 +1564,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     completeOnboardingFresh,
     completeOnboardingDemo,
     updateCartQty,
+    setCartItemPrice,
     clearCart,
     cartSummary,
     recordSale,
@@ -1399,6 +1580,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     payDebt,
     saveMenuCosts,
     saveMenuItem,
+    saveMenuRecipe,
     deleteMenuItem,
     restoreMenuItem,
     toggleMenuOutOfStock,
