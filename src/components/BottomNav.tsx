@@ -32,8 +32,16 @@ const TASK_FLOW_ROUTES: ScreenRoute[] = [
 ];
 
 export const BottomNav: React.FC = () => {
-  const { activeTab, route, navigate, state, cartSummary, totalUnpaidDebtAmount, lowStockIngredients } =
-    useBukuQu();
+  const {
+    activeTab,
+    route,
+    navigate,
+    state,
+    cartSummary,
+    totalUnpaidDebtAmount,
+    lowStockIngredients,
+    cashBalance,
+  } = useBukuQu();
 
   const hideMobileDock = TASK_FLOW_ROUTES.includes(route);
 
@@ -55,14 +63,32 @@ export const BottomNav: React.FC = () => {
       {/* Desktop Left Navigation Rail (lg+) */}
       <aside
         aria-label="Navigasi desktop"
-        className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface border-r border-divider min-h-dvh sticky top-0 h-dvh justify-between p-lg"
+        className="hidden lg:flex lg:flex-col lg:w-[252px] lg:shrink-0 bg-surface border-r border-divider min-h-dvh sticky top-0 h-dvh justify-between p-lg"
       >
-        <div className="flex flex-col gap-xl overflow-y-auto no-scrollbar">
-          <div className="px-sm pt-xs">
-            <p className="font-label text-label-sm text-on-surface-secondary">BukuQu</p>
-            <h2 className="font-headline text-headline-md text-primary truncate">
-              {state.warungName}
-            </h2>
+        <div className="flex flex-col gap-lg overflow-y-auto no-scrollbar">
+          <div className="flex items-center gap-md px-xs pt-xs">
+            <img
+              src="/icons/icon-192.png"
+              alt="Logo BukuQu"
+              width={40}
+              height={40}
+              className="w-10 h-10 rounded-control object-cover border border-divider shrink-0"
+            />
+            <div className="min-w-0">
+              <p className="font-headline text-title-md text-on-surface truncate">
+                {state.warungName}
+              </p>
+              <p className="font-label text-label-sm text-on-surface-secondary truncate">
+                {state.profile.businessType}
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-primary-soft/75 border border-primary/20 rounded-control px-md py-sm flex flex-col gap-xs">
+            <span className="font-label text-label-sm text-on-primary-soft">Saldo kas laci</span>
+            <span className="font-amount text-amount-lg text-primary tabular-nums">
+              {formatRupiah(cashBalance)}
+            </span>
           </div>
 
           <nav className="flex flex-col gap-xs" aria-label="Menu utama">

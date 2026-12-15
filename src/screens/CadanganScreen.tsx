@@ -31,28 +31,43 @@ export const CadanganScreen: React.FC = () => {
     state.menus.length === 0 && state.transactions.length === 0 && state.expenses.length === 0;
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
-      <header className="flex flex-col lg:px-lg lg:pt-lg">
-        <div className="bg-header text-on-header px-lg pt-lg pb-[44px] rounded-b-surface lg:rounded-surface flex items-center gap-sm">
-          <button
-            type="button"
-            onClick={() => navigate('lainnya')}
-            aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
-          >
-            <ArrowLeft className="w-6 h-6" aria-hidden="true" />
-          </button>
-          <div className="flex flex-col">
-            <p className="font-label text-label-sm text-on-header-muted">Lainnya</p>
-            <h1 className="font-headline text-headline-lg text-on-header">
-              Cadangan dan pemulihan
-            </h1>
+      <header className="flex flex-col lg:px-xl lg:pt-lg">
+        <div className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-[44px] lg:py-lg rounded-b-surface lg:rounded-surface flex flex-col lg:flex-row lg:items-center lg:justify-between gap-sm lg:gap-lg">
+          <div className="flex items-center gap-sm">
+            <button
+              type="button"
+              onClick={() => navigate('lainnya')}
+              aria-label="Kembali ke Lainnya"
+              className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-6 h-6" aria-hidden="true" />
+            </button>
+            <div className="flex flex-col">
+              <p className="font-label text-label-sm text-on-header-muted">Lainnya</p>
+              <h1 className="font-headline text-headline-lg text-on-header">
+                Cadangan dan pemulihan
+              </h1>
+            </div>
+          </div>
+
+          <div className="hidden lg:inline-flex items-center gap-sm px-md py-sm rounded-control bg-on-header/12 border border-on-header/20 text-on-header shrink-0">
+            {state.hasBackedUp ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            )}
+            <span className="font-label text-label-sm tabular-nums">
+              {state.hasBackedUp
+                ? `${state.lastBackupLabel} (${totalRecords} catatan)`
+                : 'Belum pernah dicadangkan'}
+            </span>
           </div>
         </div>
 
-        {/* Floating status card (-mt-24px) */}
-        <div className="px-lg -mt-[24px]">
+        {/* Floating status card mobile (-mt-24px) */}
+        <div className="px-lg -mt-[24px] lg:hidden">
           {state.hasBackedUp ? (
             <div className="w-full px-lg py-md rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] flex items-start gap-sm">
               <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" aria-hidden="true" />
@@ -85,11 +100,11 @@ export const CadanganScreen: React.FC = () => {
         </div>
       </header>
 
-      <main className="px-lg pt-lg flex flex-col gap-xl">
+      <main className="px-lg lg:px-xl pt-lg grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
         {/* Buat cadangan utama */}
         <section
           aria-label="Buat cadangan"
-          className="bg-surface border border-divider rounded-surface p-lg flex flex-col gap-md"
+          className="lg:col-span-6 bg-surface border border-divider rounded-surface p-lg flex flex-col gap-md"
         >
           <div className="flex items-start gap-md">
             <span className="w-12 h-12 rounded-control bg-primary-soft text-primary flex items-center justify-center shrink-0">
@@ -140,6 +155,7 @@ export const CadanganScreen: React.FC = () => {
           </button>
         </section>
 
+        <div className="lg:col-span-6 flex flex-col gap-xl">
         {/* Pulihkan & Ekspor CSV */}
         <section aria-label="Opsi pemulihan dan ekspor" className="flex flex-col gap-sm">
           <h2 className="font-headline text-headline-md text-on-surface">Pemulihan & ekspor</h2>
@@ -244,6 +260,7 @@ export const CadanganScreen: React.FC = () => {
             </button>
           </div>
         </section>
+        </div>
       </main>
     </div>
   );

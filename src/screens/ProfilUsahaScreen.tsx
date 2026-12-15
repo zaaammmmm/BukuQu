@@ -45,26 +45,35 @@ export const ProfilUsahaScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-4xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
       <header className="flex flex-col lg:px-lg lg:pt-lg">
-        <div className="bg-header text-on-header px-lg pt-lg pb-[44px] rounded-b-surface lg:rounded-surface flex items-center gap-sm">
-          <button
-            type="button"
-            onClick={() => navigate('lainnya')}
-            aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
-          >
-            <ArrowLeft className="w-6 h-6" aria-hidden="true" />
-          </button>
-          <div className="flex flex-col">
-            <p className="font-label text-label-sm text-on-header-muted">Lainnya</p>
-            <h1 className="font-headline text-headline-lg text-on-header">Profil usaha</h1>
+        <div className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-[44px] lg:py-lg rounded-b-surface lg:rounded-surface flex flex-col lg:flex-row lg:items-center lg:justify-between gap-sm lg:gap-lg">
+          <div className="flex items-center gap-sm">
+            <button
+              type="button"
+              onClick={() => navigate('lainnya')}
+              aria-label="Kembali ke Lainnya"
+              className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-6 h-6" aria-hidden="true" />
+            </button>
+            <div className="flex flex-col">
+              <p className="font-label text-label-sm text-on-header-muted">Lainnya</p>
+              <h1 className="font-headline text-headline-lg text-on-header">Profil usaha</h1>
+            </div>
+          </div>
+
+          <div className="hidden lg:inline-flex items-center gap-sm px-md py-sm rounded-control bg-on-header/12 border border-on-header/20 text-on-header shrink-0">
+            <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="font-label text-label-sm">
+              {businessType}, {ownerName || 'Pemilik usaha'}
+            </span>
           </div>
         </div>
 
-        {/* Floating business identity card */}
-        <div className="px-lg -mt-[24px]">
+        {/* Floating business identity card (mobile) */}
+        <div className="px-lg -mt-[24px] lg:hidden">
           <div className="w-full px-lg py-md rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] flex items-center gap-md">
             {!iconErr ? (
               <img

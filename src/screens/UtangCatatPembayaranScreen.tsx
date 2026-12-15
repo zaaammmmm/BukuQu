@@ -64,26 +64,35 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-4xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
       <header className="flex flex-col lg:px-lg lg:pt-lg">
-        <div className="bg-header text-on-header px-lg pt-lg pb-[44px] rounded-b-surface lg:rounded-surface flex items-center gap-sm">
-          <button
-            type="button"
-            onClick={() => navigate('utang-pelanggan')}
-            aria-label="Kembali ke Utang pelanggan"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
-          >
-            <ArrowLeft className="w-6 h-6" aria-hidden="true" />
-          </button>
-          <div className="flex flex-col">
-            <p className="font-label text-label-sm text-on-header-muted">Utang pelanggan</p>
-            <h1 className="font-headline text-headline-lg text-on-header">Catat pembayaran</h1>
+        <div className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-[44px] lg:py-lg rounded-b-surface lg:rounded-surface flex flex-col lg:flex-row lg:items-center lg:justify-between gap-sm lg:gap-lg">
+          <div className="flex items-center gap-sm">
+            <button
+              type="button"
+              onClick={() => navigate('utang-pelanggan')}
+              aria-label="Kembali ke Utang pelanggan"
+              className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-6 h-6" aria-hidden="true" />
+            </button>
+            <div className="flex flex-col">
+              <p className="font-label text-label-sm text-on-header-muted">Utang pelanggan</p>
+              <h1 className="font-headline text-headline-lg text-on-header">Catat pembayaran</h1>
+            </div>
+          </div>
+
+          <div className="hidden lg:flex flex-col items-end text-right shrink-0">
+            <span className="font-label text-label-sm text-on-header-muted">{debt.customerName}</span>
+            <span className="font-amount text-amount-lg text-on-header tabular-nums">
+              Sisa {formatRupiah(debt.remainingAmount)}
+            </span>
           </div>
         </div>
 
-        {/* Kartu info pelanggan menumpuk */}
-        <div className="px-lg -mt-[24px]">
+        {/* Kartu info pelanggan menumpuk (mobile) */}
+        <div className="px-lg -mt-[24px] lg:hidden">
           <div className="w-full px-lg py-md rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] flex items-start justify-between gap-md">
             <div className="flex flex-col gap-xs min-w-0">
               <p className="font-headline text-headline-md text-on-surface">{debt.customerName}</p>

@@ -96,22 +96,49 @@ export const LainnyaScreen: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+      {/* Header bertingkat */}
       <header className="flex flex-col lg:px-xl lg:pt-lg">
-        <div className="bg-header text-on-header px-lg lg:px-xl pt-xl pb-[44px] rounded-b-surface lg:rounded-surface flex flex-col gap-xs">
-          <p className="font-label text-label-md text-on-header-muted">BukuQu</p>
-          <h1 className="font-headline text-headline-lg text-on-header">Lainnya</h1>
-          <p className="font-label text-label-sm text-on-header-muted">
-            Pengaturan warung, menu, utang, dan cadangan data
-          </p>
-        </div>
+        <div className="bg-header text-on-header px-lg lg:px-xl pt-xl pb-[44px] lg:py-lg rounded-b-surface lg:rounded-surface flex flex-col lg:flex-row lg:items-center lg:justify-between gap-xs lg:gap-lg">
+          <div className="flex flex-col gap-xs">
+            <p className="font-label text-label-md text-on-header-muted">{state.warungName}</p>
+            <h1 className="font-headline text-headline-lg text-on-header">Lainnya</h1>
+            <p className="font-label text-label-sm text-on-header-muted">
+              Pengaturan warung, menu, utang, dan cadangan data
+            </p>
+          </div>
 
-        {/* Kartu identitas warung */}
-        <div className="px-lg -mt-[24px]">
           <button
             type="button"
             onClick={() => navigate('profil-usaha')}
-            className="w-full lg:max-w-lg text-left px-lg py-md rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
+            className="hidden lg:inline-flex items-center gap-md px-md py-sm rounded-surface bg-on-header/12 hover:bg-on-header/20 text-on-header border border-on-header/20 cursor-pointer shrink-0"
+          >
+            <img
+              src="/icons/icon-192.png"
+              alt="Ikon BukuQu"
+              width={40}
+              height={40}
+              className="w-10 h-10 rounded-control object-cover border border-on-header/25 shrink-0"
+            />
+            <div className="text-left min-w-0">
+              <p className="font-title text-title-md text-on-header truncate">{state.profile.warungName}</p>
+              <p className="font-label text-label-sm text-on-header-muted truncate">
+                {state.profile.businessType}, {state.profile.ownerName}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-xs font-label text-label-sm text-on-header pl-sm">
+              <span>Ubah</span>
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </span>
+          </button>
+        </div>
+
+        {/* Kartu identitas warung (mobile) */}
+        <div className="px-lg -mt-[24px] lg:hidden">
+          <button
+            type="button"
+            onClick={() => navigate('profil-usaha')}
+            className="w-full text-left px-lg py-md rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
           >
             <div className="flex items-center gap-md min-w-0">
               <img
