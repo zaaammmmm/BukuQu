@@ -31,20 +31,20 @@ export const StokMasukScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl lg:px-lg lg:pt-lg">
       {/* Header Task Flow */}
-      <header className="bg-primary text-on-primary px-lg pt-md pb-lg rounded-b-surface flex items-center gap-sm">
+      <header className="bg-header text-on-header px-lg pt-md pb-lg rounded-b-surface lg:rounded-surface flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('stok')}
           aria-label="Kembali ke Stok bahan"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
         <div className="flex flex-col">
-          <p className="font-label text-label-sm text-primary-soft">Stok bahan</p>
-          <h1 className="font-headline text-headline-lg text-on-primary">Stok masuk</h1>
+          <p className="font-label text-label-sm text-on-header-muted">Stok bahan</p>
+          <h1 className="font-headline text-headline-lg text-on-header">Stok masuk</h1>
         </div>
       </header>
 
@@ -61,7 +61,7 @@ export const StokMasukScreen: React.FC = () => {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedId(ing.id)}
-                  className={`min-h-[48px] px-lg py-sm rounded-control font-label text-label-md inline-flex items-center justify-center transition-colors cursor-pointer ${
+                  className={`min-h-[48px] px-lg py-sm rounded-control font-label text-label-md inline-flex items-center justify-center cursor-pointer ${
                     active
                       ? 'bg-primary-soft border border-primary text-primary'
                       : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
@@ -103,7 +103,7 @@ export const StokMasukScreen: React.FC = () => {
               inputMode="numeric"
               value={qtyIn || ''}
               onChange={(e) => setQtyIn(Math.max(0, parseInt(e.target.value || '0', 10) || 0))}
-              className="w-full min-h-[56px] px-lg rounded-control bg-surface border border-divider font-headline text-headline-lg text-on-surface text-right tabular-nums focus:border-primary focus:ring-0"
+              className="w-full min-h-[56px] px-lg rounded-control bg-surface border border-input-border font-headline text-headline-lg text-on-surface text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
             <span className="min-h-[56px] px-lg rounded-control bg-surface border border-divider font-label text-label-md text-on-surface-secondary inline-flex items-center justify-center shrink-0">
               {selected?.unit || 'unit'}
@@ -136,7 +136,7 @@ export const StokMasukScreen: React.FC = () => {
             value={buyPrice > 0 ? formatRupiah(buyPrice) : ''}
             onChange={(e) => setBuyPrice(parseRupiahInput(e.target.value))}
             placeholder="Rp0"
-            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-lg text-on-surface text-right tabular-nums placeholder:text-on-surface-secondary focus:border-primary focus:ring-0"
+            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-amount text-amount-lg text-on-surface text-right tabular-nums placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </section>
 
@@ -156,11 +156,11 @@ export const StokMasukScreen: React.FC = () => {
               aria-label="Catat di kas keluar"
               onClick={() => setRecordCashOut((v) => !v)}
               className={`relative inline-flex items-center w-[48px] h-[28px] rounded-full p-xs shrink-0 transition-colors cursor-pointer ${
-                recordCashOut ? 'bg-primary' : 'bg-divider'
+                recordCashOut ? 'bg-primary' : 'bg-switch-track'
               }`}
             >
               <span
-                className={`w-[20px] h-[20px] rounded-full bg-surface transition-transform ${
+                className={`w-[20px] h-[20px] rounded-full bg-switch-thumb shadow-xs transition-transform ${
                   recordCashOut ? 'translate-x-[20px]' : 'translate-x-0'
                 }`}
               />
@@ -180,7 +180,7 @@ export const StokMasukScreen: React.FC = () => {
             value={supplierNote}
             onChange={(e) => setSupplierNote(e.target.value)}
             placeholder="Contoh: Agen Telur Pak Budi"
-            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:border-primary focus:ring-0"
+            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </section>
 
@@ -188,7 +188,7 @@ export const StokMasukScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
           >
             Simpan stok masuk
           </button>
@@ -201,7 +201,7 @@ export const StokMasukScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:opacity-95 transition-colors cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm cursor-pointer"
           >
             Simpan stok masuk
           </button>

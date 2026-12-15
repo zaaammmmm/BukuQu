@@ -206,7 +206,7 @@ export const AppModals: React.FC = () => {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
       <div
-        className="absolute inset-0 bg-on-surface/50"
+        className="backdrop-enter absolute inset-0 bg-on-surface/50"
         onClick={closeModal}
         aria-hidden="true"
       />
@@ -273,7 +273,7 @@ export const AppModals: React.FC = () => {
                           [m.id]: val > 0 ? String(val) : '',
                         }));
                       }}
-                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-amount text-amount-md text-on-surface text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-input-border font-amount text-amount-md text-on-surface text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                 </div>
@@ -307,7 +307,7 @@ export const AppModals: React.FC = () => {
                   saveMenuCosts(parsed);
                   closeModal();
                 }}
-                className="flex-1 min-h-[48px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95 cursor-pointer"
+                className="flex-1 min-h-[48px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
               >
                 Simpan modal menu
               </button>
@@ -377,7 +377,7 @@ export const AppModals: React.FC = () => {
                       inputMode="numeric"
                       value={formatRupiah(countedCash)}
                       onChange={(e) => setCountedCash(parseRupiahInput(e.target.value))}
-                      className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-lg text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-input-border font-amount text-amount-lg text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                     <p
                       className={`font-label text-label-sm tabular-nums ${
@@ -404,7 +404,7 @@ export const AppModals: React.FC = () => {
                       value={closingNote}
                       onChange={(e) => setClosingNote(e.target.value)}
                       placeholder="Contoh: Setor ke rekening Rp500.000…"
-                      className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
 
@@ -487,7 +487,7 @@ export const AppModals: React.FC = () => {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full min-h-[96px] px-lg py-md rounded-surface border-2 border-dashed border-primary/50 bg-primary-soft/50 flex flex-col items-center justify-center gap-xs hover:bg-primary-soft transition-colors cursor-pointer"
+              className="w-full min-h-[96px] px-lg py-md rounded-surface border-2 border-dashed border-primary/50 bg-primary-soft/50 flex flex-col items-center justify-center gap-xs hover:bg-primary-soft cursor-pointer"
             >
               {restoreFileName ? (
                 <>
@@ -536,7 +536,7 @@ export const AppModals: React.FC = () => {
                     setRestoreError('');
                   }}
                   placeholder="Masukkan kata sandi file cadangan…"
-                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
                 {restoreError && (
                   <p className="font-label text-label-sm text-danger">{restoreError}</p>
@@ -683,7 +683,7 @@ export const AppModals: React.FC = () => {
                   value={shopName}
                   onChange={(e) => setShopName(e.target.value)}
                   placeholder="Contoh: Gula pasir…"
-                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
               <div className="grid grid-cols-2 gap-sm">
@@ -697,7 +697,7 @@ export const AppModals: React.FC = () => {
                     inputMode="numeric"
                     value={shopQty}
                     onChange={(e) => setShopQty(e.target.value)}
-                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
                 <div className="flex flex-col gap-xs">
@@ -710,7 +710,7 @@ export const AppModals: React.FC = () => {
                     value={shopUnit}
                     onChange={(e) => setShopUnit(e.target.value)}
                     placeholder="kg…"
-                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
               </div>
@@ -798,7 +798,7 @@ export const AppModals: React.FC = () => {
                       value={voidReason}
                       onChange={(e) => setVoidReason(e.target.value)}
                       placeholder="Alasan (mis. salah input menu)…"
-                      className="w-full min-h-[44px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="w-full min-h-[44px] px-md rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                     <div className="grid grid-cols-2 gap-sm">
                       <button
@@ -862,7 +862,7 @@ export const AppModals: React.FC = () => {
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
               <div className="flex flex-col gap-xs">
@@ -874,7 +874,7 @@ export const AppModals: React.FC = () => {
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
@@ -936,7 +936,7 @@ export const AppModals: React.FC = () => {
                   id="waste-ing"
                   value={wasteIngId}
                   onChange={(e) => setWasteIngId(e.target.value)}
-                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-divider font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[48px] px-md rounded-control bg-surface border border-input-border font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 >
                   {state.ingredients.map((ing) => (
                     <option key={ing.id} value={ing.id}>
@@ -956,7 +956,7 @@ export const AppModals: React.FC = () => {
                   inputMode="decimal"
                   value={wasteQty}
                   onChange={(e) => setWasteQty(e.target.value)}
-                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
               <div className="flex flex-col gap-xs">
@@ -969,7 +969,7 @@ export const AppModals: React.FC = () => {
                   value={wasteReason}
                   onChange={(e) => setWasteReason(e.target.value)}
                   placeholder="Contoh: Basi, pecah, atau tumpah…"
-                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
               <button

@@ -24,6 +24,7 @@ const TASK_FLOW_ROUTES: ScreenRoute[] = [
   'daftar-belanja',
   'tambah-bahan',
   'utang-catat-pembayaran',
+  'daftar-menu',
   'tambah-menu',
   'edit-menu',
   'profil-usaha',
@@ -62,9 +63,6 @@ export const BottomNav: React.FC = () => {
             <h2 className="font-headline text-headline-md text-primary truncate">
               {state.warungName}
             </h2>
-            <p className="font-label text-label-sm text-on-surface-secondary mt-xs">
-              {state.dateDisplay}
-            </p>
           </div>
 
           <nav className="flex flex-col gap-xs" aria-label="Menu utama">
@@ -77,7 +75,7 @@ export const BottomNav: React.FC = () => {
                   type="button"
                   onClick={() => navigate(item.target)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`w-full min-h-[48px] px-md py-sm rounded-control flex items-center justify-between gap-sm font-label text-label-md transition-colors duration-100 cursor-pointer ${
+                  className={`w-full min-h-[48px] px-md py-sm rounded-control flex items-center justify-between gap-sm font-label text-label-md cursor-pointer ${
                     isActive
                       ? 'bg-primary-soft text-primary font-semibold'
                       : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
@@ -109,7 +107,7 @@ export const BottomNav: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('catat-pengeluaran')}
-              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-md transition-colors cursor-pointer ${
+              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-md cursor-pointer ${
                 route === 'catat-pengeluaran'
                   ? 'bg-primary-soft text-primary font-semibold'
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
@@ -121,7 +119,7 @@ export const BottomNav: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('riwayat-transaksi')}
-              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-md transition-colors cursor-pointer ${
+              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-md cursor-pointer ${
                 route === 'riwayat-transaksi'
                   ? 'bg-primary-soft text-primary font-semibold'
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
@@ -133,7 +131,7 @@ export const BottomNav: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('daftar-menu')}
-              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-md transition-colors cursor-pointer ${
+              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-md cursor-pointer ${
                 route === 'daftar-menu' || route === 'tambah-menu' || route === 'edit-menu'
                   ? 'bg-primary-soft text-primary font-semibold'
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
@@ -145,7 +143,7 @@ export const BottomNav: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('utang-pelanggan')}
-              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center justify-between gap-sm font-label text-label-md transition-colors cursor-pointer ${
+              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center justify-between gap-sm font-label text-label-md cursor-pointer ${
                 route === 'utang-pelanggan' || route === 'utang-catat-pembayaran'
                   ? 'bg-primary-soft text-primary font-semibold'
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
@@ -164,7 +162,7 @@ export const BottomNav: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('daftar-belanja')}
-              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-md transition-colors cursor-pointer ${
+              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-md cursor-pointer ${
                 route === 'daftar-belanja'
                   ? 'bg-primary-soft text-primary font-semibold'
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
@@ -176,7 +174,7 @@ export const BottomNav: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('hitung-stok')}
-              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-md transition-colors cursor-pointer ${
+              className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-md cursor-pointer ${
                 route === 'hitung-stok'
                   ? 'bg-primary-soft text-primary font-semibold'
                   : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
@@ -192,7 +190,7 @@ export const BottomNav: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('cadangan')}
-            className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-sm transition-colors cursor-pointer ${
+            className={`w-full min-h-[44px] px-md py-xs rounded-control flex items-center gap-md font-label text-label-sm cursor-pointer ${
               route === 'cadangan'
                 ? 'bg-primary-soft text-primary font-semibold'
                 : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
@@ -221,7 +219,7 @@ export const BottomNav: React.FC = () => {
                   onClick={() => navigate(item.target)}
                   aria-label={item.label}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`min-h-[54px] px-xs py-xs rounded-control flex flex-col items-center justify-center cursor-pointer transition-colors duration-200 ${
+                  className={`min-h-[54px] px-xs py-xs rounded-control flex flex-col items-center justify-center cursor-pointer ${
                     isActive
                       ? 'bg-primary-soft text-primary'
                       : 'text-on-surface-secondary hover:text-on-surface'
@@ -229,20 +227,22 @@ export const BottomNav: React.FC = () => {
                 >
                   <span
                     className={`nav-motion inline-flex items-center justify-center ${
-                      isActive ? 'translate-y-0 scale-[0.84]' : 'translate-y-[8px] scale-100'
+                      isActive ? 'scale-[0.84]' : 'scale-100'
                     }`}
                   >
                     <Icon className="w-6 h-6" aria-hidden="true" />
                   </span>
                   <span
                     aria-hidden={!isActive}
-                    className={`nav-motion font-label text-[11px] leading-[14px] font-semibold whitespace-nowrap ${
+                    className={`nav-label-motion grid w-full justify-items-center ${
                       isActive
-                        ? 'opacity-100 translate-y-0'
-                        : 'opacity-0 translate-y-1 pointer-events-none'
+                        ? 'grid-rows-[1fr] opacity-100 mt-[2px]'
+                        : 'grid-rows-[0fr] opacity-0 mt-0 pointer-events-none'
                     }`}
                   >
-                    {item.label}
+                    <span className="overflow-hidden font-label text-label-xs whitespace-nowrap">
+                      {item.label}
+                    </span>
                   </span>
                 </button>
               );

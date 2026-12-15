@@ -23,19 +23,19 @@ export const UtangPelangganScreen: React.FC = () => {
   return (
     <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header kontekstual */}
-      <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
+      <header className="flex flex-col lg:px-lg lg:pt-lg">
+        <div className="bg-header text-on-header px-lg pt-lg pb-[44px] rounded-b-surface lg:rounded-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('lainnya')}
             aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
           <div className="flex flex-col">
-            <p className="font-label text-label-sm text-primary-soft">Lainnya</p>
-            <h1 className="font-headline text-headline-lg text-on-primary">Utang pelanggan</h1>
+            <p className="font-label text-label-sm text-on-header-muted">Lainnya</p>
+            <h1 className="font-headline text-headline-lg text-on-header">Utang pelanggan</h1>
           </div>
         </div>
 
@@ -71,7 +71,7 @@ export const UtangPelangganScreen: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openDebtPaymentScreen(debt.id)}
-                      className="w-full text-left px-lg py-md min-h-[72px] flex items-start justify-between gap-md hover:bg-primary-soft transition-colors cursor-pointer"
+                      className="w-full text-left px-lg py-md min-h-[72px] flex items-start justify-between gap-md hover:bg-primary-soft cursor-pointer"
                     >
                       <div className="flex flex-col gap-xs min-w-0">
                         <p className="font-title text-title-md text-on-surface">
@@ -126,7 +126,7 @@ export const UtangPelangganScreen: React.FC = () => {
             type="button"
             aria-expanded={paidExpanded}
             onClick={() => setPaidExpanded((v) => !v)}
-            className="w-full min-h-[48px] px-lg py-md rounded-surface bg-surface border border-divider flex items-center justify-between gap-md hover:bg-primary-soft transition-colors cursor-pointer"
+            className="w-full min-h-[48px] px-lg py-md rounded-surface bg-surface border border-divider flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
           >
             <span className="inline-flex items-center gap-sm">
               <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />

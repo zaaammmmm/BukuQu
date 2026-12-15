@@ -97,19 +97,19 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      <header className="bg-primary text-on-primary px-lg pt-md pb-lg rounded-b-surface flex items-center gap-sm">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl lg:px-lg lg:pt-lg">
+      <header className="bg-header text-on-header px-lg pt-md pb-lg rounded-b-surface lg:rounded-surface flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('daftar-menu')}
           aria-label="Kembali ke Daftar menu jualan"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
         <div className="flex flex-col">
-          <p className="font-label text-label-sm text-primary-soft">Daftar menu jualan</p>
-          <h1 className="font-headline text-headline-lg text-on-primary">
+          <p className="font-label text-label-sm text-on-header-muted">Daftar menu jualan</p>
+          <h1 className="font-headline text-headline-lg text-on-header">
             {mode === 'edit' ? 'Edit menu' : 'Tambah menu'}
           </h1>
         </div>
@@ -135,7 +135,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
               {name.trim() || 'Nama menu baru'}
             </p>
             <p className="font-label text-label-sm text-on-surface-secondary">
-              {price > 0 ? formatRupiah(price) : 'Rp0'} ·{' '}
+              {price > 0 ? formatRupiah(price) : 'Rp0'},{' '}
               <span className="capitalize">{category}</span>
             </p>
           </div>
@@ -152,7 +152,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Contoh: Soto Ayam"
-            className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+            className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </section>
 
@@ -202,7 +202,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
               value={price > 0 ? formatRupiah(price) : ''}
               onChange={(e) => setPrice(parseRupiahInput(e.target.value))}
               placeholder="Rp15.000"
-              className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-lg text-right tabular-nums focus:border-primary focus:ring-0"
+              className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-input-border font-amount text-amount-lg text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -218,7 +218,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
               value={cost > 0 ? formatRupiah(cost) : ''}
               onChange={(e) => setCost(parseRupiahInput(e.target.value))}
               placeholder="Rp8.000"
-              className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-lg text-right tabular-nums focus:border-primary focus:ring-0"
+              className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-input-border font-amount text-amount-lg text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
         </section>
@@ -280,7 +280,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
                     onChange={(e) =>
                       setBatchYield(Math.max(1, parseInt(e.target.value || '1', 10) || 1))
                     }
-                    className="w-24 min-h-[44px] px-md rounded-control bg-background border border-divider font-amount text-amount-md text-right tabular-nums"
+                    className="w-24 min-h-[44px] px-md rounded-control bg-background border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
 
@@ -299,7 +299,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
                               )
                             )
                           }
-                          className="col-span-6 min-h-[44px] px-sm rounded-control bg-background border border-divider font-body text-label-md text-on-surface"
+                          className="col-span-6 min-h-[44px] px-sm rounded-control bg-background border border-input-border font-body text-label-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                         >
                           {state.ingredients.map((ing) => (
                             <option key={ing.id} value={ing.id}>
@@ -309,6 +309,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
                         </select>
                         <input
                           type="number"
+                          inputMode="decimal"
                           step="any"
                           min={0}
                           aria-label={`Takaran ${selectedIng?.name || 'bahan'}`}
@@ -319,7 +320,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
                               prev.map((item, i) => (i === idx ? { ...item, qty: q } : item))
                             );
                           }}
-                          className="col-span-4 min-h-[44px] px-sm rounded-control bg-background border border-divider font-amount text-amount-md text-right tabular-nums"
+                          className="col-span-4 min-h-[44px] px-sm rounded-control bg-background border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                         />
                         <button
                           type="button"
@@ -371,14 +372,15 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
             <button
               type="button"
               role="switch"
+              aria-label="Tampilkan di Favorit"
               aria-checked={favorite}
               onClick={() => setFavorite((v) => !v)}
               className={`relative inline-flex items-center w-[48px] h-[28px] rounded-full p-xs shrink-0 transition-colors cursor-pointer ${
-                favorite ? 'bg-primary' : 'bg-divider'
+                favorite ? 'bg-primary' : 'bg-switch-track'
               }`}
             >
               <span
-                className={`w-[20px] h-[20px] rounded-full bg-surface transition-transform ${
+                className={`w-[20px] h-[20px] rounded-full bg-switch-thumb shadow-xs transition-transform ${
                   favorite ? 'translate-x-[20px]' : 'translate-x-0'
                 }`}
               />
@@ -396,14 +398,15 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
               <button
                 type="button"
                 role="switch"
+                aria-label="Menu sedang habis"
                 aria-checked={outOfStock}
                 onClick={() => setOutOfStock((v) => !v)}
                 className={`relative inline-flex items-center w-[48px] h-[28px] rounded-full p-xs shrink-0 transition-colors cursor-pointer ${
-                  outOfStock ? 'bg-primary' : 'bg-divider'
+                  outOfStock ? 'bg-primary' : 'bg-switch-track'
                 }`}
               >
                 <span
-                  className={`w-[20px] h-[20px] rounded-full bg-surface transition-transform ${
+                  className={`w-[20px] h-[20px] rounded-full bg-switch-thumb shadow-xs transition-transform ${
                     outOfStock ? 'translate-x-[20px]' : 'translate-x-0'
                   }`}
                 />
@@ -463,7 +466,7 @@ export const TambahEditMenuScreen: React.FC<Props> = ({ mode }) => {
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
           >
             {mode === 'edit' ? 'Simpan perubahan' : 'Simpan menu'}
           </button>

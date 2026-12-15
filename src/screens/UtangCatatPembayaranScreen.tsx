@@ -66,19 +66,19 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
   return (
     <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
-      <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
+      <header className="flex flex-col lg:px-lg lg:pt-lg">
+        <div className="bg-header text-on-header px-lg pt-lg pb-[44px] rounded-b-surface lg:rounded-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('utang-pelanggan')}
             aria-label="Kembali ke Utang pelanggan"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
           <div className="flex flex-col">
-            <p className="font-label text-label-sm text-primary-soft">Utang pelanggan</p>
-            <h1 className="font-headline text-headline-lg text-on-primary">Catat pembayaran</h1>
+            <p className="font-label text-label-sm text-on-header-muted">Utang pelanggan</p>
+            <h1 className="font-headline text-headline-lg text-on-header">Catat pembayaran</h1>
           </div>
         </div>
 
@@ -133,7 +133,7 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
             inputMode="numeric"
             value={formatRupiah(amount)}
             onChange={(e) => setAmount(parseRupiahInput(e.target.value))}
-            className="w-full min-h-[56px] px-lg rounded-control bg-surface border border-divider font-headline text-headline-lg text-on-surface text-right tabular-nums focus:border-primary focus:ring-0"
+            className="w-full min-h-[56px] px-lg rounded-control bg-surface border border-input-border font-headline text-headline-lg text-on-surface text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
 
           <div className="flex flex-wrap gap-sm">
@@ -169,7 +169,7 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
               Sisa setelah bayar
             </span>
             <span className="inline-flex items-center gap-xs font-amount text-amount-md text-primary tabular-nums">
-              {willBePaidOff && <CheckCircle2 className="w-5 h-5 text-success shrink-0" />}
+              {willBePaidOff && <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />}
               <span>{willBePaidOff ? 'Rp0 (Lunas)' : formatRupiah(remainingAfter)}</span>
             </span>
           </div>
@@ -198,7 +198,7 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
                       : 'bg-surface border-divider text-on-surface hover:bg-primary-soft'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{m.id}</span>
                 </button>
               );
@@ -225,7 +225,7 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
                     : 'bg-surface border-divider text-on-surface'
                 }`}
               >
-                <Calendar className="w-4 h-4" />
+                <Calendar className="w-4 h-4" aria-hidden="true" />
                 <span>Hari ini</span>
               </button>
               <button
@@ -252,7 +252,7 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Contoh: Titip bayar lewat Mas Joko"
-              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
         </section>
@@ -286,7 +286,7 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer hover:opacity-95"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
           >
             Simpan pembayaran
           </button>
@@ -298,7 +298,7 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
           >
             Simpan pembayaran
           </button>

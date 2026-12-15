@@ -62,25 +62,25 @@ export const DaftarMenuScreen: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-4xl mx-auto min-h-dvh flex flex-col bg-background pb-[176px] lg:pb-2xl">
-      <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
+    <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+      <header className="flex flex-col lg:px-xl lg:pt-lg">
+        <div className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-[44px] rounded-b-surface lg:rounded-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('lainnya')}
             aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
           <div className="flex flex-col">
-            <p className="font-label text-label-sm text-primary-soft">Lainnya</p>
-            <h1 className="font-headline text-headline-lg text-on-primary">Daftar menu jualan</h1>
+            <p className="font-label text-label-sm text-on-header-muted">Lainnya</p>
+            <h1 className="font-headline text-headline-lg text-on-header">Daftar menu jualan</h1>
           </div>
         </div>
 
-        <div className="px-lg lg:px-xl -mt-[24px]">
-          <label className="w-full lg:max-w-md flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+        <div className="px-lg -mt-[24px]">
+          <label className="w-full lg:max-w-lg flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-input-border shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
             <Search className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
             <input
               type="search"
@@ -124,25 +124,25 @@ export const DaftarMenuScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('tambah-menu')}
-            className="hidden lg:inline-flex items-center justify-center gap-xs min-h-[48px] px-lg rounded-control bg-primary text-on-primary font-label text-label-md hover:opacity-95 cursor-pointer shrink-0"
+            className="hidden lg:inline-flex items-center justify-center gap-xs min-h-[48px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-md cursor-pointer shrink-0"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-5 h-5" aria-hidden="true" />
             <span>Tambah menu</span>
           </button>
         </div>
 
         <section aria-label="Daftar menu">
-          <div className="bg-surface border border-divider rounded-surface overflow-hidden">
+          <div className="bg-surface border border-divider rounded-surface overflow-hidden lg:bg-transparent lg:border-0 lg:overflow-visible">
             {filtered.length === 0 ? (
-              <div className="p-xl text-center font-body text-body-md text-on-surface-secondary">
+              <div className="bg-surface border border-divider rounded-surface p-xl text-center font-body text-body-md text-on-surface-secondary">
                 Tidak ada menu yang sesuai filter ini.
               </div>
             ) : (
-              <ul className="divide-y divide-divider">
+              <ul className="divide-y divide-divider lg:divide-y-0 lg:grid lg:grid-cols-2 lg:gap-sm">
                 {filtered.map((m) => (
                   <li
                     key={m.id}
-                    className={`px-lg py-md flex items-center justify-between gap-md ${
+                    className={`px-lg py-md flex items-center justify-between gap-md lg:rounded-surface lg:border lg:border-divider ${
                       m.outOfStock ? 'bg-background' : 'bg-surface'
                     }`}
                   >
@@ -169,10 +169,10 @@ export const DaftarMenuScreen: React.FC = () => {
                           )}
                         </div>
                         <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
-                          {formatRupiah(m.price)} ·{' '}
+                          {formatRupiah(m.price)},{' '}
                           <span className="capitalize">{m.category}</span>
                           {typeof m.cost === 'number'
-                            ? ` · Modal ${formatRupiah(m.cost)}`
+                            ? ` (modal ${formatRupiah(m.cost)})`
                             : ''}
                         </p>
                       </div>
@@ -208,19 +208,19 @@ export const DaftarMenuScreen: React.FC = () => {
         </section>
       </main>
 
-      {/* Mobile sticky action above floating dock */}
-      <div className="lg:hidden fixed bottom-[calc(92px+env(safe-area-inset-bottom))] inset-x-0 z-20 flex justify-center px-lg pointer-events-none">
-        <div className="w-full max-w-[390px] flex justify-end pointer-events-auto">
+      {/* Mobile Sticky CTA */}
+      <footer className="lg:hidden fixed bottom-0 inset-x-0 z-30 flex justify-center pointer-events-none">
+        <div className="w-full max-w-[430px] bg-surface border-t border-divider px-lg pt-md pb-[calc(16px+env(safe-area-inset-bottom))] pointer-events-auto">
           <button
             type="button"
             onClick={() => navigate('tambah-menu')}
-            className="w-full h-[52px] px-xl rounded-surface bg-primary hover-primary text-on-primary font-label text-label-lg shadow-[0_6px_20px_rgba(32,43,36,0.18)] inline-flex items-center justify-center gap-sm cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm cursor-pointer"
           >
             <Plus className="w-5 h-5" aria-hidden="true" />
             <span>Tambah menu</span>
           </button>
         </div>
-      </div>
+      </footer>
     </div>
   );
 };

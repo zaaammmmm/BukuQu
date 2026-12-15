@@ -9,7 +9,7 @@ export const SplashScreen: React.FC = () => {
   const [imgErr, setImgErr] = useState(false);
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-lg mx-auto min-h-dvh flex flex-col justify-between bg-primary text-on-primary px-xl py-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-lg mx-auto min-h-dvh flex flex-col justify-between bg-header text-on-header px-xl py-2xl">
       <div />
 
       <div className="flex flex-col items-center text-center gap-lg">
@@ -27,16 +27,16 @@ export const SplashScreen: React.FC = () => {
         )}
 
         <div className="flex flex-col gap-xs">
-          <h1 className="font-headline text-[26px] leading-[34px] font-bold text-on-primary tracking-tight">
+          <h1 className="font-headline text-brand-lg text-on-header tracking-tight">
             BukuQu
           </h1>
-          <p className="font-body text-body-md text-primary-soft">
+          <p className="font-body text-body-md text-on-header-muted">
             Catatan kas dan penjualan harian
           </p>
         </div>
 
-        <div className="mt-sm px-lg py-sm rounded-surface bg-on-primary/10 border border-on-primary/15">
-          <p className="font-label text-label-md text-on-primary">{state.warungName}</p>
+        <div className="mt-sm px-lg py-sm rounded-surface bg-on-header/10 border border-on-header/15">
+          <p className="font-label text-label-md text-on-header">{state.warungName}</p>
         </div>
       </div>
 
@@ -44,11 +44,11 @@ export const SplashScreen: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('beranda')}
-          className="w-full h-[56px] px-xl rounded-control bg-surface text-primary font-label text-label-lg inline-flex items-center justify-center shadow-md hover:bg-primary-soft transition-colors cursor-pointer"
+          className="w-full h-[56px] px-xl rounded-control bg-surface text-primary font-label text-label-lg inline-flex items-center justify-center shadow-md hover:bg-primary-soft cursor-pointer"
         >
           Masuk ke Beranda
         </button>
-        <p className="font-label text-label-sm text-primary-soft text-center">
+        <p className="font-label text-label-sm text-on-header-muted text-center">
           Data tersimpan aman di HP ini
         </p>
       </div>

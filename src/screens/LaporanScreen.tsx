@@ -75,20 +75,20 @@ export const LaporanScreen: React.FC = () => {
   return (
     <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
-      <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] rounded-b-surface flex flex-col gap-xs">
-          <p className="font-label text-label-md text-primary-soft">{state.warungName}</p>
-          <h1 className="font-headline text-headline-lg text-on-primary">Laporan</h1>
-          <p className="font-label text-label-sm text-primary-soft">
+      <header className="flex flex-col lg:px-xl lg:pt-lg">
+        <div className="bg-header text-on-header px-lg lg:px-xl pt-xl pb-[44px] rounded-b-surface lg:rounded-surface flex flex-col gap-xs">
+          <p className="font-label text-label-md text-on-header-muted">{state.warungName}</p>
+          <h1 className="font-headline text-headline-lg text-on-header">Laporan</h1>
+          <p className="font-label text-label-sm text-on-header-muted">
             Ringkasan usaha dari catatan di HP ini
           </p>
         </div>
 
-        <div className="px-lg lg:px-xl -mt-[24px]">
+        <div className="px-lg -mt-[24px]">
           <button
             type="button"
             onClick={() => openModal({ type: 'pilih-tanggal', target: 'laporan' })}
-            className="w-full lg:max-w-md flex items-center justify-between gap-sm min-h-[48px] px-lg py-sm rounded-surface bg-surface border border-divider text-on-surface font-label text-label-md shadow-[0_4px_12px_rgba(32,43,36,0.08)] hover:bg-primary-soft transition-colors cursor-pointer"
+            className="w-full lg:max-w-lg flex items-center justify-between gap-sm min-h-[48px] px-lg py-sm rounded-surface bg-surface border border-divider text-on-surface font-label text-label-md shadow-[0_4px_12px_rgba(32,43,36,0.08)] hover:bg-primary-soft cursor-pointer"
           >
             <span className="inline-flex items-center gap-sm">
               <Calendar className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
@@ -119,7 +119,7 @@ export const LaporanScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('jual')}
-                className="inline-flex items-center justify-center gap-xs min-h-[48px] px-xl py-md rounded-control bg-primary text-on-primary font-label text-label-lg hover:opacity-95 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-xs min-h-[48px] px-xl py-md rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
               >
                 <PlusCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
                 <span>Catat penjualan</span>
@@ -156,7 +156,7 @@ export const LaporanScreen: React.FC = () => {
                           setLaporanPeriod(chip.key);
                         }
                       }}
-                      className={`inline-flex items-center justify-center min-h-[48px] px-lg py-sm rounded-control font-label text-label-md whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      className={`inline-flex items-center justify-center min-h-[48px] px-lg py-sm rounded-control font-label text-label-md whitespace-nowrap shrink-0 cursor-pointer ${
                         active
                           ? 'bg-primary-soft border border-primary text-primary'
                           : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
@@ -328,7 +328,7 @@ export const LaporanScreen: React.FC = () => {
                                 setSelectedDayIdx(idx);
                               }
                             }}
-                            className="cursor-pointer focus:outline-none"
+                            className="cursor-pointer"
                           >
                             {isPeak && (
                               <text

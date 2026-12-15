@@ -107,20 +107,20 @@ export const CatatPengeluaranScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl lg:px-lg lg:pt-lg">
       {/* Header Task Flow */}
-      <header className="bg-primary text-on-primary px-lg pt-lg pb-xl rounded-b-surface flex items-center gap-sm">
+      <header className="bg-header text-on-header px-lg pt-lg pb-xl rounded-b-surface lg:rounded-surface flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('beranda')}
           aria-label="Kembali ke Beranda"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
         <div className="flex flex-col">
-          <p className="font-label text-label-sm text-primary-soft">{state.warungName}</p>
-          <h1 className="font-headline text-headline-lg text-on-primary">Catat pengeluaran</h1>
+          <p className="font-label text-label-sm text-on-header-muted">{state.warungName}</p>
+          <h1 className="font-headline text-headline-lg text-on-header">Catat pengeluaran</h1>
         </div>
       </header>
 
@@ -146,7 +146,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
                     setPurpose(p.id);
                     if (p.id === 'beli-bahan') setCategory('Bahan baku');
                   }}
-                  className={`w-full text-left px-lg py-md min-h-[48px] rounded-control flex items-start justify-between gap-md transition-colors cursor-pointer ${
+                  className={`w-full text-left px-lg py-md min-h-[48px] rounded-control flex items-start justify-between gap-md cursor-pointer ${
                     checked
                       ? 'bg-primary-soft border border-primary'
                       : 'bg-surface border border-divider hover:bg-primary-soft'
@@ -204,10 +204,10 @@ export const CatatPengeluaranScreen: React.FC = () => {
             }}
             aria-invalid={showZeroError}
             aria-describedby={showZeroError ? 'nominal-error' : undefined}
-            className={`w-full min-h-[56px] px-lg rounded-control bg-surface border font-headline text-headline-lg text-on-surface text-right tabular-nums focus:ring-0 ${
+            className={`w-full min-h-[56px] px-lg rounded-control bg-surface border font-headline text-headline-lg text-on-surface text-right tabular-nums focus:outline-none focus:ring-2 ${
               showZeroError
-                ? 'border-danger focus:border-danger'
-                : 'border-divider focus:border-primary'
+                ? 'border-danger focus:border-danger focus:ring-danger/20'
+                : 'border-input-border focus:border-primary focus:ring-primary/20'
             }`}
           />
           {showZeroError && (
@@ -237,7 +237,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setCategory(cat)}
-                    className={`min-h-[48px] px-md py-sm rounded-control font-label text-label-md transition-colors cursor-pointer ${
+                    className={`min-h-[48px] px-md py-sm rounded-control font-label text-label-md cursor-pointer ${
                       active
                         ? 'bg-primary-soft border border-primary text-primary'
                         : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
@@ -269,7 +269,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setMethod(m.id)}
-                    className={`min-h-[48px] px-sm rounded-control font-label text-label-md inline-flex items-center justify-center gap-xs transition-colors cursor-pointer ${
+                    className={`min-h-[48px] px-sm rounded-control font-label text-label-md inline-flex items-center justify-center gap-xs cursor-pointer ${
                       active
                         ? 'bg-primary-soft border border-primary text-primary'
                         : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
@@ -327,9 +327,10 @@ export const CatatPengeluaranScreen: React.FC = () => {
             {dateChoice === 'kustom' && (
               <input
                 type="date"
+                aria-label="Pilih tanggal pengeluaran"
                 value={customDate}
                 onChange={(e) => setCustomDate(e.target.value)}
-                className="w-full min-h-[44px] px-md rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                className="w-full min-h-[44px] px-md rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             )}
             <p className="font-label text-label-sm text-on-surface-secondary">
@@ -347,7 +348,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Contoh: Beli 2 tabung gas 3 kg"
-              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:border-primary focus:ring-0"
+              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
         </section>
@@ -371,19 +372,20 @@ export const CatatPengeluaranScreen: React.FC = () => {
                 </span>
               </span>
               {supplierOpen ? (
-                <ChevronUp className="w-5 h-5 text-on-surface-secondary shrink-0" />
+                <ChevronUp className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-on-surface-secondary shrink-0" />
+                <ChevronDown className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
               )}
             </button>
             {supplierOpen && (
               <div className="px-lg pb-md">
                 <input
                   type="text"
+                  aria-label="Nama pemasok"
                   value={supplier}
                   onChange={(e) => setSupplier(e.target.value)}
                   placeholder="Contoh: Agen Gas Pak RT"
-                  className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+                  className="w-full min-h-[44px] px-md rounded-control bg-background border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             )}
@@ -444,7 +446,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleSubmit}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 active:scale-[0.99] cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
           >
             Simpan pengeluaran
           </button>

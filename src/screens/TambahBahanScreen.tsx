@@ -31,19 +31,19 @@ export const TambahBahanScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      <header className="bg-primary text-on-primary px-lg pt-md pb-lg rounded-b-surface flex items-center gap-sm">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl lg:px-lg lg:pt-lg">
+      <header className="bg-header text-on-header px-lg pt-md pb-lg rounded-b-surface lg:rounded-surface flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('stok')}
           aria-label="Kembali ke Stok bahan"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
         <div className="flex flex-col">
-          <p className="font-label text-label-sm text-primary-soft">Stok bahan</p>
-          <h1 className="font-headline text-headline-lg text-on-primary">Tambah bahan</h1>
+          <p className="font-label text-label-sm text-on-header-muted">Stok bahan</p>
+          <h1 className="font-headline text-headline-lg text-on-header">Tambah bahan</h1>
         </div>
       </header>
 
@@ -59,7 +59,7 @@ export const TambahBahanScreen: React.FC = () => {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Contoh: Bawang merah"
-            className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:border-primary focus:ring-0"
+            className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </section>
 
@@ -78,7 +78,7 @@ export const TambahBahanScreen: React.FC = () => {
                     setUnit(u);
                     setCustomUnit('');
                   }}
-                  className={`min-h-[44px] px-md rounded-control font-label text-label-md border transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-md rounded-control font-label text-label-md border cursor-pointer ${
                     active
                       ? 'bg-primary-soft border-primary text-primary'
                       : 'bg-surface border-divider text-on-surface hover:bg-primary-soft'
@@ -91,10 +91,11 @@ export const TambahBahanScreen: React.FC = () => {
           </div>
           <input
             type="text"
+            aria-label="Satuan bahan lainnya"
             value={customUnit}
             onChange={(e) => setCustomUnit(e.target.value)}
             placeholder="Atau ketik satuan lain (mis. pak, dus)"
-            className="w-full min-h-[44px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:border-primary focus:ring-0"
+            className="w-full min-h-[44px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </section>
 
@@ -104,14 +105,14 @@ export const TambahBahanScreen: React.FC = () => {
             <label htmlFor="stok-awal" className="font-label text-label-md text-on-surface">
               Stok saat ini ({effectiveUnit})
             </label>
-            <div className="inline-flex items-center justify-between rounded-control bg-background border border-divider overflow-hidden">
+            <div className="inline-flex items-center justify-between rounded-control bg-background border border-input-border overflow-hidden">
               <button
                 type="button"
                 aria-label="Kurangi stok awal"
                 onClick={() => setStock((v) => Math.max(0, v - 1))}
                 className="w-[48px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft cursor-pointer"
               >
-                <Minus className="w-5 h-5" />
+                <Minus className="w-5 h-5" aria-hidden="true" />
               </button>
               <input
                 id="stok-awal"
@@ -119,7 +120,7 @@ export const TambahBahanScreen: React.FC = () => {
                 inputMode="numeric"
                 value={stock}
                 onChange={(e) => setStock(Math.max(0, parseInt(e.target.value || '0', 10) || 0))}
-                className="w-20 h-[48px] border-0 bg-transparent text-center font-amount text-amount-lg text-on-surface tabular-nums focus:ring-0"
+                className="w-20 h-[48px] border-0 bg-transparent text-center font-amount text-amount-lg text-on-surface tabular-nums focus:outline-none"
               />
               <button
                 type="button"
@@ -127,7 +128,7 @@ export const TambahBahanScreen: React.FC = () => {
                 onClick={() => setStock((v) => v + 1)}
                 className="w-[48px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft cursor-pointer"
               >
-                <Plus className="w-5 h-5" />
+                <Plus className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -136,14 +137,14 @@ export const TambahBahanScreen: React.FC = () => {
             <label htmlFor="batas-min" className="font-label text-label-md text-on-surface">
               Batas menipis ({effectiveUnit})
             </label>
-            <div className="inline-flex items-center justify-between rounded-control bg-background border border-divider overflow-hidden">
+            <div className="inline-flex items-center justify-between rounded-control bg-background border border-input-border overflow-hidden">
               <button
                 type="button"
                 aria-label="Kurangi batas minimum"
                 onClick={() => setMinStock((v) => Math.max(0, v - 1))}
                 className="w-[48px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft cursor-pointer"
               >
-                <Minus className="w-5 h-5" />
+                <Minus className="w-5 h-5" aria-hidden="true" />
               </button>
               <input
                 id="batas-min"
@@ -151,7 +152,7 @@ export const TambahBahanScreen: React.FC = () => {
                 inputMode="numeric"
                 value={minStock}
                 onChange={(e) => setMinStock(Math.max(0, parseInt(e.target.value || '0', 10) || 0))}
-                className="w-20 h-[48px] border-0 bg-transparent text-center font-amount text-amount-lg text-on-surface tabular-nums focus:ring-0"
+                className="w-20 h-[48px] border-0 bg-transparent text-center font-amount text-amount-lg text-on-surface tabular-nums focus:outline-none"
               />
               <button
                 type="button"
@@ -159,14 +160,14 @@ export const TambahBahanScreen: React.FC = () => {
                 onClick={() => setMinStock((v) => v + 1)}
                 className="w-[48px] h-[48px] flex items-center justify-center text-primary hover:bg-primary-soft cursor-pointer"
               >
-                <Plus className="w-5 h-5" />
+                <Plus className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
           </div>
         </section>
 
         <div className="bg-primary-soft rounded-control px-lg py-md flex items-center gap-sm">
-          <PackagePlus className="w-5 h-5 text-primary shrink-0" />
+          <PackagePlus className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
           <p className="font-label text-label-sm text-on-primary-soft">
             BukuQu otomatis memberi tanda Menipis jika sisa {name.trim() || 'bahan'} mencapai{' '}
             {minStock} {effectiveUnit} atau kurang.
@@ -188,7 +189,7 @@ export const TambahBahanScreen: React.FC = () => {
               onChange={(e) =>
                 setSuggestedRestock(Math.max(1, parseInt(e.target.value || '1', 10) || 1))
               }
-              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:border-primary focus:ring-0"
+              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
             <span className="min-h-[48px] px-lg rounded-control bg-surface border border-divider font-label text-label-md text-on-surface-secondary inline-flex items-center justify-center shrink-0">
               {effectiveUnit}
@@ -200,7 +201,7 @@ export const TambahBahanScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer hover:opacity-95"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
           >
             Simpan bahan
           </button>
@@ -212,7 +213,7 @@ export const TambahBahanScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
           >
             Simpan bahan
           </button>

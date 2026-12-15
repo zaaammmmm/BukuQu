@@ -148,7 +148,7 @@ export const PaymentSheet: React.FC = () => {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
       <div
-        className="absolute inset-0 bg-on-surface/50"
+        className="backdrop-enter absolute inset-0 bg-on-surface/50"
         onClick={closeModal}
         aria-hidden="true"
       />
@@ -391,7 +391,7 @@ export const PaymentSheet: React.FC = () => {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Contoh: Pak Slamet…"
-                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
                 {uniqueDebtCustomers.length > 0 && (
@@ -460,7 +460,7 @@ export const PaymentSheet: React.FC = () => {
                           onChange={(e) =>
                             setCartItemPrice(item.menu.id, parseRupiahInput(e.target.value))
                           }
-                          className="w-32 min-h-[44px] px-sm rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                          className="w-32 min-h-[44px] px-sm rounded-control bg-surface border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                         />
                       </div>
                     ))}
@@ -496,7 +496,7 @@ export const PaymentSheet: React.FC = () => {
                       value={discount > 0 ? formatRupiah(discount) : ''}
                       onChange={(e) => setDiscount(parseRupiahInput(e.target.value))}
                       placeholder="Contoh: Rp2.000…"
-                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-amount text-amount-md text-on-surface text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-input-border font-amount text-amount-md text-on-surface text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                 )}
@@ -527,7 +527,7 @@ export const PaymentSheet: React.FC = () => {
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="Contoh: Sambal dipisah, tanpa kecap…"
-                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-divider font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      className="w-full min-h-[44px] px-md rounded-control bg-background border border-input-border font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
                   </div>
                 )}

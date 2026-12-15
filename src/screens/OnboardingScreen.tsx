@@ -28,16 +28,16 @@ export const OnboardingScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-xl mx-auto min-h-dvh flex flex-col bg-background pb-2xl">
-      <header className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-xl rounded-b-surface flex flex-col gap-xs">
+    <div className="w-full max-w-[430px] lg:max-w-xl mx-auto min-h-dvh flex flex-col bg-background lg:px-lg lg:pt-lg pb-2xl">
+      <header className="bg-header text-on-header px-lg lg:px-xl pt-xl pb-xl rounded-b-surface lg:rounded-surface flex flex-col gap-xs">
         <div className="inline-flex items-center gap-sm">
           <BookOpen className="w-6 h-6" aria-hidden="true" />
-          <span className="font-label text-label-md text-primary-soft">BukuQu</span>
+          <span className="font-label text-label-md text-on-header-muted">BukuQu</span>
         </div>
-        <h1 className="font-headline text-headline-lg text-on-primary">
+        <h1 className="font-headline text-headline-lg text-on-header">
           Mulai catat usaha Anda
         </h1>
-        <p className="font-label text-label-sm text-primary-soft">
+        <p className="font-label text-label-sm text-on-header-muted">
           Usaha tercatat, keuangan terpantau — tanpa akun, langsung jalan offline.
         </p>
       </header>
@@ -62,7 +62,7 @@ export const OnboardingScreen: React.FC = () => {
               value={warungName}
               onChange={(e) => setWarungName(e.target.value)}
               placeholder="Contoh: Warung Mbak Sari…"
-              className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -102,7 +102,7 @@ export const OnboardingScreen: React.FC = () => {
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
                 placeholder="Contoh: Bu Sari…"
-                className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
@@ -118,7 +118,7 @@ export const OnboardingScreen: React.FC = () => {
                 value={initialCash > 0 ? formatRupiah(initialCash) : ''}
                 onChange={(e) => setInitialCash(parseRupiahInput(e.target.value))}
                 placeholder="Rp0"
-                className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>

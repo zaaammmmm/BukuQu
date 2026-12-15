@@ -6,12 +6,18 @@
   --color-on-primary: #FFFFFF;
   --color-primary-soft: #E8F3EC;
   --color-on-primary-soft: #202B24;
+  --color-header: #006437;
+  --color-on-header: #FFFFFF;
+  --color-on-header-muted: #E8F3EC;
   --color-background: #F8FAF8;
   --color-on-background: #202B24;
   --color-surface: #FFFFFF;
   --color-on-surface: #202B24;
   --color-on-surface-secondary: #4F5A52;
   --color-divider: #DCE3DC;
+  --color-input-border: #859289;
+  --color-switch-track: #7A887F;
+  --color-switch-thumb: #FFFFFF;
   --color-success: #12883E;
   --color-danger: #DC2626;
   --color-on-danger: #FFFFFF;
@@ -34,6 +40,10 @@
   --font-amount: "Poppins", system-ui, -apple-system, sans-serif;
   --font-label: "Poppins", system-ui, -apple-system, sans-serif;
 
+  --text-brand-lg: 26px;
+  --text-brand-lg--line-height: 34px;
+  --text-brand-lg--font-weight: 700;
+
   --text-headline-lg: 20px;
   --text-headline-lg--line-height: 26px;
   --text-headline-lg--font-weight: 700;
@@ -42,15 +52,15 @@
   --text-headline-md--line-height: 22px;
   --text-headline-md--font-weight: 600;
 
-  --text-title-md: 14px;
-  --text-title-md--line-height: 20px;
+  --text-title-md: 15px;
+  --text-title-md--line-height: 21px;
   --text-title-md--font-weight: 600;
 
   --text-body-md: 14px;
   --text-body-md--line-height: 20px;
   --text-body-md--font-weight: 400;
 
-  --text-amount-lg: 17px;
+  --text-amount-lg: 18px;
   --text-amount-lg--line-height: 24px;
   --text-amount-lg--font-weight: 700;
 
@@ -58,7 +68,7 @@
   --text-amount-md--line-height: 20px;
   --text-amount-md--font-weight: 600;
 
-  --text-label-lg: 14px;
+  --text-label-lg: 15px;
   --text-label-lg--line-height: 20px;
   --text-label-lg--font-weight: 600;
 
@@ -69,6 +79,10 @@
   --text-label-sm: 12px;
   --text-label-sm--line-height: 16px;
   --text-label-sm--font-weight: 400;
+
+  --text-label-xs: 11px;
+  --text-label-xs--line-height: 14px;
+  --text-label-xs--font-weight: 600;
 }
 
 @layer base {
@@ -93,12 +107,18 @@
     --color-on-primary: #062112;
     --color-primary-soft: #132C1E;
     --color-on-primary-soft: #DCF2E4;
+    --color-header: #0A4D2E;
+    --color-on-header: #EDF2EE;
+    --color-on-header-muted: #C8E6D3;
     --color-background: #0F1512;
     --color-on-background: #EDF2EE;
     --color-surface: #17201B;
     --color-on-surface: #EDF2EE;
     --color-on-surface-secondary: #A6B5AA;
     --color-divider: #2A3730;
+    --color-input-border: #5C6E63;
+    --color-switch-track: #5C6E63;
+    --color-switch-thumb: #FFFFFF;
     --color-success: #34D37B;
     --color-danger: #F87171;
     --color-on-danger: #2A0808;
@@ -114,7 +134,7 @@
   }
 
   button:not(:disabled):not([role="switch"]) {
-    transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
   }
 
   button:not(:disabled):not([role="switch"]):active {
@@ -140,6 +160,10 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  .backdrop-enter {
+    opacity: 1;
+    transition: opacity 180ms var(--ease-out);
+  }
   .sheet-enter {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -148,7 +172,13 @@
   .nav-motion {
     transition: transform 200ms var(--ease-out), opacity 180ms var(--ease-out);
   }
+  .nav-label-motion {
+    transition: grid-template-rows 200ms var(--ease-out), opacity 180ms var(--ease-out), margin-top 200ms var(--ease-out);
+  }
   @starting-style {
+    .backdrop-enter {
+      opacity: 0;
+    }
     .sheet-enter {
       opacity: 0;
       transform: translateY(16px) scale(0.98);
@@ -166,11 +196,15 @@
   button:not(:disabled):not([role="switch"]):active {
     transform: none;
   }
+  .backdrop-enter {
+    transition: opacity 120ms ease !important;
+  }
   .sheet-enter {
     transform: none !important;
     transition: opacity 150ms ease !important;
   }
-  .nav-motion {
+  .nav-motion,
+  .nav-label-motion {
     transition: opacity 150ms ease !important;
   }
 }

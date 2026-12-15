@@ -91,22 +91,22 @@ export const BerandaScreen: React.FC = () => {
   return (
     <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
-      <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg lg:px-xl pt-xl pb-[44px] rounded-b-surface flex flex-col gap-xs">
-          <p className="font-label text-label-md text-primary-soft">{state.dateDisplay}</p>
-          <h1 className="font-headline text-headline-lg text-on-primary">
+      <header className="flex flex-col lg:px-xl lg:pt-lg">
+        <div className="bg-header text-on-header px-lg lg:px-xl pt-xl pb-[44px] rounded-b-surface lg:rounded-surface flex flex-col gap-xs">
+          <p className="font-label text-label-md text-on-header-muted">{state.dateDisplay}</p>
+          <h1 className="font-headline text-headline-lg text-on-header">
             {state.warungName}
           </h1>
-          <p className="font-label text-label-sm text-primary-soft">
+          <p className="font-label text-label-sm text-on-header-muted">
             Catatan kas dan penjualan harian
           </p>
         </div>
 
-        <div className="px-lg lg:px-xl -mt-[24px]">
+        <div className="px-lg -mt-[24px]">
           <button
             type="button"
             onClick={() => navigate('cadangan')}
-            className="w-full lg:max-w-md flex items-center justify-between gap-sm min-h-[48px] px-lg py-sm rounded-surface bg-surface border border-divider text-on-surface font-label text-label-md shadow-[0_4px_12px_rgba(32,43,36,0.08)] transition-colors hover:bg-primary-soft cursor-pointer"
+            className="w-full lg:max-w-lg flex items-center justify-between gap-sm min-h-[48px] px-lg py-sm rounded-surface bg-surface border border-divider text-on-surface font-label text-label-md shadow-[0_4px_12px_rgba(32,43,36,0.08)] hover:bg-primary-soft cursor-pointer"
           >
             <span className="inline-flex items-center gap-sm min-w-0">
               <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />
@@ -130,7 +130,7 @@ export const BerandaScreen: React.FC = () => {
                 key={item.label}
                 type="button"
                 onClick={item.onClick}
-                className="flex flex-col items-center justify-start gap-xs min-h-[48px] py-xs px-xs rounded-control hover:bg-primary-soft transition-colors cursor-pointer"
+                className="flex flex-col items-center justify-start gap-xs min-h-[48px] py-xs px-xs rounded-control hover:bg-primary-soft cursor-pointer"
               >
                 <span className="w-14 h-14 rounded-surface bg-surface border border-primary flex items-center justify-center text-primary">
                   <Icon className="w-6 h-6" aria-hidden="true" />
@@ -163,7 +163,7 @@ export const BerandaScreen: React.FC = () => {
                       setBerandaPeriod(chip.key);
                     }
                   }}
-                  className={`inline-flex items-center justify-center gap-xs min-h-[48px] px-lg py-sm rounded-control font-label text-label-md whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-xs min-h-[48px] px-lg py-sm rounded-control font-label text-label-md whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-primary-soft border border-primary text-primary'
                       : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
@@ -176,23 +176,23 @@ export const BerandaScreen: React.FC = () => {
             })}
           </div>
 
-          <div className="grid grid-cols-2 gap-sm lg:w-[340px] shrink-0">
+          <div className="grid grid-cols-2 gap-sm lg:w-[348px] shrink-0">
             <button
               type="button"
               onClick={() => navigate('jual')}
-              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-sm py-md rounded-control bg-primary hover-primary text-on-primary font-label text-label-sm text-center cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-xs sm:px-sm py-md rounded-control bg-primary hover-primary text-on-primary font-label text-label-sm text-center cursor-pointer"
             >
               <PlusCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Catat penjualan</span>
+              <span>Catat jualan</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigate('catat-pengeluaran')}
-              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-sm py-md rounded-control bg-surface border border-primary text-primary font-label text-label-sm text-center hover:bg-primary-soft cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-xs sm:px-sm py-md rounded-control bg-surface border border-primary text-primary font-label text-label-sm text-center hover:bg-primary-soft cursor-pointer"
             >
               <Receipt className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Catat pengeluaran</span>
+              <span>Pengeluaran</span>
             </button>
           </div>
         </section>
@@ -310,7 +310,7 @@ export const BerandaScreen: React.FC = () => {
                           setStokFilter('menipis');
                           navigate('stok');
                         }}
-                        className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft transition-colors cursor-pointer"
+                        className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
                       >
                         <span className="font-body text-body-md text-on-surface">
                           {ing.name} tinggal {ing.stock} {ing.unit}
@@ -329,7 +329,7 @@ export const BerandaScreen: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => navigate('utang-pelanggan')}
-                        className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft transition-colors cursor-pointer"
+                        className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
                       >
                         <span className="font-body text-body-md text-on-surface tabular-nums">
                           {unpaidDebts.length} pelanggan belum lunas, total{' '}
@@ -356,7 +356,7 @@ export const BerandaScreen: React.FC = () => {
                               ? openModal({ type: 'tutup-buku' })
                               : navigate(rem.targetRoute)
                           }
-                          className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft transition-colors cursor-pointer"
+                          className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
                         >
                           <span className="font-body text-body-md text-on-surface">
                             {rem.title}
@@ -384,7 +384,7 @@ export const BerandaScreen: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openModal({ type: 'detail-transaksi', txId: tx.id })}
-                        className={`w-full text-left px-lg py-md min-h-[48px] flex items-start justify-between gap-md hover:bg-primary-soft transition-colors cursor-pointer ${
+                        className={`w-full text-left px-lg py-md min-h-[48px] flex items-start justify-between gap-md hover:bg-primary-soft cursor-pointer ${
                           tx.voided ? 'opacity-60' : ''
                         }`}
                       >
@@ -416,7 +416,7 @@ export const BerandaScreen: React.FC = () => {
                             <p className="font-label text-label-sm text-on-surface-secondary">
                               {tx.timeLabel}, {tx.method}
                               {tx.customerName ? ` (${tx.customerName})` : ''}
-                              {tx.voided ? ' · Dibatalkan' : ''}
+                              {tx.voided ? ' — Dibatalkan' : ''}
                             </p>
                           </div>
                         </div>

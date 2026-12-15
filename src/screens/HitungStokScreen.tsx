@@ -20,20 +20,20 @@ export const HitungStokScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl lg:px-lg lg:pt-lg">
       {/* Header Task Flow */}
-      <header className="bg-primary text-on-primary px-lg pt-md pb-lg rounded-b-surface flex items-center gap-sm">
+      <header className="bg-header text-on-header px-lg pt-md pb-lg rounded-b-surface lg:rounded-surface flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('stok')}
           aria-label="Kembali ke Stok bahan"
-          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
+          className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </button>
         <div className="flex flex-col">
-          <p className="font-label text-label-sm text-primary-soft">Stok bahan</p>
-          <h1 className="font-headline text-headline-lg text-on-primary">Hitung stok</h1>
+          <p className="font-label text-label-sm text-on-header-muted">Stok bahan</p>
+          <h1 className="font-headline text-headline-lg text-on-header">Hitung stok</h1>
         </div>
       </header>
 
@@ -81,7 +81,7 @@ export const HitungStokScreen: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="inline-flex items-center rounded-control bg-surface border border-divider overflow-hidden shrink-0">
+                    <div className="inline-flex items-center rounded-control bg-surface border border-input-border overflow-hidden shrink-0">
                       <button
                         type="button"
                         aria-label={`Kurangi ${ing.name}`}
@@ -97,6 +97,7 @@ export const HitungStokScreen: React.FC = () => {
                       </button>
                       <input
                         type="number"
+                        inputMode="numeric"
                         value={actual}
                         aria-label={`Jumlah fisik ${ing.name}`}
                         onChange={(e) =>
@@ -105,7 +106,7 @@ export const HitungStokScreen: React.FC = () => {
                             [ing.id]: Math.max(0, parseInt(e.target.value || '0', 10) || 0),
                           }))
                         }
-                        className="w-[52px] h-[48px] border-0 p-0 text-center font-amount text-amount-md text-on-surface tabular-nums focus:ring-0"
+                        className="w-[52px] h-[48px] border-0 p-0 text-center font-amount text-amount-md text-on-surface tabular-nums focus:outline-none"
                       />
                       <button
                         type="button"
@@ -132,7 +133,7 @@ export const HitungStokScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
           >
             Simpan hasil hitungan
           </button>

@@ -47,19 +47,19 @@ export const ProfilUsahaScreen: React.FC = () => {
   return (
     <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
-      <header className="flex flex-col">
-        <div className="bg-primary text-on-primary px-lg pt-lg pb-[44px] rounded-b-surface flex items-center gap-sm">
+      <header className="flex flex-col lg:px-lg lg:pt-lg">
+        <div className="bg-header text-on-header px-lg pt-lg pb-[44px] rounded-b-surface lg:rounded-surface flex items-center gap-sm">
           <button
             type="button"
             onClick={() => navigate('lainnya')}
             aria-label="Kembali ke Lainnya"
-            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-primary hover:bg-white/10 shrink-0 cursor-pointer"
+            className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-6 h-6" aria-hidden="true" />
           </button>
           <div className="flex flex-col">
-            <p className="font-label text-label-sm text-primary-soft">Lainnya</p>
-            <h1 className="font-headline text-headline-lg text-on-primary">Profil usaha</h1>
+            <p className="font-label text-label-sm text-on-header-muted">Lainnya</p>
+            <h1 className="font-headline text-headline-lg text-on-header">Profil usaha</h1>
           </div>
         </div>
 
@@ -103,7 +103,7 @@ export const ProfilUsahaScreen: React.FC = () => {
             value={warungName}
             onChange={(e) => setWarungName(e.target.value)}
             placeholder="Contoh: Warung Bu Tini"
-            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -142,7 +142,7 @@ export const ProfilUsahaScreen: React.FC = () => {
               value={ownerName}
               onChange={(e) => setOwnerName(e.target.value)}
               placeholder="Contoh: Ibu Tini"
-              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -157,7 +157,7 @@ export const ProfilUsahaScreen: React.FC = () => {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="0812-xxxx-xxxx"
-              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+              className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
         </div>
@@ -173,7 +173,7 @@ export const ProfilUsahaScreen: React.FC = () => {
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="Contoh: Jl. Melati No. 14"
-            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -188,7 +188,7 @@ export const ProfilUsahaScreen: React.FC = () => {
             value={receiptFooter}
             onChange={(e) => setReceiptFooter(e.target.value)}
             placeholder="Contoh: Terima kasih sudah mampir!"
-            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-body text-body-md focus:border-primary focus:ring-0"
+            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -203,7 +203,7 @@ export const ProfilUsahaScreen: React.FC = () => {
             value={initialCash > 0 ? formatRupiah(initialCash) : ''}
             onChange={(e) => setInitialCash(parseRupiahInput(e.target.value))}
             placeholder="Rp0"
-            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-divider font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -211,7 +211,7 @@ export const ProfilUsahaScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg cursor-pointer hover:opacity-95"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg cursor-pointer"
           >
             Simpan profil usaha
           </button>
@@ -223,7 +223,7 @@ export const ProfilUsahaScreen: React.FC = () => {
           <button
             type="button"
             onClick={handleSave}
-            className="w-full h-[56px] px-lg rounded-control bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 cursor-pointer"
+            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
           >
             Simpan profil usaha
           </button>
