@@ -1,14 +1,18 @@
 import {
   BackupPayloadV1,
+  CashMovement,
   CustomerDebt,
   DailyChartPoint,
   ExpenseRecord,
   IngredientItem,
+  InventoryMovement,
   MenuItem,
   PaymentMethod,
   PeriodKey,
   PersistedState,
+  Recipe,
   RecipeItem,
+  SaleLineItem,
   SaleTransaction,
 } from '../types';
 import { formatRupiah, formatShortDayLabel, offsetDateKey, toLocalDateKey } from '../utils/format';
@@ -394,6 +398,286 @@ export function calculateRecipeCostPerPortion(params: {
   };
 }
 
+export interface BackupPreviewMeta {
+  warungName: string;
+  menuCount: number;
+  txCount: number;
+  expenseCount: number;
+  ingredientCount: number;
+  debtCount: number;
+  exportedAt?: string;
+  schemaVersion: number;
+}
+
+export function applyRecipeStockForSale(params: {
+  items: SaleLineItem[];
+  recipes: Recipe[];
+  ingredients: IngredientItem[];
+  txId: string;
+  dateKey: string;
+  occurredAt: string;
+  idFactory: (prefix: string) => string;
+}): {
+  ingredients: IngredientItem[];
+  movements: InventoryMovement[];
+} {
+  const { items, recipes, ingredients, txId, dateKey, occurredAt, idFactory } = params;
+  const usageByIngredient = new Map<string, { qty: number; labels: Set<string> }>();
+
+  for (const item of items) {
+    if (item.qty <= 0) continue;
+    const recipe = recipes.find((r) => r.menuId === item.menuId);
+    if (!recipe || recipe.items.length === 0 || recipe.batchYield <= 0) continue;
+
+    for (const ri of recipe.items) {
+      if (ri.qty <= 0) continue;
+      const used = (item.qty / recipe.batchYield) * ri.qty;
+      const existing = usageByIngredient.get(ri.ingredientId) || { qty: 0, labels: new Set<string>() };
+      existing.qty += used;
+      existing.labels.add(`${item.name} ×${item.qty}`);
+      usageByIngredient.set(ri.ingredientId, existing);
+    }
+  }
+
+  if (usageByIngredient.size === 0) {
+    return { ingredients, movements: [] };
+  }
+
+  const movements: InventoryMovement[] = [];
+  const nextIngredients = ingredients.map((ing) => {
+    const usage = usageByIngredient.get(ing.id);
+    if (!usage) return ing;
+
+    const planned = Math.round(usage.qty * 100) / 100;
+    if (planned <= 0 || ing.stock <= 0) return ing;
+
+    const nextStock = Math.max(0, Math.round((ing.stock - planned) * 100) / 100);
+    const actualDeducted = Math.round((ing.stock - nextStock) * 100) / 100;
+    if (actualDeducted <= 0) return ing;
+
+    movements.push({
+      id: idFactory('mov'),
+      ingredientId: ing.id,
+      ingredientName: ing.name,
+      type: 'USAGE',
+      quantityDelta: -actualDeducted,
+      balanceAfter: nextStock,
+      unit: ing.unit,
+      referenceId: txId,
+      reason: `Penjualan: ${Array.from(usage.labels).join(', ')}`,
+      occurredAt,
+      dateKey,
+    });
+
+    return { ...ing, stock: nextStock };
+  });
+
+  return { ingredients: nextIngredients, movements };
+}
+
+export function revertRecipeStockForVoid(params: {
+  movements: InventoryMovement[];
+  ingredients: IngredientItem[];
+  txId: string;
+  dateKey: string;
+  occurredAt: string;
+  reason: string;
+  idFactory: (prefix: string) => string;
+}): {
+  ingredients: IngredientItem[];
+  movements: InventoryMovement[];
+} {
+  const { movements, ingredients, txId, dateKey, occurredAt, reason, idFactory } = params;
+  const txUsages = movements.filter((m) => m.type === 'USAGE' && m.referenceId === txId && m.quantityDelta < 0);
+  if (txUsages.length === 0) {
+    return { ingredients, movements: [] };
+  }
+
+  const restoreByIng = new Map<string, number>();
+  for (const m of txUsages) {
+    restoreByIng.set(m.ingredientId, (restoreByIng.get(m.ingredientId) || 0) + Math.abs(m.quantityDelta));
+  }
+
+  const restoredMovements: InventoryMovement[] = [];
+  const nextIngredients = ingredients.map((ing) => {
+    const addQty = restoreByIng.get(ing.id);
+    if (!addQty || addQty <= 0) return ing;
+    const roundedAdd = Math.round(addQty * 100) / 100;
+    const nextStock = Math.round((ing.stock + roundedAdd) * 100) / 100;
+
+    restoredMovements.push({
+      id: idFactory('mov'),
+      ingredientId: ing.id,
+      ingredientName: ing.name,
+      type: 'ADJUSTMENT',
+      quantityDelta: roundedAdd,
+      balanceAfter: nextStock,
+      unit: ing.unit,
+      referenceId: txId,
+      reason: `Batal transaksi: ${reason}`,
+      occurredAt,
+      dateKey,
+    });
+
+    return { ...ing, stock: nextStock };
+  });
+
+  return { ingredients: nextIngredients, movements: restoredMovements };
+}
+
+export function applySaleTransactionCorrection(params: {
+  tx: SaleTransaction;
+  nextMethod: PaymentMethod;
+  nextDiscount: number;
+  nextCustomerName?: string;
+  nextNote?: string;
+  correctionNote: string;
+  debts: CustomerDebt[];
+  cashMovements: CashMovement[];
+  occurredAt: string;
+  dateKey: string;
+  idFactory: (prefix: string) => string;
+}): {
+  updatedTx: SaleTransaction;
+  debts: CustomerDebt[];
+  cashMovements: CashMovement[];
+} {
+  const {
+    tx,
+    nextMethod,
+    nextDiscount,
+    nextCustomerName,
+    nextNote,
+    correctionNote,
+    debts,
+    cashMovements,
+    occurredAt,
+    dateKey,
+    idFactory,
+  } = params;
+
+  const cleanDiscount = Math.max(0, Math.min(tx.subtotal, Math.round(nextDiscount)));
+  const nextTotal = Math.max(0, tx.subtotal - cleanDiscount);
+  const cleanCorrection = correctionNote.trim() || 'Koreksi catatan';
+  const cleanCust =
+    nextMethod === 'Utang'
+      ? (nextCustomerName ?? tx.customerName ?? 'Pelanggan warung').trim() || 'Pelanggan warung'
+      : undefined;
+
+  let nextDebts = debts;
+  let nextLinkedDebtId = tx.linkedDebtId;
+
+  // 1) Reverse previous debt exposure if transaction previously used Utang
+  if (tx.method === 'Utang' && tx.total > 0) {
+    nextDebts = nextDebts.map((d) => {
+      const matches =
+        (tx.linkedDebtId && d.id === tx.linkedDebtId) ||
+        (!tx.linkedDebtId &&
+          tx.customerName &&
+          d.customerName.toLowerCase() === tx.customerName.toLowerCase());
+      if (!matches || d.voided) return d;
+
+      const nextOrig = Math.max(0, d.originalAmount - tx.total);
+      const nextRem = Math.max(0, d.remainingAmount - tx.total);
+      if (nextOrig === 0 && d.history.length === 0) {
+        return { ...d, originalAmount: 0, remainingAmount: 0, voided: true };
+      }
+      return {
+        ...d,
+        originalAmount: nextOrig,
+        remainingAmount: nextRem,
+        status: nextRem === 0 ? ('lunas' as const) : d.status,
+      };
+    });
+    nextLinkedDebtId = undefined;
+  }
+
+  // 2) Apply new debt exposure if corrected method is Utang
+  if (nextMethod === 'Utang' && nextTotal > 0) {
+    const targetName = cleanCust || 'Pelanggan warung';
+    const existing = nextDebts.find(
+      (d) =>
+        !d.voided &&
+        d.status !== 'lunas' &&
+        d.customerName.toLowerCase() === targetName.toLowerCase()
+    );
+    if (existing) {
+      nextLinkedDebtId = existing.id;
+      nextDebts = nextDebts.map((d) =>
+        d.id === existing.id
+          ? {
+              ...d,
+              originalAmount: d.originalAmount + nextTotal,
+              remainingAmount: d.remainingAmount + nextTotal,
+            }
+          : d
+      );
+    } else {
+      const createdDebtId = idFactory('debt');
+      nextLinkedDebtId = createdDebtId;
+      nextDebts = [
+        {
+          id: createdDebtId,
+          customerName: targetName,
+          originalAmount: nextTotal,
+          remainingAmount: nextTotal,
+          status: 'belum-dibayar',
+          dueDateLabel: 'Dari koreksi transaksi',
+          note: tx.itemsSummary,
+          history: [],
+        },
+        ...nextDebts,
+      ];
+    }
+  }
+
+  const prevCashEffect = tx.method === 'Tunai' ? tx.total : 0;
+  const nextCashEffect = nextMethod === 'Tunai' ? nextTotal : 0;
+  const cashDelta = nextCashEffect - prevCashEffect;
+
+  const nextCashMovements: CashMovement[] =
+    cashDelta !== 0
+      ? [
+          {
+            id: idFactory('cash'),
+            type: cashDelta < 0 ? 'VOID_REVERSAL' : 'SALE',
+            amountDelta: cashDelta,
+            referenceId: tx.id,
+            note: `Koreksi transaksi: ${cleanCorrection}`,
+            occurredAt,
+            dateKey,
+          },
+          ...cashMovements,
+        ]
+      : cashMovements;
+
+  const updatedTx: SaleTransaction = {
+    ...tx,
+    discount: cleanDiscount,
+    total: nextTotal,
+    method: nextMethod,
+    customerName: cleanCust,
+    linkedDebtId: nextLinkedDebtId,
+    cashReceived:
+      nextMethod === 'Tunai'
+        ? Math.max(nextTotal, tx.cashReceived ?? nextTotal)
+        : undefined,
+    change:
+      nextMethod === 'Tunai'
+        ? Math.max(0, (tx.cashReceived ?? nextTotal) - nextTotal)
+        : undefined,
+    note: nextNote !== undefined ? nextNote.trim() || undefined : tx.note,
+    correctedAt: occurredAt,
+    correctionNote: cleanCorrection,
+  };
+
+  return {
+    updatedTx,
+    debts: nextDebts,
+    cashMovements: nextCashMovements,
+  };
+}
+
 export function buildBackupPayload(state: PersistedState): BackupPayloadV1 {
   return {
     app: 'BukuQu',
@@ -406,7 +690,7 @@ export function buildBackupPayload(state: PersistedState): BackupPayloadV1 {
 export function parseAndValidateBackupJson(jsonText: string): {
   ok: true;
   state: Partial<PersistedState>;
-  meta: { warungName: string; txCount: number; exportedAt?: string; schemaVersion: number };
+  meta: BackupPreviewMeta;
 } | {
   ok: false;
   error: string;
@@ -443,7 +727,11 @@ export function parseAndValidateBackupJson(jsonText: string): {
       state: candidate as Partial<PersistedState>,
       meta: {
         warungName: candidate.profile?.warungName || candidate.warungName || 'Warung',
+        menuCount: candidate.menus.length,
         txCount: Array.isArray(candidate.transactions) ? candidate.transactions.length : 0,
+        expenseCount: Array.isArray(candidate.expenses) ? candidate.expenses.length : 0,
+        ingredientCount: candidate.ingredients.length,
+        debtCount: Array.isArray(candidate.debts) ? candidate.debts.length : 0,
         exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : undefined,
         schemaVersion,
       },

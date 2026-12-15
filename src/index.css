@@ -208,3 +208,14 @@
     transition: opacity 150ms ease !important;
   }
 }
+
+@media print {
+  aside[aria-label="Navigasi desktop"],
+  nav[aria-label="Navigasi utama"] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #202b24 !important;
+  }
+}

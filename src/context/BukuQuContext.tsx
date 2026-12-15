@@ -12,6 +12,8 @@ import {
   StorageStatusInfo,
 } from '../db/indexedDb';
 import {
+  applyRecipeStockForSale,
+  applySaleTransactionCorrection,
   buildBackupPayload,
   buildRuleBasedInsights,
   buildWeeklyCashFlowSeries,
@@ -21,6 +23,7 @@ import {
   calculatePeriodMetrics,
   parseAndValidateBackupJson,
   PeriodMetrics,
+  revertRecipeStockForVoid,
 } from '../domain/accounting';
 import {
   ActiveModal,
@@ -195,6 +198,14 @@ interface BukuQuContextValue {
     cashReceived?: number;
     customerName?: string;
   }) => SaleTransaction;
+  correctTransaction: (params: {
+    txId: string;
+    method: PaymentMethod;
+    discount: number;
+    customerName?: string;
+    note?: string;
+    correctionNote: string;
+  }) => void;
   voidTransaction: (txId: string, reason: string) => void;
   // Expenses
   recordExpense: (params: {
@@ -616,15 +627,70 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             ]
           : prev.cashMovements;
 
+      const recipeImpact = applyRecipeStockForSale({
+        items: newTx.items,
+        recipes: prev.recipes,
+        ingredients: prev.ingredients,
+        txId,
+        dateKey,
+        occurredAt,
+        idFactory: generateId,
+      });
+
       return {
         ...prev,
         transactions: [newTx, ...prev.transactions],
         debts: nextDebts,
         cashMovements: nextCashMovements,
+        ingredients: recipeImpact.ingredients,
+        inventoryMovements:
+          recipeImpact.movements.length > 0
+            ? [...recipeImpact.movements, ...prev.inventoryMovements]
+            : prev.inventoryMovements,
       };
     });
 
     return newTx;
+  };
+
+  const correctTransaction: BukuQuContextValue['correctTransaction'] = ({
+    txId,
+    method,
+    discount,
+    customerName,
+    note,
+    correctionNote,
+  }) => {
+    const now = new Date();
+    const occurredAt = now.toISOString();
+    const dateKey = toLocalDateKey(now);
+
+    setState((prev) => {
+      const tx = prev.transactions.find((t) => t.id === txId);
+      if (!tx || tx.voided) return prev;
+
+      const result = applySaleTransactionCorrection({
+        tx,
+        nextMethod: method,
+        nextDiscount: discount,
+        nextCustomerName: customerName,
+        nextNote: note,
+        correctionNote,
+        debts: prev.debts,
+        cashMovements: prev.cashMovements,
+        occurredAt,
+        dateKey,
+        idFactory: generateId,
+      });
+
+      return {
+        ...prev,
+        transactions: prev.transactions.map((t) => (t.id === txId ? result.updatedTx : t)),
+        debts: result.debts,
+        cashMovements: result.cashMovements,
+      };
+    });
+    showToast('Koreksi transaksi disimpan ke buku kas');
   };
 
   const voidTransaction = (txId: string, reason: string) => {
@@ -678,6 +744,16 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             ]
           : prev.cashMovements;
 
+      const recipeRestore = revertRecipeStockForVoid({
+        movements: prev.inventoryMovements,
+        ingredients: prev.ingredients,
+        txId,
+        dateKey,
+        occurredAt: voidedAt,
+        reason: cleanReason,
+        idFactory: generateId,
+      });
+
       return {
         ...prev,
         transactions: prev.transactions.map((t) =>
@@ -687,6 +763,11 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         ),
         debts: nextDebts,
         cashMovements: nextCashMovements,
+        ingredients: recipeRestore.ingredients,
+        inventoryMovements:
+          recipeRestore.movements.length > 0
+            ? [...recipeRestore.movements, ...prev.inventoryMovements]
+            : prev.inventoryMovements,
       };
     });
     showToast('Transaksi dibatalkan dan jejak perubahan disimpan', 'info');
@@ -1568,6 +1649,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     clearCart,
     cartSummary,
     recordSale,
+    correctTransaction,
     voidTransaction,
     recordExpense,
     addStockIn,

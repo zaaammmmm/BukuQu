@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  applyRecipeStockForSale,
+  applySaleTransactionCorrection,
   buildBackupPayload,
   buildRuleBasedInsights,
   buildWeeklyCashFlowSeries,
@@ -10,6 +12,7 @@ import {
   calculatePeriodMetrics,
   calculateRecipeCostPerPortion,
   parseAndValidateBackupJson,
+  revertRecipeStockForVoid,
 } from '../src/domain/accounting.ts';
 import { createDemoPersistedState, createFreshPersistedState } from '../src/data/initialData.ts';
 import {
@@ -354,4 +357,105 @@ test('calculateRecipeCostPerPortion, encrypted backup roundtrip, and local remin
     now: new Date(2026, 11, 7, 19, 30, 0),
   });
   assert.equal(reminders.length, 4);
+});
+
+test('applyRecipeStockForSale deducts proportional recipe stock and revertRecipeStockForVoid restores it', () => {
+  const demo = createDemoPersistedState(fixedNow);
+  const berasBefore = demo.ingredients.find((i) => i.id === 'beras')!.stock;
+  const telurBefore = demo.ingredients.find((i) => i.id === 'telur')!.stock;
+
+  let seq = 0;
+  const idFactory = (p: string) => `${p}-${++seq}`;
+  const recipes = [
+    {
+      id: 'rec-1',
+      menuId: demo.menus[0].id,
+      batchYield: 4,
+      items: [
+        { ingredientId: 'beras', qty: 1 }, // 0.25 per porsi
+        { ingredientId: 'telur', qty: 4 }, // 1 per porsi
+      ],
+      updatedAt: fixedNow.toISOString(),
+    },
+  ];
+
+  const saleImpact = applyRecipeStockForSale({
+    items: [{ menuId: demo.menus[0].id, name: demo.menus[0].name, qty: 2, price: 15000, cost: 8000 }],
+    recipes,
+    ingredients: demo.ingredients,
+    txId: 'tx-rec-1',
+    dateKey: todayKey,
+    occurredAt: fixedNow.toISOString(),
+    idFactory,
+  });
+
+  assert.equal(saleImpact.movements.length, 2);
+  assert.equal(saleImpact.ingredients.find((i) => i.id === 'beras')!.stock, berasBefore - 0.5);
+  assert.equal(saleImpact.ingredients.find((i) => i.id === 'telur')!.stock, telurBefore - 2);
+
+  const voidRestore = revertRecipeStockForVoid({
+    movements: saleImpact.movements,
+    ingredients: saleImpact.ingredients,
+    txId: 'tx-rec-1',
+    dateKey: todayKey,
+    occurredAt: fixedNow.toISOString(),
+    reason: 'Salah ketik',
+    idFactory,
+  });
+
+  assert.equal(voidRestore.movements.length, 2);
+  assert.equal(voidRestore.ingredients.find((i) => i.id === 'beras')!.stock, berasBefore);
+  assert.equal(voidRestore.ingredients.find((i) => i.id === 'telur')!.stock, telurBefore);
+});
+
+test('applySaleTransactionCorrection updates discount, reconciles cash/debt, and records extended backup counts', () => {
+  const demo = createDemoPersistedState(fixedNow);
+  let seq = 0;
+  const idFactory = (p: string) => `${p}-${++seq}`;
+
+  const tx: SaleTransaction = {
+    id: 'tx-corr-1',
+    itemsSummary: 'Nasi Goreng (2)',
+    items: [{ menuId: 'm1', name: 'Nasi Goreng', qty: 2, price: 15000, cost: 8000 }],
+    subtotal: 30000,
+    discount: 0,
+    total: 30000,
+    itemCount: 2,
+    method: 'Tunai',
+    cashReceived: 30000,
+    change: 0,
+    timeLabel: '11:00',
+    dateKey: todayKey,
+  };
+
+  // Correct Tunai Rp30.000 -> Utang with Rp5.000 discount (new total Rp25.000)
+  const corrected = applySaleTransactionCorrection({
+    tx,
+    nextMethod: 'Utang',
+    nextDiscount: 5000,
+    nextCustomerName: 'Pak Ahmad',
+    nextNote: 'Bayar besok',
+    correctionNote: 'Pelanggan belum bawa cash',
+    debts: [],
+    cashMovements: [],
+    occurredAt: fixedNow.toISOString(),
+    dateKey: todayKey,
+    idFactory,
+  });
+
+  assert.equal(corrected.updatedTx.total, 25000);
+  assert.equal(corrected.updatedTx.method, 'Utang');
+  assert.equal(corrected.updatedTx.correctionNote, 'Pelanggan belum bawa cash');
+  assert.equal(corrected.debts.length, 1);
+  assert.equal(corrected.debts[0].remainingAmount, 25000);
+  assert.equal(corrected.cashMovements.length, 1);
+  assert.equal(corrected.cashMovements[0].amountDelta, -30000);
+
+  const backupCheck = parseAndValidateBackupJson(JSON.stringify(buildBackupPayload(demo)));
+  assert.equal(backupCheck.ok, true);
+  if (backupCheck.ok) {
+    assert.equal(backupCheck.meta.menuCount, demo.menus.length);
+    assert.equal(backupCheck.meta.ingredientCount, demo.ingredients.length);
+    assert.equal(backupCheck.meta.debtCount, demo.debts.length);
+  }
 });

@@ -5,13 +5,15 @@ import {
   CheckCircle2,
   FileJson,
   Landmark,
+  Pencil,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
-import { parseAndValidateBackupJson } from '../domain/accounting';
+import { BackupPreviewMeta, parseAndValidateBackupJson } from '../domain/accounting';
 import { decryptBackupPayload, isEncryptedBackupJson } from '../services/cryptoBackup';
+import { PaymentMethod } from '../types';
 import { formatRupiah, parseRupiahInput, toLocalDateKey } from '../utils/format';
 
 export function useDialogA11y(
@@ -114,6 +116,7 @@ export const AppModals: React.FC = () => {
     eraseAllData,
     addShoppingItem,
     recordStockWaste,
+    correctTransaction,
     voidTransaction,
     setBerandaPeriod,
     setLaporanPeriod,
@@ -142,19 +145,21 @@ export const AppModals: React.FC = () => {
   const [restoreJsonText, setRestoreJsonText] = useState<string>('');
   const [restoreEncrypted, setRestoreEncrypted] = useState<boolean>(false);
   const [restorePassword, setRestorePassword] = useState<string>('');
+  const [restorePlainJson, setRestorePlainJson] = useState<string>('');
   const [restoreError, setRestoreError] = useState<string>('');
-  const [restorePreviewMeta, setRestorePreviewMeta] = useState<{
-    warungName: string;
-    txCount: number;
-    exportedAt?: string;
-    schemaVersion: number;
-  } | null>(null);
+  const [restorePreviewMeta, setRestorePreviewMeta] = useState<BackupPreviewMeta | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Cadangan Hapus Sheet & Void / Waste
+  // Cadangan Hapus Sheet, Koreksi & Void / Waste
   const [confirmWipeChecked, setConfirmWipeChecked] = useState(false);
   const [confirmVoidTx, setConfirmVoidTx] = useState(false);
   const [voidReason, setVoidReason] = useState('');
+  const [editTxOpen, setEditTxOpen] = useState(false);
+  const [editMethod, setEditMethod] = useState<PaymentMethod>('Tunai');
+  const [editDiscount, setEditDiscount] = useState(0);
+  const [editCustomerName, setEditCustomerName] = useState('');
+  const [editTxNote, setEditTxNote] = useState('');
+  const [editCorrectionReason, setEditCorrectionReason] = useState('');
   const [wasteIngId, setWasteIngId] = useState('');
   const [wasteQty, setWasteQty] = useState('1');
   const [wasteReason, setWasteReason] = useState('');
@@ -184,6 +189,7 @@ export const AppModals: React.FC = () => {
       setRestoreJsonText('');
       setRestoreEncrypted(false);
       setRestorePassword('');
+      setRestorePlainJson('');
       setRestoreError('');
       setRestorePreviewMeta(null);
     } else if (modal.type === 'cadangan-hapus') {
@@ -191,6 +197,8 @@ export const AppModals: React.FC = () => {
     } else if (modal.type === 'detail-transaksi') {
       setConfirmVoidTx(false);
       setVoidReason('');
+      setEditTxOpen(false);
+      setEditCorrectionReason('');
     } else if (modal.type === 'stok-rusak') {
       setWasteIngId(state.ingredients[0]?.id || '');
       setWasteQty('1');
@@ -463,6 +471,7 @@ export const AppModals: React.FC = () => {
                   if (typeof reader.result === 'string') {
                     setRestoreJsonText(reader.result);
                     setRestorePassword('');
+                    setRestorePlainJson('');
                     if (isEncryptedBackupJson(reader.result)) {
                       setRestoreEncrypted(true);
                       setRestoreError('');
@@ -473,6 +482,7 @@ export const AppModals: React.FC = () => {
                     const validated = parseAndValidateBackupJson(reader.result);
                     if (validated.ok) {
                       setRestoreError('');
+                      setRestorePlainJson(reader.result);
                       setRestorePreviewMeta(validated.meta);
                     } else {
                       setRestoreError(validated.error);
@@ -519,7 +529,7 @@ export const AppModals: React.FC = () => {
               )}
             </button>
 
-            {restoreEncrypted && (
+            {restoreEncrypted && !restorePlainJson && (
               <div className="flex flex-col gap-xs">
                 <label
                   htmlFor="restore-password"
@@ -527,40 +537,108 @@ export const AppModals: React.FC = () => {
                 >
                   Kata sandi cadangan
                 </label>
-                <input
-                  id="restore-password"
-                  type="password"
-                  value={restorePassword}
-                  onChange={(e) => {
-                    setRestorePassword(e.target.value);
-                    setRestoreError('');
-                  }}
-                  placeholder="Masukkan kata sandi file cadangan…"
-                  className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-                />
+                <div className="flex gap-sm">
+                  <input
+                    id="restore-password"
+                    type="password"
+                    value={restorePassword}
+                    onChange={(e) => {
+                      setRestorePassword(e.target.value);
+                      setRestoreError('');
+                    }}
+                    placeholder="Masukkan kata sandi…"
+                    className="flex-1 min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const plain = await decryptBackupPayload(restoreJsonText, restorePassword);
+                        const validated = parseAndValidateBackupJson(plain);
+                        if (!validated.ok) {
+                          setRestoreError(validated.error);
+                          return;
+                        }
+                        setRestorePlainJson(plain);
+                        setRestorePreviewMeta(validated.meta);
+                        setRestoreError('');
+                      } catch (err) {
+                        setRestoreError(
+                          err instanceof Error ? err.message : 'Gagal mendekripsi cadangan.'
+                        );
+                      }
+                    }}
+                    className="min-h-[48px] px-md rounded-control border border-primary text-primary font-label text-label-sm hover:bg-primary-soft shrink-0 cursor-pointer"
+                  >
+                    Periksa isi
+                  </button>
+                </div>
                 {restoreError && (
                   <p className="font-label text-label-sm text-danger">{restoreError}</p>
                 )}
               </div>
             )}
 
+            {restorePreviewMeta && (
+              <div className="bg-background border border-divider rounded-surface overflow-hidden">
+                <div className="grid grid-cols-3 bg-surface px-md py-xs border-b border-divider font-label text-label-sm text-on-surface-secondary">
+                  <span>Data</span>
+                  <span className="text-right">Saat ini</span>
+                  <span className="text-right text-primary font-semibold">Cadangan</span>
+                </div>
+                <div className="divide-y divide-divider font-label text-label-sm">
+                  <div className="grid grid-cols-3 px-md py-xs">
+                    <span className="text-on-surface-secondary">Warung</span>
+                    <span className="text-right truncate">{state.warungName}</span>
+                    <span className="text-right text-primary truncate font-medium">
+                      {restorePreviewMeta.warungName}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 px-md py-xs tabular-nums">
+                    <span className="text-on-surface-secondary">Menu</span>
+                    <span className="text-right">{state.menus.length}</span>
+                    <span className="text-right text-primary font-medium">
+                      {restorePreviewMeta.menuCount}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 px-md py-xs tabular-nums">
+                    <span className="text-on-surface-secondary">Transaksi</span>
+                    <span className="text-right">{state.transactions.length}</span>
+                    <span className="text-right text-primary font-medium">
+                      {restorePreviewMeta.txCount}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 px-md py-xs tabular-nums">
+                    <span className="text-on-surface-secondary">Pengeluaran</span>
+                    <span className="text-right">{state.expenses.length}</span>
+                    <span className="text-right text-primary font-medium">
+                      {restorePreviewMeta.expenseCount}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 px-md py-xs tabular-nums">
+                    <span className="text-on-surface-secondary">Bahan baku</span>
+                    <span className="text-right">{state.ingredients.length}</span>
+                    <span className="text-right text-primary font-medium">
+                      {restorePreviewMeta.ingredientCount}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 px-md py-xs tabular-nums">
+                    <span className="text-on-surface-secondary">Piutang</span>
+                    <span className="text-right">{state.debts.length}</span>
+                    <span className="text-right text-primary font-medium">
+                      {restorePreviewMeta.debtCount}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-col gap-sm">
               <button
                 type="button"
-                disabled={!restoreJsonText || (!restoreEncrypted && Boolean(restoreError))}
-                onClick={async () => {
-                  if (restoreEncrypted) {
-                    try {
-                      const plain = await decryptBackupPayload(restoreJsonText, restorePassword);
-                      if (restoreFromBackupJson(plain)) closeModal();
-                    } catch (err) {
-                      setRestoreError(
-                        err instanceof Error ? err.message : 'Gagal mendekripsi cadangan.'
-                      );
-                    }
-                    return;
-                  }
-                  if (restoreFromBackupJson(restoreJsonText)) closeModal();
+                disabled={!restorePlainJson}
+                onClick={() => {
+                  if (restoreFromBackupJson(restorePlainJson)) closeModal();
                 }}
                 className="w-full h-[52px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
@@ -786,11 +864,120 @@ export const AppModals: React.FC = () => {
                 </div>
               )}
 
-              {!tx.voided && (
+              {!tx.voided && tx.correctionNote && (
+                <div className="bg-primary-soft border border-primary/25 rounded-control px-lg py-sm">
+                  <p className="font-label text-label-sm text-on-primary-soft">
+                    Dikoreksi: {tx.correctionNote}
+                  </p>
+                </div>
+              )}
+
+              {!tx.voided && editTxOpen && (
+                <div className="bg-background border border-primary rounded-surface p-md flex flex-col gap-sm">
+                  <p className="font-title text-title-md text-on-surface">Koreksi transaksi</p>
+
+                  <div className="grid grid-cols-4 gap-xs" role="group" aria-label="Metode pembayaran koreksi">
+                    {(['Tunai', 'QRIS', 'Transfer', 'Utang'] as PaymentMethod[]).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        aria-pressed={editMethod === m}
+                        onClick={() => setEditMethod(m)}
+                        className={`min-h-[40px] rounded-control font-label text-label-sm border cursor-pointer ${
+                          editMethod === m
+                            ? 'bg-primary-soft border-primary text-primary'
+                            : 'bg-surface border-divider text-on-surface'
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+
+                  {editMethod === 'Utang' && (
+                    <input
+                      type="text"
+                      aria-label="Nama pelanggan utang"
+                      value={editCustomerName}
+                      onChange={(e) => setEditCustomerName(e.target.value)}
+                      placeholder="Nama pelanggan…"
+                      className="w-full min-h-[44px] px-md rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  )}
+
+                  <div className="grid grid-cols-2 gap-sm">
+                    <div className="flex flex-col gap-xs">
+                      <label htmlFor="edit-tx-discount" className="font-label text-label-sm text-on-surface-secondary">
+                        Diskon
+                      </label>
+                      <input
+                        id="edit-tx-discount"
+                        type="text"
+                        inputMode="numeric"
+                        value={editDiscount > 0 ? formatRupiah(editDiscount) : ''}
+                        onChange={(e) => setEditDiscount(parseRupiahInput(e.target.value))}
+                        placeholder="Rp0"
+                        className="w-full min-h-[44px] px-md rounded-control bg-surface border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-xs">
+                      <label htmlFor="edit-tx-note" className="font-label text-label-sm text-on-surface-secondary">
+                        Catatan nota
+                      </label>
+                      <input
+                        id="edit-tx-note"
+                        type="text"
+                        value={editTxNote}
+                        onChange={(e) => setEditTxNote(e.target.value)}
+                        placeholder="Opsional"
+                        className="w-full min-h-[44px] px-md rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                    </div>
+                  </div>
+
+                  <input
+                    type="text"
+                    aria-label="Alasan koreksi"
+                    value={editCorrectionReason}
+                    onChange={(e) => setEditCorrectionReason(e.target.value)}
+                    placeholder="Alasan koreksi (mis. ubah ke QRIS)…"
+                    className="w-full min-h-[44px] px-md rounded-control bg-surface border border-input-border font-body text-body-md focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+
+                  <div className="grid grid-cols-2 gap-sm">
+                    <button
+                      type="button"
+                      onClick={() => setEditTxOpen(false)}
+                      className="min-h-[44px] px-md rounded-control bg-surface border border-divider text-on-surface font-label text-label-md cursor-pointer"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        correctTransaction({
+                          txId: tx.id,
+                          method: editMethod,
+                          discount: editDiscount,
+                          customerName: editCustomerName,
+                          note: editTxNote,
+                          correctionNote: editCorrectionReason || 'Koreksi catatan',
+                        });
+                        setEditTxOpen(false);
+                      }}
+                      className="min-h-[44px] px-md rounded-control bg-primary hover-primary text-on-primary font-label text-label-md cursor-pointer"
+                    >
+                      Simpan koreksi
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!tx.voided && !editTxOpen && (
                 confirmVoidTx ? (
                   <div className="bg-background border border-danger rounded-surface p-md flex flex-col gap-sm">
                     <p className="font-label text-label-md text-danger">
-                      Batalkan transaksi {formatRupiah(tx.total)}? Saldo kas, piutang, dan laporan akan disesuaikan.
+                      Batalkan transaksi {formatRupiah(tx.total)}? Saldo kas, stok resep, piutang, dan laporan akan disesuaikan.
                     </p>
                     <input
                       type="text"
@@ -821,14 +1008,31 @@ export const AppModals: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmVoidTx(true)}
-                    className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-danger text-danger font-label text-label-md inline-flex items-center justify-center gap-sm hover:bg-danger/5 cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    <span>Batalkan transaksi ini</span>
-                  </button>
+                  <div className="grid grid-cols-2 gap-sm">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditMethod(tx.method);
+                        setEditDiscount(tx.discount || 0);
+                        setEditCustomerName(tx.customerName || '');
+                        setEditTxNote(tx.note || '');
+                        setEditCorrectionReason('');
+                        setEditTxOpen(true);
+                      }}
+                      className="min-h-[48px] px-md rounded-control bg-surface border border-primary text-primary font-label text-label-md inline-flex items-center justify-center gap-xs hover:bg-primary-soft cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4" aria-hidden="true" />
+                      <span>Koreksi</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmVoidTx(true)}
+                      className="min-h-[48px] px-md rounded-control bg-surface border border-danger text-danger font-label text-label-md inline-flex items-center justify-center gap-xs hover:bg-danger/5 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      <span>Batalkan</span>
+                    </button>
+                  </div>
                 )
               )}
             </>

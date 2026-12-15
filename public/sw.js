@@ -1,27 +1,54 @@
-const CACHE_NAME = 'bukuqu-shell-v1';
-const APP_SHELL_ASSETS = [
+const FALLBACK_CACHE_NAME = 'bukuqu-shell-v2';
+const CORE_ASSETS = [
   '/',
   '/index.html',
   '/offline.html',
   '/manifest.webmanifest',
-  '/src/assets/images/bukuqu_icon_512_1796629910188.jpg',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
 ];
+
+async function resolveCachePlan() {
+  try {
+    const res = await fetch('/precache-manifest.json', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && typeof data.cacheName === 'string' && Array.isArray(data.assets)) {
+        return {
+          cacheName: data.cacheName,
+          assets: Array.from(new Set([...CORE_ASSETS, ...data.assets])),
+        };
+      }
+    }
+  } catch {
+    // Fallback to core assets if manifest fetch fails
+  }
+  return { cacheName: FALLBACK_CACHE_NAME, assets: CORE_ASSETS };
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL_ASSETS).catch(() => {}))
+    resolveCachePlan().then(async ({ cacheName, assets }) => {
+      const cache = await caches.open(cacheName);
+      await Promise.all(
+        assets.map((asset) => cache.add(asset).catch(() => {}))
+      );
+    })
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-      )
-      .then(() => self.clients.claim())
+    resolveCachePlan().then(async ({ cacheName }) => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((k) => k.startsWith('bukuqu-shell-') && k !== cacheName)
+          .map((k) => caches.delete(k))
+      );
+      await self.clients.claim();
+    })
   );
 });
 
@@ -31,14 +58,17 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/precache-manifest.json') return;
 
   // Navigation: try network, fall back to cached app shell, then offline.html
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy)).catch(() => {});
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(FALLBACK_CACHE_NAME).then((c) => c.put('/index.html', copy)).catch(() => {});
+          }
           return response;
         })
         .catch(async () => {
@@ -51,7 +81,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static same-origin assets: cache-first with background refresh
+  // Static same-origin assets: cache-first across active precache buckets
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
@@ -59,7 +89,7 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+            caches.open(FALLBACK_CACHE_NAME).then((c) => c.put(request, copy)).catch(() => {});
           }
           return response;
         })

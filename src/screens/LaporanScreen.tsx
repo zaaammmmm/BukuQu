@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BarChart2, Calendar, ChevronDown, Download, Info, PlusCircle } from 'lucide-react';
+import { BarChart2, Calendar, ChevronDown, Download, Info, PlusCircle, Printer } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
 import { PeriodKey } from '../types';
 import { formatRupiah, toLocalDateKey } from '../utils/format';
@@ -650,20 +650,30 @@ export const LaporanScreen: React.FC = () => {
               </section>
             </div>
 
-            {/* Catatan kaki & Ekspor CSV */}
+            {/* Catatan kaki & Ekspor CSV / PDF */}
             <section aria-label="Catatan dan ekspor" className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-md">
               <p className="font-label text-label-sm text-on-surface-secondary">
                 Cara menghitung: data dari transaksi di HP ini. Transaksi yang dibatalkan tidak
                 dihitung.
               </p>
-              <button
-                type="button"
-                onClick={exportCsvReport}
-                className="w-full lg:w-auto min-h-[48px] px-xl rounded-control bg-surface border border-primary text-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:bg-primary-soft transition-colors cursor-pointer shrink-0"
-              >
-                <Download className="w-5 h-5 shrink-0" aria-hidden="true" />
-                <span>Ekspor CSV</span>
-              </button>
+              <div className="print:hidden grid grid-cols-2 sm:flex sm:items-center gap-sm shrink-0">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="min-h-[48px] px-lg rounded-control bg-surface border border-divider text-on-surface font-label text-label-md inline-flex items-center justify-center gap-sm hover:bg-primary-soft cursor-pointer"
+                >
+                  <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Simpan PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={exportCsvReport}
+                  className="min-h-[48px] px-lg rounded-control bg-surface border border-primary text-primary font-label text-label-md inline-flex items-center justify-center gap-sm hover:bg-primary-soft cursor-pointer"
+                >
+                  <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Ekspor CSV</span>
+                </button>
+              </div>
             </section>
           </>
         )}

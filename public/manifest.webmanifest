@@ -11,9 +11,15 @@
   "lang": "id",
   "icons": [
     {
-      "src": "/src/assets/images/bukuqu_icon_512_1796629910188.jpg",
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

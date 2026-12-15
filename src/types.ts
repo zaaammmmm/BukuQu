@@ -113,6 +113,8 @@ export interface SaleTransaction {
   timeLabel: string;
   dateKey: string; // YYYY-MM-DD local date
   occurredAt?: string; // ISO 8601
+  correctedAt?: string; // ISO 8601
+  correctionNote?: string;
   voided?: boolean;
   voidReason?: string;
   voidedAt?: string;
