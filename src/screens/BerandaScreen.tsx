@@ -1,16 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
+  ArrowDownLeft,
+  ArrowUpRight,
   Calendar,
   CheckCircle2,
+  ChevronRight,
   ClipboardList,
   Clock,
+  Eye,
+  EyeOff,
   HardDriveDownload,
   Landmark,
-  PlusCircle,
+  Plus,
   Receipt,
-  RefreshCw,
   ShoppingCart,
+  Sparkles,
   Users,
   Utensils,
   XCircle,
@@ -35,6 +40,8 @@ export const BerandaScreen: React.FC = () => {
     reminders,
   } = useBukuQu();
 
+  const [hideBalance, setHideBalance] = useState(false);
+
   const metrics = getPeriodMetrics(berandaPeriod);
 
   const periodTitleMap: Record<PeriodKey, string> = {
@@ -45,36 +52,42 @@ export const BerandaScreen: React.FC = () => {
     kustom: state.customRangeLabel,
   };
 
-  const shortcuts = [
+  const quickActions = [
     {
-      label: 'Menu',
-      icon: Utensils,
-      onClick: () => navigate('daftar-menu'),
+      label: 'Jual',
+      icon: Plus,
+      tone: 'bg-primary text-on-primary',
+      onClick: () => navigate('jual'),
+    },
+    {
+      label: 'Pengeluaran',
+      icon: Receipt,
+      tone: 'bg-primary-soft text-primary',
+      onClick: () => navigate('catat-pengeluaran'),
     },
     {
       label: 'Utang',
       icon: Users,
+      tone: 'bg-primary-soft text-primary',
       onClick: () => navigate('utang-pelanggan'),
     },
     {
-      label: 'Tutup buku',
-      icon: Landmark,
-      onClick: () => openModal({ type: 'tutup-buku' }),
-    },
-    {
-      label: 'Modal menu',
-      icon: ClipboardList,
-      onClick: () => openModal({ type: 'modal-menu' }),
+      label: 'Menu',
+      icon: Utensils,
+      tone: 'bg-primary-soft text-primary',
+      onClick: () => navigate('daftar-menu'),
     },
     {
       label: 'Belanja',
       icon: ShoppingCart,
+      tone: 'bg-surface border border-divider text-on-surface',
       onClick: () => navigate('daftar-belanja'),
     },
     {
-      label: 'Cadangan',
-      icon: HardDriveDownload,
-      onClick: () => navigate('cadangan'),
+      label: 'Tutup buku',
+      icon: Landmark,
+      tone: 'bg-surface border border-divider text-on-surface',
+      onClick: () => openModal({ type: 'tutup-buku' }),
     },
   ];
 
@@ -83,300 +96,329 @@ export const BerandaScreen: React.FC = () => {
     { key: 'kemarin', label: 'Kemarin' },
     { key: '7-hari', label: '7 hari' },
     { key: 'bulan-ini', label: 'Bulan ini' },
-    { key: 'kustom', label: 'Pilih tanggal', hasCalendar: true },
+    { key: 'kustom', label: 'Tanggal', hasCalendar: true },
   ];
 
   const recentTransactions = state.transactions.slice(0, 6);
+  const systemReminders = reminders.filter(
+    (r) => r.category === 'backup' || r.category === 'dailyClosing'
+  );
+  const attentionCount =
+    Math.min(lowStockIngredients.length, 2) +
+    (unpaidDebts.length > 0 ? 1 : 0) +
+    systemReminders.length;
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      {/* Header bertingkat */}
-      <header className="flex flex-col lg:px-xl lg:pt-lg">
-        <div className="bg-header text-on-header px-lg lg:px-xl pt-xl pb-[44px] lg:py-lg rounded-b-surface lg:rounded-surface flex flex-col lg:flex-row lg:items-center lg:justify-between gap-xs lg:gap-lg">
-          <div className="flex flex-col gap-xs min-w-0">
-            <p className="font-label text-label-md text-on-header-muted">{state.dateDisplay}</p>
-            <h1 className="font-headline text-headline-lg text-on-header truncate">
+    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background ambient-top-wash pb-[112px] lg:pb-2xl">
+      {/* Clean Modern Top Bar (Finora / Bankify style) */}
+      <header className="px-lg lg:px-xl pt-lg pb-md flex items-center justify-between gap-md">
+        <div className="flex items-center gap-md min-w-0">
+          <button
+            type="button"
+            onClick={() => navigate('profil-usaha')}
+            aria-label="Profil usaha"
+            className="lg:hidden w-11 h-11 rounded-full overflow-hidden ring-2 ring-primary/15 shrink-0 cursor-pointer"
+          >
+            <img
+              src="/icons/icon-192.png"
+              alt={state.warungName}
+              width={44}
+              height={44}
+              className="w-full h-full object-cover"
+            />
+          </button>
+          <div className="min-w-0">
+            <p className="font-label text-label-sm text-on-surface-secondary truncate">
+              {state.dateDisplay}
+            </p>
+            <h1 className="font-headline text-headline-lg text-on-surface truncate">
               {state.warungName}
             </h1>
-            <p className="font-label text-label-sm text-on-header-muted">
-              Catatan kas dan penjualan harian
-            </p>
-          </div>
-
-          <div className="hidden lg:flex items-center gap-sm shrink-0">
-            <button
-              type="button"
-              onClick={() => navigate('cadangan')}
-              className="min-h-[44px] px-md rounded-control bg-on-header/12 hover:bg-on-header/20 text-on-header border border-on-header/20 font-label text-label-sm inline-flex items-center gap-xs cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="max-w-[180px] truncate">{state.lastBackupLabel}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('catat-pengeluaran')}
-              className="min-h-[44px] px-md rounded-control bg-on-header/12 hover:bg-on-header/20 text-on-header border border-on-header/20 font-label text-label-sm inline-flex items-center gap-xs cursor-pointer"
-            >
-              <Receipt className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Pengeluaran</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('jual')}
-              className="min-h-[44px] px-lg rounded-control bg-surface text-primary hover:bg-primary-soft font-label text-label-md inline-flex items-center gap-xs shadow-xs cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Catat jualan</span>
-            </button>
           </div>
         </div>
 
-        <div className="px-lg -mt-[24px] lg:hidden">
+        <div className="flex items-center gap-sm shrink-0">
           <button
             type="button"
             onClick={() => navigate('cadangan')}
-            className="w-full flex items-center justify-between gap-sm min-h-[48px] px-lg py-sm rounded-surface bg-surface border border-divider text-on-surface font-label text-label-md shadow-[0_4px_12px_rgba(32,43,36,0.08)] hover:bg-primary-soft cursor-pointer"
+            aria-label={state.lastBackupLabel}
+            className="min-h-[42px] px-md rounded-full bg-surface border border-divider text-on-surface font-label text-label-sm inline-flex items-center gap-xs shadow-[var(--shadow-card)] hover:bg-primary-soft cursor-pointer"
           >
-            <span className="inline-flex items-center gap-sm min-w-0">
-              <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />
-              <span className="truncate">{state.lastBackupLabel}</span>
-            </span>
-            <RefreshCw
-              className="w-4 h-4 text-on-surface-secondary shrink-0"
-              aria-hidden="true"
-            />
+            <HardDriveDownload className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline max-w-[160px] truncate">{state.lastBackupLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('jual')}
+            className="hidden lg:inline-flex items-center gap-xs min-h-[42px] px-lg rounded-full bg-primary hover-primary text-on-primary font-label text-label-md shadow-xs cursor-pointer"
+          >
+            <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Catat jualan</span>
           </button>
         </div>
       </header>
 
-      <main className="px-lg lg:px-xl pt-lg flex flex-col gap-xl">
-        {/* Pintasan 6 menu utama */}
-        <section aria-label="Menu pintasan" className="grid grid-cols-3 lg:grid-cols-6 gap-sm">
-          {shortcuts.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={item.onClick}
-                className="flex flex-col lg:flex-row items-center lg:justify-start gap-xs lg:gap-md min-h-[48px] py-xs px-xs lg:p-md rounded-control lg:rounded-surface lg:bg-surface lg:border lg:border-divider hover:bg-primary-soft lg:hover:border-primary/40 cursor-pointer"
-              >
-                <span className="w-14 h-14 lg:w-10 lg:h-10 rounded-surface lg:rounded-control bg-surface lg:bg-primary-soft border border-primary lg:border-0 flex items-center justify-center text-primary shrink-0">
-                  <Icon className="w-6 h-6 lg:w-5 lg:h-5" aria-hidden="true" />
-                </span>
-                <span className="font-label text-label-sm lg:text-label-md text-on-surface text-center lg:text-left whitespace-nowrap">
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
-        </section>
-
-        {/* Filter periode & 2 Tombol Aksi Utama (mobile) */}
-        <section aria-label="Pilih periode" className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-md">
-          <div
-            className="flex items-center gap-sm overflow-x-auto no-scrollbar py-xs"
-            role="group"
-            aria-label="Periode buku kas"
+      <main className="px-lg lg:px-xl flex flex-col gap-xl">
+        {/* Hero Cash Balance Card + Quick Actions */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+          <section
+            aria-label="Saldo kas laci"
+            className="lg:col-span-5 hero-card-emerald rounded-surface p-xl text-white flex flex-col justify-between gap-lg relative overflow-hidden"
           >
-            {periodChips.map((chip) => {
-              const active = berandaPeriod === chip.key;
-              return (
-                <button
-                  key={chip.key}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    if (chip.key === 'kustom') {
-                      openModal({ type: 'pilih-tanggal', target: 'beranda' });
-                    } else {
-                      setBerandaPeriod(chip.key);
-                    }
-                  }}
-                  className={`inline-flex items-center justify-center gap-xs min-h-[44px] lg:min-h-[40px] px-lg py-xs rounded-control font-label text-label-md whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'bg-primary-soft border border-primary text-primary'
-                      : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
-                  }`}
-                >
-                  {chip.hasCalendar && <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />}
-                  <span>{chip.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <p className="hidden lg:block font-label text-label-sm text-on-surface-secondary">
-            Periode aktif: <span className="text-on-surface font-semibold">{periodTitleMap[berandaPeriod]}</span>
-          </p>
-
-          <div className="grid grid-cols-2 gap-sm lg:hidden">
-            <button
-              type="button"
-              onClick={() => navigate('jual')}
-              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-xs sm:px-sm py-md rounded-control bg-primary hover-primary text-on-primary font-label text-label-sm text-center cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Catat jualan</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('catat-pengeluaran')}
-              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-xs sm:px-sm py-md rounded-control bg-surface border border-primary text-primary font-label text-label-sm text-center hover:bg-primary-soft cursor-pointer"
-            >
-              <Receipt className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Pengeluaran</span>
-            </button>
-          </div>
-        </section>
-
-        {/* Desktop 4-Column Executive KPI Strip (lg+) */}
-        <section aria-label="Ringkasan utama desktop" className="hidden lg:grid lg:grid-cols-4 gap-md">
-          <article className="bg-surface border border-divider rounded-surface p-lg flex flex-col justify-between gap-xs">
-            <span className="font-label text-label-md text-on-surface-secondary">Penjualan (omzet)</span>
-            <p className="font-amount text-headline-lg text-on-surface tabular-nums">
-              {formatRupiah(metrics.sales)}
-            </p>
-            <span className="font-label text-label-sm text-on-surface-secondary tabular-nums">
-              {metrics.txCount} transaksi ({periodTitleMap[berandaPeriod].toLowerCase()})
-            </span>
-          </article>
-
-          <article className="bg-surface border border-divider rounded-surface p-lg flex flex-col justify-between gap-xs">
-            <span className="font-label text-label-md text-on-surface-secondary">Biaya operasional</span>
-            <p className="font-amount text-headline-lg text-on-surface tabular-nums">
-              {formatRupiah(metrics.expenses)}
-            </p>
-            <span className="font-label text-label-sm text-on-surface-secondary truncate">
-              {metrics.expenseSubtitle}
-            </span>
-          </article>
-
-          <article className="bg-surface border border-divider rounded-surface p-lg flex flex-col justify-between gap-xs">
-            <span className="font-label text-label-md text-on-surface-secondary">Perkiraan laba bersih</span>
-            {metrics.profit === null ? (
-              <p className="font-title text-title-md text-on-surface-secondary">
-                {metrics.cogsCoverage === 'partial' ? 'HPP belum lengkap' : 'Belum bisa dihitung'}
-              </p>
-            ) : (
-              <p
-                className={`font-amount text-headline-lg tabular-nums ${
-                  metrics.profit >= 0 ? 'text-primary' : 'text-danger'
-                }`}
-              >
-                {formatRupiah(metrics.profit)}
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={() => openModal({ type: 'modal-menu' })}
-              className="self-start text-primary font-label text-label-sm underline underline-offset-4 hover:opacity-80 cursor-pointer"
-            >
-              {metrics.profit === null ? 'Isi modal bahan per menu' : 'Ubah modal bahan'}
-            </button>
-          </article>
-
-          <article className="bg-primary-soft border border-primary/25 rounded-surface p-lg flex flex-col justify-between gap-xs">
-            <span className="font-label text-label-md text-on-primary-soft">Saldo kas laci</span>
-            <p className="font-amount text-headline-lg text-primary tabular-nums">
-              {formatRupiah(cashBalance)}
-            </p>
-            <span className="font-label text-label-sm text-on-surface-secondary">
-              Uang tunai di laci kasir
-            </span>
-          </article>
-        </section>
-
-        {/* Grid konten utama */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
-          {/* Mobile Only: Ringkasan Periode + Saldo Kas */}
-          <section aria-label="Ringkasan periode" className="lg:hidden flex flex-col gap-xl">
-            <article className="bg-surface border border-divider rounded-surface overflow-hidden">
-              <header className="px-lg pt-lg pb-md border-b border-divider">
-                <h2 className="font-headline text-headline-md text-on-surface">
-                  {periodTitleMap[berandaPeriod]}
-                </h2>
-              </header>
-
-              <div className="divide-y divide-divider">
-                {/* Penjualan (omzet) */}
-                <div className="px-lg py-md flex items-start justify-between gap-md">
-                  <div className="flex flex-col gap-xs">
-                    <p className="font-body text-body-md text-on-surface">Penjualan (omzet)</p>
-                    <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
-                      {metrics.txCount} transaksi
-                    </p>
-                  </div>
-                  <p className="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0">
-                    {formatRupiah(metrics.sales)}
-                  </p>
-                </div>
-
-                {/* Pengeluaran */}
-                <div className="px-lg py-md flex items-start justify-between gap-md">
-                  <div className="flex flex-col gap-xs">
-                    <p className="font-body text-body-md text-on-surface">Pengeluaran</p>
-                    <p className="font-label text-label-sm text-on-surface-secondary">
-                      {metrics.expenseSubtitle}
-                    </p>
-                  </div>
-                  <p className="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0">
-                    {formatRupiah(metrics.expenses)}
-                  </p>
-                </div>
-
-                {/* Perkiraan laba */}
-                <div className="px-lg py-md flex flex-col gap-sm">
-                  <div className="flex items-center justify-between gap-md">
-                    <p className="font-body text-body-md text-on-surface">Perkiraan laba bersih</p>
-                    {metrics.profit === null ? (
-                      <span className="inline-flex items-center px-sm py-xs rounded-control border border-dashed border-divider font-label text-label-sm text-on-surface-secondary text-right shrink-0">
-                        {metrics.cogsCoverage === 'partial'
-                          ? 'HPP belum lengkap'
-                          : 'Belum bisa dihitung'}
-                      </span>
+            <div className="flex items-start justify-between gap-md">
+              <div className="flex flex-col gap-xs min-w-0">
+                <div className="inline-flex items-center gap-sm">
+                  <span className="font-label text-label-sm text-white/80">Saldo kas laci</span>
+                  <button
+                    type="button"
+                    onClick={() => setHideBalance((v) => !v)}
+                    aria-label={hideBalance ? 'Tampilkan nominal saldo' : 'Sembunyikan nominal saldo'}
+                    className="w-7 h-7 rounded-full bg-white/12 hover:bg-white/20 inline-flex items-center justify-center text-white cursor-pointer"
+                  >
+                    {hideBalance ? (
+                      <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
                     ) : (
-                      <p
-                        className={`font-amount text-amount-md text-right tabular-nums shrink-0 ${
-                          metrics.profit >= 0 ? 'text-primary' : 'text-danger'
-                        }`}
-                      >
-                        {formatRupiah(metrics.profit)}
-                      </p>
+                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                     )}
-                  </div>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => openModal({ type: 'modal-menu' })}
-                      className="inline-flex items-center min-h-[44px] py-xs text-primary font-label text-label-md underline underline-offset-4 hover:opacity-80 cursor-pointer"
-                    >
-                      {metrics.profit === null
-                        ? 'Isi modal bahan per menu'
-                        : 'Ubah modal bahan per menu'}
-                    </button>
-                  </div>
+                  </button>
                 </div>
-              </div>
-            </article>
-
-            {/* Kartu Saldo kas */}
-            <article className="bg-primary-soft rounded-surface p-lg flex flex-col gap-xs">
-              <div className="flex items-baseline justify-between gap-md">
-                <h2 className="font-title text-title-md text-on-primary-soft">Saldo kas</h2>
-                <p className="font-amount text-amount-lg text-primary text-right tabular-nums shrink-0">
-                  {formatRupiah(cashBalance)}
+                <p className="font-amount text-[30px] leading-[36px] font-extrabold tracking-[-0.03em] text-white tabular-nums">
+                  {hideBalance ? 'Rp •••••••' : formatRupiah(cashBalance)}
                 </p>
               </div>
-              <p className="font-label text-label-sm text-on-surface-secondary">
-                Uang tunai di laci, bukan sama dengan omzet
-              </p>
-            </article>
+
+              <span className="px-md py-xs rounded-full bg-white/14 border border-white/15 font-label text-label-xs text-white/90 shrink-0">
+                Tunai laci
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-sm pt-sm border-t border-white/15">
+              <div className="flex items-center gap-xs min-w-0">
+                <span className="inline-flex items-center gap-1 px-sm py-[3px] rounded-full bg-white/16 text-white font-label text-label-xs tabular-nums">
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{formatRupiah(metrics.sales)}</span>
+                </span>
+                <span className="font-label text-label-xs text-white/75 truncate">
+                  {periodTitleMap[berandaPeriod]}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openModal({ type: 'tutup-buku' })}
+                className="min-h-[34px] px-md rounded-full bg-white text-[#07442B] font-label text-label-xs hover:bg-primary-soft shrink-0 cursor-pointer"
+              >
+                Tutup buku
+              </button>
+            </div>
           </section>
 
-          {/* Kolom kanan mobile / 12-col split desktop */}
-          <section aria-label="Transaksi terbaru" className="order-2 lg:order-1 lg:col-span-7 flex flex-col gap-md">
+          {/* Quick Actions Grid */}
+          <section
+            aria-label="Aksi cepat"
+            className="lg:col-span-7 flex flex-col justify-between gap-md"
+          >
+            <div className="grid grid-cols-4 lg:grid-cols-6 gap-sm">
+              {quickActions.slice(0, 4).map((action) => {
+                const Icon = action.icon;
+                return (
+                  <button
+                    key={action.label}
+                    type="button"
+                    onClick={action.onClick}
+                    className="flex flex-col items-center gap-sm py-xs cursor-pointer group"
+                  >
+                    <span
+                      className={`w-[54px] h-[54px] rounded-[18px] flex items-center justify-center shadow-[var(--shadow-card)] ${action.tone}`}
+                    >
+                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <span className="font-label text-label-sm text-on-surface text-center leading-tight">
+                      {action.label}
+                    </span>
+                  </button>
+                );
+              })}
+
+              {quickActions.slice(4).map((action) => {
+                const Icon = action.icon;
+                return (
+                  <button
+                    key={action.label}
+                    type="button"
+                    onClick={action.onClick}
+                    className="hidden lg:flex flex-col items-center gap-sm py-xs cursor-pointer group"
+                  >
+                    <span
+                      className={`w-[54px] h-[54px] rounded-[18px] flex items-center justify-center shadow-[var(--shadow-card)] ${action.tone}`}
+                    >
+                      <Icon className="w-5 h-5" aria-hidden="true" />
+                    </span>
+                    <span className="font-label text-label-sm text-on-surface text-center leading-tight">
+                      {action.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Secondary quick links strip */}
+            <div className="grid grid-cols-3 gap-sm">
+              <button
+                type="button"
+                onClick={() => openModal({ type: 'modal-menu' })}
+                className="card-elevated rounded-control px-md py-sm min-h-[44px] flex items-center justify-center gap-xs font-label text-label-sm text-on-surface hover:bg-primary-soft cursor-pointer"
+              >
+                <ClipboardList className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <span className="truncate">Modal menu</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('daftar-belanja')}
+                className="card-elevated rounded-control px-md py-sm min-h-[44px] flex items-center justify-center gap-xs font-label text-label-sm text-on-surface hover:bg-primary-soft cursor-pointer"
+              >
+                <ShoppingCart className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <span className="truncate">Belanja</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('laporan')}
+                className="card-elevated rounded-control px-md py-sm min-h-[44px] flex items-center justify-center gap-xs font-label text-label-sm text-on-surface hover:bg-primary-soft cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <span className="truncate">Analitik</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        {/* Period Switcher + 2x2 / 4-col Quick Overview Bento */}
+        <section aria-label="Ringkasan usaha" className="flex flex-col gap-md">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-sm">
+            <h2 className="font-headline text-headline-md text-on-surface">
+              Ringkasan {periodTitleMap[berandaPeriod].toLowerCase()}
+            </h2>
+
+            <div
+              className="flex items-center gap-xs overflow-x-auto no-scrollbar py-[2px]"
+              role="group"
+              aria-label="Periode buku kas"
+            >
+              {periodChips.map((chip) => {
+                const active = berandaPeriod === chip.key;
+                return (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      if (chip.key === 'kustom') {
+                        openModal({ type: 'pilih-tanggal', target: 'beranda' });
+                      } else {
+                        setBerandaPeriod(chip.key);
+                      }
+                    }}
+                    className={`inline-flex items-center justify-center gap-xs min-h-[38px] px-md rounded-full font-label text-label-sm whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-obsidian text-on-obsidian shadow-xs'
+                        : 'bg-surface border border-divider text-on-surface-secondary hover:text-on-surface'
+                    }`}
+                  >
+                    {chip.hasCalendar && <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                    <span>{chip.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-md">
+            <article className="card-elevated rounded-surface p-lg flex flex-col justify-between gap-sm">
+              <div className="flex items-center justify-between gap-xs">
+                <span className="font-label text-label-sm text-on-surface-secondary">Penjualan</span>
+                <span className="px-sm py-[2px] rounded-full bg-primary-soft text-primary font-label text-label-xs tabular-nums">
+                  {metrics.txCount}x
+                </span>
+              </div>
+              <p className="font-amount text-amount-lg text-on-surface tabular-nums tracking-tight">
+                {formatRupiah(metrics.sales)}
+              </p>
+              <span className="font-label text-label-xs text-on-surface-secondary">
+                Omzet kotor
+              </span>
+            </article>
+
+            <article className="card-elevated rounded-surface p-lg flex flex-col justify-between gap-sm">
+              <div className="flex items-center justify-between gap-xs">
+                <span className="font-label text-label-sm text-on-surface-secondary">Pengeluaran</span>
+                <ArrowDownLeft className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
+              </div>
+              <p className="font-amount text-amount-lg text-on-surface tabular-nums tracking-tight">
+                {formatRupiah(metrics.expenses)}
+              </p>
+              <span className="font-label text-label-xs text-on-surface-secondary truncate">
+                {metrics.expenseSubtitle}
+              </span>
+            </article>
+
+            <article className="card-elevated rounded-surface p-lg flex flex-col justify-between gap-sm">
+              <div className="flex items-center justify-between gap-xs">
+                <span className="font-label text-label-sm text-on-surface-secondary">Laba bersih</span>
+                <span className="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
+              </div>
+              {metrics.profit === null ? (
+                <p className="font-title text-title-md text-on-surface-secondary">
+                  {metrics.cogsCoverage === 'partial' ? 'HPP belum lengkap' : 'Belum dihitung'}
+                </p>
+              ) : (
+                <p
+                  className={`font-amount text-amount-lg tabular-nums tracking-tight ${
+                    metrics.profit >= 0 ? 'text-primary' : 'text-danger'
+                  }`}
+                >
+                  {formatRupiah(metrics.profit)}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => openModal({ type: 'modal-menu' })}
+                className="self-start font-label text-label-xs text-primary hover:underline cursor-pointer"
+              >
+                {metrics.profit === null ? 'Isi modal bahan' : 'Ubah modal bahan'}
+              </button>
+            </article>
+
+            <article className="card-elevated rounded-surface p-lg flex flex-col justify-between gap-sm">
+              <div className="flex items-center justify-between gap-xs">
+                <span className="font-label text-label-sm text-on-surface-secondary">Piutang</span>
+                {unpaidDebts.length > 0 && (
+                  <span className="px-sm py-[2px] rounded-full bg-warning text-on-warning font-label text-label-xs tabular-nums">
+                    {unpaidDebts.length}
+                  </span>
+                )}
+              </div>
+              <p className="font-amount text-amount-lg text-on-surface tabular-nums tracking-tight">
+                {formatRupiah(totalUnpaidDebtAmount)}
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('utang-pelanggan')}
+                className="self-start font-label text-label-xs text-primary hover:underline cursor-pointer"
+              >
+                {unpaidDebts.length > 0 ? 'Kelola utang' : 'Semua lunas'}
+              </button>
+            </article>
+          </div>
+        </section>
+
+        {/* Bottom Split: Transaksi Terbaru + Perlu Perhatian */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+          {/* Transaksi terbaru */}
+          <section
+            aria-label="Transaksi terbaru"
+            className="order-2 lg:order-1 lg:col-span-7 flex flex-col gap-md"
+          >
             <div className="flex items-center justify-between gap-sm">
               <h2 className="font-headline text-headline-md text-on-surface">
                 Transaksi terbaru
@@ -384,56 +426,67 @@ export const BerandaScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('riwayat-transaksi')}
-                className="font-label text-label-sm text-primary hover:underline cursor-pointer"
+                className="inline-flex items-center gap-xs font-label text-label-sm text-primary hover:underline cursor-pointer"
               >
-                Lihat semua
+                <span>Lihat semua</span>
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="bg-surface border border-divider rounded-surface overflow-hidden">
+            <div className="card-elevated rounded-surface overflow-hidden">
               <ul className="divide-y divide-divider">
                 {recentTransactions.map((tx) => (
                   <li key={tx.id}>
                     <button
                       type="button"
                       onClick={() => openModal({ type: 'detail-transaksi', txId: tx.id })}
-                      className={`w-full text-left px-lg py-md min-h-[48px] flex items-start justify-between gap-md hover:bg-primary-soft cursor-pointer ${
-                        tx.voided ? 'opacity-60' : ''
+                      className={`w-full text-left px-lg py-md min-h-[64px] flex items-center justify-between gap-md hover:bg-primary-soft/50 cursor-pointer ${
+                        tx.voided ? 'opacity-55' : ''
                       }`}
                     >
-                      <div className="flex items-start gap-md min-w-0">
-                        {tx.voided ? (
-                          <XCircle
-                            className="w-5 h-5 text-danger shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
-                        ) : tx.method === 'Utang' ? (
-                          <Clock
-                            className="w-5 h-5 text-on-warning shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <CheckCircle2
-                            className="w-5 h-5 text-success shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <div className="flex flex-col gap-xs min-w-0">
+                      <div className="flex items-center gap-md min-w-0">
+                        <span
+                          className={`w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0 ${
+                            tx.voided
+                              ? 'bg-danger/10 text-danger'
+                              : tx.method === 'Utang'
+                                ? 'bg-warning text-on-warning'
+                                : 'bg-primary-soft text-primary'
+                          }`}
+                        >
+                          {tx.voided ? (
+                            <XCircle className="w-5 h-5" aria-hidden="true" />
+                          ) : tx.method === 'Utang' ? (
+                            <Clock className="w-5 h-5" aria-hidden="true" />
+                          ) : (
+                            <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+                          )}
+                        </span>
+                        <div className="flex flex-col gap-[2px] min-w-0">
                           <p
-                            className={`font-body text-body-md text-on-surface ${
+                            className={`font-title text-title-md text-on-surface truncate ${
                               tx.voided ? 'line-through' : ''
                             }`}
                           >
                             {tx.itemsSummary}
                           </p>
-                          <p className="font-label text-label-sm text-on-surface-secondary">
-                            {tx.timeLabel}, {tx.method}
+                          <p className="font-label text-label-sm text-on-surface-secondary truncate">
+                            {tx.timeLabel} · {tx.method}
                             {tx.customerName ? ` (${tx.customerName})` : ''}
-                            {tx.voided ? ' — Dibatalkan' : ''}
+                            {tx.voided ? ' · Dibatalkan' : ''}
                           </p>
                         </div>
                       </div>
-                      <p className="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0">
+                      <p
+                        className={`font-amount text-amount-md text-right tabular-nums shrink-0 ${
+                          tx.voided
+                            ? 'text-on-surface-secondary line-through'
+                            : tx.method === 'Utang'
+                              ? 'text-on-warning'
+                              : 'text-success'
+                        }`}
+                      >
+                        {tx.voided ? '' : '+'}
                         {formatRupiah(tx.total)}
                       </p>
                     </button>
@@ -443,89 +496,103 @@ export const BerandaScreen: React.FC = () => {
             </div>
           </section>
 
-          <section aria-label="Perlu perhatian" className="order-1 lg:order-2 lg:col-span-5 flex flex-col gap-md">
-            <h2 className="font-headline text-headline-md text-on-surface">Perlu perhatian</h2>
-
-            <div className="bg-surface border border-divider rounded-surface overflow-hidden divide-y divide-divider">
-              {lowStockIngredients.length === 0 &&
-              unpaidDebts.length === 0 &&
-              reminders.filter((r) => r.category === 'backup' || r.category === 'dailyClosing')
-                .length === 0 ? (
-                <div className="px-lg py-md flex items-center gap-sm text-on-surface-secondary">
-                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />
-                  <span className="font-body text-body-md">
-                    Semua stok aman dan tidak ada utang jatuh tempo
-                  </span>
-                </div>
-              ) : (
-                <>
-                  {lowStockIngredients.slice(0, 2).map((ing) => (
-                    <button
-                      key={ing.id}
-                      type="button"
-                      onClick={() => {
-                        setStokFilter('menipis');
-                        navigate('stok');
-                      }}
-                      className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
-                    >
-                      <span className="font-body text-body-md text-on-surface">
-                        {ing.name} tinggal {ing.stock} {ing.unit}
-                      </span>
-                      <span
-                        role="status"
-                        className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning text-on-warning font-label text-label-sm shrink-0"
-                      >
-                        <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>Menipis</span>
-                      </span>
-                    </button>
-                  ))}
-
-                  {unpaidDebts.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => navigate('utang-pelanggan')}
-                      className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
-                    >
-                      <span className="font-body text-body-md text-on-surface tabular-nums">
-                        {unpaidDebts.length} pelanggan belum lunas, total{' '}
-                        {formatRupiah(totalUnpaidDebtAmount)}
-                      </span>
-                      <span
-                        role="status"
-                        className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning text-on-warning font-label text-label-sm shrink-0"
-                      >
-                        <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>Belum lunas</span>
-                      </span>
-                    </button>
-                  )}
-
-                  {reminders
-                    .filter((r) => r.category === 'backup' || r.category === 'dailyClosing')
-                    .map((rem) => (
-                      <button
-                        key={rem.id}
-                        type="button"
-                        onClick={() =>
-                          rem.category === 'dailyClosing'
-                            ? openModal({ type: 'tutup-buku' })
-                            : navigate(rem.targetRoute)
-                        }
-                        className="w-full text-left px-lg py-md min-h-[48px] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
-                      >
-                        <span className="font-body text-body-md text-on-surface">
-                          {rem.title}
-                        </span>
-                        <span className="font-label text-label-sm text-primary shrink-0">
-                          {rem.category === 'dailyClosing' ? 'Tutup buku' : 'Cadangkan'}
-                        </span>
-                      </button>
-                    ))}
-                </>
+          {/* Perlu perhatian (Obsidian Accent Card + Action List) */}
+          <section
+            aria-label="Perlu perhatian"
+            className="order-1 lg:order-2 lg:col-span-5 flex flex-col gap-md"
+          >
+            <div className="flex items-center justify-between gap-sm">
+              <h2 className="font-headline text-headline-md text-on-surface">Perlu perhatian</h2>
+              {attentionCount > 0 && (
+                <span className="px-sm py-[2px] rounded-full bg-obsidian text-on-obsidian font-label text-label-xs tabular-nums">
+                  {attentionCount} item
+                </span>
               )}
             </div>
+
+            {attentionCount === 0 ? (
+              <div className="surface-obsidian rounded-surface p-lg flex items-center gap-md">
+                <span className="w-10 h-10 rounded-[14px] bg-white/12 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5 text-accent" aria-hidden="true" />
+                </span>
+                <div className="flex flex-col gap-xs">
+                  <p className="font-title text-title-md text-white">Usaha terpantau aman</p>
+                  <p className="font-label text-label-sm text-white/75">
+                    Semua stok aman dan tidak ada utang jatuh tempo.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="surface-obsidian rounded-surface overflow-hidden divide-y divide-white/10">
+                {lowStockIngredients.slice(0, 2).map((ing) => (
+                  <button
+                    key={ing.id}
+                    type="button"
+                    onClick={() => {
+                      setStokFilter('menipis');
+                      navigate('stok');
+                    }}
+                    className="w-full text-left px-lg py-md min-h-[56px] flex items-center justify-between gap-md hover:bg-white/6 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-md min-w-0">
+                      <span className="w-9 h-9 rounded-[12px] bg-amber-400/18 text-amber-300 flex items-center justify-center shrink-0">
+                        <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-title text-body-md text-white truncate">{ing.name}</p>
+                        <p className="font-label text-label-xs text-white/70 tabular-nums">
+                          Tersisa {ing.stock} {ing.unit}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="px-sm py-xs rounded-full bg-amber-400/20 text-amber-200 font-label text-label-xs shrink-0">
+                      Menipis
+                    </span>
+                  </button>
+                ))}
+
+                {unpaidDebts.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('utang-pelanggan')}
+                    className="w-full text-left px-lg py-md min-h-[56px] flex items-center justify-between gap-md hover:bg-white/6 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-md min-w-0">
+                      <span className="w-9 h-9 rounded-[12px] bg-emerald-400/18 text-emerald-300 flex items-center justify-center shrink-0">
+                        <Clock className="w-4 h-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-title text-body-md text-white truncate">
+                          {unpaidDebts.length} pelanggan belum lunas
+                        </p>
+                        <p className="font-label text-label-xs text-white/70 tabular-nums">
+                          Total {formatRupiah(totalUnpaidDebtAmount)}
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-white/60 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+
+                {systemReminders.map((rem) => (
+                  <button
+                    key={rem.id}
+                    type="button"
+                    onClick={() =>
+                      rem.category === 'dailyClosing'
+                        ? openModal({ type: 'tutup-buku' })
+                        : navigate(rem.targetRoute)
+                    }
+                    className="w-full text-left px-lg py-md min-h-[56px] flex items-center justify-between gap-md hover:bg-white/6 cursor-pointer"
+                  >
+                    <span className="font-body text-body-md text-white/95 truncate">{rem.title}</span>
+                    <span className="px-sm py-xs rounded-full bg-white/14 text-accent font-label text-label-xs shrink-0">
+                      {rem.category === 'dailyClosing' ? 'Tutup buku' : 'Cadangkan'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
         </div>
       </main>

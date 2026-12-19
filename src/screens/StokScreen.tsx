@@ -10,7 +10,6 @@ import {
   ShoppingCart,
 } from 'lucide-react';
 import { useBukuQu } from '../context/BukuQuContext';
-
 import { formatRupiah } from '../utils/format';
 
 export const StokScreen: React.FC = () => {
@@ -44,52 +43,17 @@ export const StokScreen: React.FC = () => {
   }, [state.inventoryMovements, search]);
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      {/* Header bertingkat */}
-      <header className="flex flex-col lg:px-xl lg:pt-lg">
-        <div className="bg-header text-on-header px-lg lg:px-xl pt-xl pb-[44px] lg:py-lg rounded-b-surface lg:rounded-surface flex flex-col lg:flex-row lg:items-center lg:justify-between gap-xs lg:gap-lg">
-          <div className="flex flex-col gap-xs">
-            <p className="font-label text-label-md text-on-header-muted">{state.warungName}</p>
-            <h1 className="font-headline text-headline-lg text-on-header">Stok bahan</h1>
-            <p className="font-label text-label-sm text-on-header-muted">
-              Pantau sisa bahan baku warung
-            </p>
-          </div>
-
-          <div className="hidden lg:flex items-center gap-sm shrink-0">
-            <label className="flex items-center gap-sm w-[260px] min-h-[44px] px-md rounded-control bg-surface border border-input-border focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-              <Search className="w-4 h-4 text-on-surface-secondary shrink-0" aria-hidden="true" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari bahan…"
-                aria-label="Cari bahan desktop"
-                className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:outline-none"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => navigate('tambah-bahan')}
-              className="min-h-[44px] px-md rounded-control bg-on-header/12 hover:bg-on-header/20 text-on-header border border-on-header/20 font-label text-label-sm inline-flex items-center gap-xs cursor-pointer"
-            >
-              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Tambah bahan</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('stok-masuk')}
-              className="min-h-[44px] px-lg rounded-control bg-surface text-primary hover:bg-primary-soft font-label text-label-md inline-flex items-center gap-xs shadow-xs cursor-pointer"
-            >
-              <PackagePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Stok masuk</span>
-            </button>
-          </div>
+    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[112px] lg:pb-2xl">
+      {/* Clean Top Bar */}
+      <header className="px-lg lg:px-xl pt-lg pb-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-md">
+        <div className="flex flex-col gap-[2px]">
+          <p className="font-label text-label-sm text-on-surface-secondary">{state.warungName}</p>
+          <h1 className="font-headline text-headline-lg text-on-surface">Stok bahan</h1>
         </div>
 
-        <div className="px-lg -mt-[24px] lg:hidden">
-          <label className="w-full flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-input-border shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-            <Search className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-sm">
+          <label className="flex-1 lg:w-[280px] flex items-center gap-sm min-h-[46px] px-lg rounded-full bg-surface border border-divider shadow-[var(--shadow-card)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+            <Search className="w-4 h-4 text-on-surface-secondary shrink-0" aria-hidden="true" />
             <input
               type="search"
               value={search}
@@ -99,15 +63,32 @@ export const StokScreen: React.FC = () => {
               className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:outline-none"
             />
           </label>
+
+          <button
+            type="button"
+            onClick={() => navigate('tambah-bahan')}
+            className="hidden lg:inline-flex items-center gap-xs min-h-[46px] px-lg rounded-full bg-surface border border-divider text-on-surface font-label text-label-sm hover:bg-primary-soft cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Tambah bahan</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('stok-masuk')}
+            className="hidden lg:inline-flex items-center gap-xs min-h-[46px] px-lg rounded-full bg-primary hover-primary text-on-primary font-label text-label-md cursor-pointer shrink-0"
+          >
+            <PackagePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Stok masuk</span>
+          </button>
         </div>
       </header>
 
-      <main className="px-lg lg:px-xl pt-lg flex flex-col gap-lg">
-        {/* Segmented control + Action row */}
+      <main className="px-lg lg:px-xl pt-xs flex flex-col gap-lg">
+        {/* Pill Segmented Control + Quick Actions */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-md">
           <section aria-label="Filter stok" className="lg:w-[320px]">
             <div
-              className="bg-surface border border-divider rounded-control p-xs grid grid-cols-2 gap-xs"
+              className="bg-surface border border-divider rounded-full p-[4px] grid grid-cols-2 gap-xs shadow-[var(--shadow-card)]"
               role="group"
               aria-label="Tampilkan stok"
             >
@@ -115,10 +96,10 @@ export const StokScreen: React.FC = () => {
                 type="button"
                 aria-pressed={stokFilter === 'all'}
                 onClick={() => setStokFilter('all')}
-                className={`min-h-[48px] px-md rounded-control font-label text-label-md cursor-pointer ${
+                className={`min-h-[42px] px-md rounded-full font-label text-label-sm cursor-pointer ${
                   stokFilter === 'all'
-                    ? 'bg-primary-soft border border-primary text-primary'
-                    : 'bg-surface border border-transparent text-on-surface hover:bg-primary-soft'
+                    ? 'bg-obsidian text-on-obsidian shadow-xs'
+                    : 'text-on-surface-secondary hover:text-on-surface'
                 }`}
               >
                 Semua
@@ -127,10 +108,10 @@ export const StokScreen: React.FC = () => {
                 type="button"
                 aria-pressed={stokFilter === 'menipis'}
                 onClick={() => setStokFilter('menipis')}
-                className={`min-h-[48px] px-md rounded-control font-label text-label-md cursor-pointer tabular-nums ${
+                className={`min-h-[42px] px-md rounded-full font-label text-label-sm cursor-pointer tabular-nums ${
                   stokFilter === 'menipis'
-                    ? 'bg-primary-soft border border-primary text-primary'
-                    : 'bg-surface border border-transparent text-on-surface hover:bg-primary-soft'
+                    ? 'bg-obsidian text-on-obsidian shadow-xs'
+                    : 'text-on-surface-secondary hover:text-on-surface'
                 }`}
               >
                 Menipis ({lowStockIngredients.length})
@@ -138,11 +119,11 @@ export const StokScreen: React.FC = () => {
             </div>
           </section>
 
-          <section aria-label="Aksi stok" className="grid grid-cols-2 sm:flex sm:flex-wrap gap-sm">
+          <section aria-label="Aksi stok" className="flex items-center gap-xs overflow-x-auto no-scrollbar py-[2px]">
             <button
               type="button"
               onClick={() => navigate('stok-masuk')}
-              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded-control bg-primary hover-primary text-on-primary font-label text-label-sm whitespace-nowrap cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center gap-xs min-h-[42px] px-lg rounded-full bg-primary hover-primary text-on-primary font-label text-label-sm whitespace-nowrap shrink-0 cursor-pointer"
             >
               <PackagePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Stok masuk</span>
@@ -151,43 +132,43 @@ export const StokScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('hitung-stok')}
-              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded-control bg-surface border border-primary text-primary font-label text-label-sm whitespace-nowrap hover:bg-primary-soft cursor-pointer"
+              className="inline-flex items-center justify-center gap-xs min-h-[42px] px-md rounded-full bg-surface border border-divider text-on-surface font-label text-label-sm whitespace-nowrap shrink-0 hover:bg-primary-soft cursor-pointer"
             >
-              <ClipboardCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <ClipboardCheck className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
               <span>Hitung stok</span>
             </button>
 
             <button
               type="button"
               onClick={() => navigate('daftar-belanja')}
-              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded-control bg-surface border border-primary text-primary font-label text-label-sm whitespace-nowrap hover:bg-primary-soft cursor-pointer"
+              className="inline-flex items-center justify-center gap-xs min-h-[42px] px-md rounded-full bg-surface border border-divider text-on-surface font-label text-label-sm whitespace-nowrap shrink-0 hover:bg-primary-soft cursor-pointer"
             >
-              <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Daftar belanja</span>
+              <ShoppingCart className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+              <span>Belanja</span>
             </button>
 
             <button
               type="button"
               disabled={state.ingredients.length === 0}
               onClick={() => openModal({ type: 'stok-rusak' })}
-              className="inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded-control bg-surface border border-divider text-on-surface font-label text-label-sm whitespace-nowrap hover:bg-primary-soft disabled:opacity-40 cursor-pointer"
+              className="inline-flex items-center justify-center gap-xs min-h-[42px] px-md rounded-full bg-surface border border-divider text-on-surface font-label text-label-sm whitespace-nowrap shrink-0 hover:bg-primary-soft disabled:opacity-40 cursor-pointer"
             >
-              <PackageMinus className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Stok rusak</span>
+              <PackageMinus className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
+              <span>Rusak</span>
             </button>
 
             <button
               type="button"
               aria-pressed={viewMode === 'mutasi'}
               onClick={() => setViewMode((m) => (m === 'bahan' ? 'mutasi' : 'bahan'))}
-              className={`inline-flex items-center justify-center gap-xs min-h-[48px] px-md rounded-control font-label text-label-sm whitespace-nowrap border cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-xs min-h-[42px] px-md rounded-full font-label text-label-sm whitespace-nowrap shrink-0 border cursor-pointer ${
                 viewMode === 'mutasi'
                   ? 'bg-primary-soft border-primary text-primary'
                   : 'bg-surface border-divider text-on-surface hover:bg-primary-soft'
               }`}
             >
               <History className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{viewMode === 'mutasi' ? 'Lihat daftar bahan' : 'Riwayat mutasi'}</span>
+              <span>{viewMode === 'mutasi' ? 'Daftar bahan' : 'Mutasi'}</span>
             </button>
           </section>
         </div>
@@ -195,7 +176,7 @@ export const StokScreen: React.FC = () => {
         {/* Daftar stok bahan atau Riwayat mutasi */}
         {viewMode === 'mutasi' ? (
           <section aria-label="Riwayat mutasi stok">
-            <div className="bg-surface border border-divider rounded-surface overflow-hidden">
+            <div className="card-elevated rounded-surface overflow-hidden">
               {filteredMovements.length === 0 ? (
                 <div className="p-xl text-center font-body text-body-md text-on-surface-secondary">
                   Belum ada riwayat pergerakan stok.
@@ -206,14 +187,14 @@ export const StokScreen: React.FC = () => {
                     {filteredMovements.map((mov) => (
                       <li
                         key={mov.id}
-                        className="px-lg py-md flex items-start justify-between gap-md"
+                        className="px-lg py-md flex items-center justify-between gap-md"
                       >
-                        <div className="flex flex-col gap-xs min-w-0">
-                          <p className="font-title text-title-md text-on-surface">
+                        <div className="flex flex-col gap-[2px] min-w-0">
+                          <p className="font-title text-title-md text-on-surface truncate">
                             {mov.ingredientName}
                           </p>
-                          <p className="font-label text-label-sm text-on-surface-secondary">
-                            {mov.reason} ({mov.dateKey})
+                          <p className="font-label text-label-xs text-on-surface-secondary truncate">
+                            {mov.reason} · {mov.dateKey}
                           </p>
                         </div>
                         <div className="text-right shrink-0">
@@ -225,7 +206,7 @@ export const StokScreen: React.FC = () => {
                             {mov.quantityDelta >= 0 ? '+' : ''}
                             {mov.quantityDelta} {mov.unit}
                           </p>
-                          <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
+                          <p className="font-label text-label-xs text-on-surface-secondary tabular-nums">
                             Sisa {mov.balanceAfter} {mov.unit}
                           </p>
                         </div>
@@ -236,7 +217,7 @@ export const StokScreen: React.FC = () => {
                   <div className="hidden lg:block overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="bg-background border-b border-divider font-label text-label-sm text-on-surface-secondary">
+                        <tr className="bg-background border-b border-divider font-label text-label-xs uppercase tracking-wider text-on-surface-secondary">
                           <th className="py-md px-lg">Tanggal</th>
                           <th className="py-md px-lg">Bahan</th>
                           <th className="py-md px-lg">Keterangan</th>
@@ -277,106 +258,119 @@ export const StokScreen: React.FC = () => {
             </div>
           </section>
         ) : (
-        <section aria-label="Daftar bahan">
-          <div className="bg-surface border border-divider rounded-surface overflow-hidden">
-            {filteredIngredients.length === 0 ? (
-              <div className="p-xl text-center font-body text-body-md text-on-surface-secondary">
-                Tidak ada bahan yang cocok dengan filter ini.
-              </div>
-            ) : (
-              <>
-                <ul className="lg:hidden divide-y divide-divider">
-                  {filteredIngredients.map((ing) => {
-                    const isLow = ing.stock <= ing.minStock;
-                    return (
-                      <li
-                        key={ing.id}
-                        className="px-lg py-md min-h-[64px] flex items-start justify-between gap-md"
-                      >
-                        <div className="flex flex-col gap-xs min-w-0">
-                          <div className="flex items-center gap-sm flex-wrap">
-                            <p className="font-body text-body-md text-on-surface">{ing.name}</p>
-                            {isLow && (
-                              <span
-                                role="status"
-                                className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning text-on-warning font-label text-label-sm shrink-0"
-                              >
-                                <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                                <span>Menipis</span>
-                              </span>
-                            )}
-                          </div>
-                          <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
-                            Batas minimum {ing.minStock} {ing.unit}
-                          </p>
-                        </div>
-                        <p className="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0">
-                          {ing.stock} {ing.unit}
-                        </p>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                <div className="hidden lg:block overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-background border-b border-divider font-label text-label-sm text-on-surface-secondary">
-                        <th className="py-md px-lg">Nama bahan</th>
-                        <th className="py-md px-lg">Status</th>
-                        <th className="py-md px-lg text-right">Stok saat ini</th>
-                        <th className="py-md px-lg text-right">Batas minimum</th>
-                        <th className="py-md px-lg text-right">Saran beli</th>
-                        <th className="py-md px-lg text-right">Harga beli terakhir</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-divider">
-                      {filteredIngredients.map((ing) => {
-                        const isLow = ing.stock <= ing.minStock;
-                        return (
-                          <tr key={ing.id} className="hover:bg-background/70">
-                            <td className="py-md px-lg font-title text-title-md text-on-surface">
-                              {ing.name}
-                            </td>
-                            <td className="py-md px-lg">
-                              {isLow ? (
+          <section aria-label="Daftar bahan">
+            <div className="card-elevated rounded-surface overflow-hidden">
+              {filteredIngredients.length === 0 ? (
+                <div className="p-xl text-center font-body text-body-md text-on-surface-secondary">
+                  Tidak ada bahan yang cocok dengan filter ini.
+                </div>
+              ) : (
+                <>
+                  <ul className="lg:hidden divide-y divide-divider">
+                    {filteredIngredients.map((ing) => {
+                      const isLow = ing.stock <= ing.minStock;
+                      const ratio = Math.min(
+                        100,
+                        Math.max(8, Math.round((ing.stock / Math.max(1, ing.minStock * 2.5)) * 100))
+                      );
+                      return (
+                        <li
+                          key={ing.id}
+                          className="px-lg py-md flex flex-col gap-sm"
+                        >
+                          <div className="flex items-start justify-between gap-md">
+                            <div className="flex items-center gap-sm flex-wrap min-w-0">
+                              <p className="font-title text-title-md text-on-surface">{ing.name}</p>
+                              {isLow && (
                                 <span
                                   role="status"
-                                  className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning text-on-warning font-label text-label-sm"
+                                  className="inline-flex items-center gap-1 px-sm py-[2px] rounded-full bg-warning text-on-warning font-label text-label-xs shrink-0"
                                 >
-                                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                  <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
                                   <span>Menipis</span>
                                 </span>
-                              ) : (
-                                <span className="inline-flex items-center px-sm py-xs rounded-full bg-primary-soft text-primary font-label text-label-sm">
-                                  Aman
-                                </span>
                               )}
-                            </td>
-                            <td className="py-md px-lg text-right font-amount text-amount-md text-on-surface tabular-nums">
+                            </div>
+                            <p className="font-amount text-amount-md text-on-surface text-right tabular-nums shrink-0">
                               {ing.stock} {ing.unit}
-                            </td>
-                            <td className="py-md px-lg text-right font-label text-label-md text-on-surface-secondary tabular-nums">
-                              {ing.minStock} {ing.unit}
-                            </td>
-                            <td className="py-md px-lg text-right font-label text-label-md text-on-surface-secondary tabular-nums">
-                              {ing.suggestedRestock} {ing.unit}
-                            </td>
-                            <td className="py-md px-lg text-right font-amount text-amount-md text-on-surface tabular-nums">
-                              {typeof ing.lastPurchasePrice === 'number'
-                                ? formatRupiah(ing.lastPurchasePrice)
-                                : '—'}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </>
-            )}
-          </div>
-        </section>
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-md">
+                            <div className="flex-1 h-[6px] rounded-full bg-background overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${isLow ? 'bg-amber-500' : 'bg-primary'}`}
+                                style={{ width: `${ratio}%` }}
+                              />
+                            </div>
+                            <span className="font-label text-label-xs text-on-surface-secondary tabular-nums shrink-0">
+                              Min {ing.minStock} {ing.unit}
+                            </span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  <div className="hidden lg:block overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="bg-background border-b border-divider font-label text-label-xs uppercase tracking-wider text-on-surface-secondary">
+                          <th className="py-md px-lg">Nama bahan</th>
+                          <th className="py-md px-lg">Status</th>
+                          <th className="py-md px-lg text-right">Stok saat ini</th>
+                          <th className="py-md px-lg text-right">Batas minimum</th>
+                          <th className="py-md px-lg text-right">Saran beli</th>
+                          <th className="py-md px-lg text-right">Harga beli terakhir</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-divider">
+                        {filteredIngredients.map((ing) => {
+                          const isLow = ing.stock <= ing.minStock;
+                          return (
+                            <tr key={ing.id} className="hover:bg-background/70">
+                              <td className="py-md px-lg font-title text-title-md text-on-surface">
+                                {ing.name}
+                              </td>
+                              <td className="py-md px-lg">
+                                {isLow ? (
+                                  <span
+                                    role="status"
+                                    className="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning text-on-warning font-label text-label-xs"
+                                  >
+                                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                    <span>Menipis</span>
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center px-sm py-xs rounded-full bg-primary-soft text-primary font-label text-label-xs">
+                                    Aman
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-md px-lg text-right font-amount text-amount-md text-on-surface tabular-nums">
+                                {ing.stock} {ing.unit}
+                              </td>
+                              <td className="py-md px-lg text-right font-label text-label-md text-on-surface-secondary tabular-nums">
+                                {ing.minStock} {ing.unit}
+                              </td>
+                              <td className="py-md px-lg text-right font-label text-label-md text-on-surface-secondary tabular-nums">
+                                {ing.suggestedRestock} {ing.unit}
+                              </td>
+                              <td className="py-md px-lg text-right font-amount text-amount-md text-on-surface tabular-nums">
+                                {typeof ing.lastPurchasePrice === 'number'
+                                  ? formatRupiah(ing.lastPurchasePrice)
+                                  : '—'}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
         )}
 
         {/* Tombol Tambah bahan (mobile) */}
@@ -384,10 +378,10 @@ export const StokScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('tambah-bahan')}
-            className="w-full min-h-[48px] px-xl rounded-control bg-surface border border-primary text-primary font-label text-label-lg inline-flex items-center justify-center gap-sm hover:bg-primary-soft cursor-pointer"
+            className="w-full min-h-[48px] px-xl rounded-full bg-surface border border-primary/40 text-primary font-label text-label-md inline-flex items-center justify-center gap-sm shadow-[var(--shadow-card)] hover:bg-primary-soft cursor-pointer"
           >
             <Plus className="w-5 h-5 shrink-0" aria-hidden="true" />
-            <span>Tambah bahan</span>
+            <span>Tambah bahan baru</span>
           </button>
         </div>
       </main>

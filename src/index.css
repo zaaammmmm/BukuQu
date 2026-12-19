@@ -1,31 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #006437;
-  --color-primary-hover: #00522D;
+  --color-primary: #0B7A4B;
+  --color-primary-hover: #08613B;
   --color-on-primary: #FFFFFF;
-  --color-primary-soft: #E8F3EC;
-  --color-on-primary-soft: #202B24;
-  --color-header: #006437;
-  --color-on-header: #FFFFFF;
-  --color-on-header-muted: #E8F3EC;
-  --color-background: #F8FAF8;
-  --color-on-background: #202B24;
+  --color-primary-soft: #E9F6EF;
+  --color-on-primary-soft: #0D3B26;
+  --color-accent: #18B86A;
+  --color-obsidian: #111613;
+  --color-on-obsidian: #F5F8F6;
+
+  --color-header: #F4F7F5;
+  --color-on-header: #111814;
+  --color-on-header-muted: #5C6B62;
+
+  --color-background: #F4F7F5;
+  --color-on-background: #111814;
   --color-surface: #FFFFFF;
-  --color-on-surface: #202B24;
-  --color-on-surface-secondary: #4F5A52;
-  --color-divider: #DCE3DC;
-  --color-input-border: #859289;
-  --color-switch-track: #7A887F;
+  --color-surface-muted: #F7FAF8;
+  --color-on-surface: #111814;
+  --color-on-surface-secondary: #5C6B62;
+
+  --color-divider: #E5ECE8;
+  --color-input-border: #D2DDD6;
+  --color-switch-track: #C5D2CA;
   --color-switch-thumb: #FFFFFF;
-  --color-success: #12883E;
+
+  --color-success: #0E9F57;
   --color-danger: #DC2626;
   --color-on-danger: #FFFFFF;
-  --color-warning: #FFF1D6;
-  --color-on-warning: #8A5300;
+  --color-warning: #FEF3DC;
+  --color-on-warning: #925400;
 
-  --radius-control: 12px;
-  --radius-surface: 16px;
+  --radius-control: 14px;
+  --radius-surface: 22px;
 
   --spacing-xs: 4px;
   --spacing-sm: 8px;
@@ -34,23 +42,23 @@
   --spacing-xl: 24px;
   --spacing-2xl: 32px;
 
-  --font-headline: "Poppins", system-ui, -apple-system, sans-serif;
-  --font-title: "Poppins", system-ui, -apple-system, sans-serif;
-  --font-body: "Poppins", system-ui, -apple-system, sans-serif;
-  --font-amount: "Poppins", system-ui, -apple-system, sans-serif;
-  --font-label: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-headline: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-title: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-amount: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-label: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 
-  --text-brand-lg: 26px;
+  --text-brand-lg: 28px;
   --text-brand-lg--line-height: 34px;
-  --text-brand-lg--font-weight: 700;
+  --text-brand-lg--font-weight: 800;
 
-  --text-headline-lg: 20px;
-  --text-headline-lg--line-height: 26px;
+  --text-headline-lg: 22px;
+  --text-headline-lg--line-height: 28px;
   --text-headline-lg--font-weight: 700;
 
   --text-headline-md: 16px;
   --text-headline-md--line-height: 22px;
-  --text-headline-md--font-weight: 600;
+  --text-headline-md--font-weight: 700;
 
   --text-title-md: 15px;
   --text-title-md--line-height: 21px;
@@ -58,15 +66,15 @@
 
   --text-body-md: 14px;
   --text-body-md--line-height: 20px;
-  --text-body-md--font-weight: 400;
+  --text-body-md--font-weight: 500;
 
-  --text-amount-lg: 18px;
-  --text-amount-lg--line-height: 24px;
+  --text-amount-lg: 20px;
+  --text-amount-lg--line-height: 26px;
   --text-amount-lg--font-weight: 700;
 
   --text-amount-md: 14px;
   --text-amount-md--line-height: 20px;
-  --text-amount-md--font-weight: 600;
+  --text-amount-md--font-weight: 700;
 
   --text-label-lg: 15px;
   --text-label-lg--line-height: 20px;
@@ -74,11 +82,11 @@
 
   --text-label-md: 13px;
   --text-label-md--line-height: 18px;
-  --text-label-md--font-weight: 500;
+  --text-label-md--font-weight: 600;
 
   --text-label-sm: 12px;
   --text-label-sm--line-height: 16px;
-  --text-label-sm--font-weight: 400;
+  --text-label-sm--font-weight: 500;
 
   --text-label-xs: 11px;
   --text-label-xs--line-height: 14px;
@@ -88,42 +96,63 @@
 @layer base {
   :root {
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --shadow-card: 0 2px 12px rgba(17, 24, 20, 0.04), 0 1px 2px rgba(17, 24, 20, 0.03);
+    --shadow-float: 0 12px 32px rgba(17, 24, 20, 0.12), 0 2px 6px rgba(17, 24, 20, 0.05);
+    --shadow-hero: 0 16px 34px -10px rgba(7, 82, 50, 0.38);
   }
 
   h1,
   h2,
   h3 {
     text-wrap: balance;
+    letter-spacing: -0.02em;
   }
 
   p {
     text-wrap: pretty;
   }
 
+  ::selection {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+
   html.dark {
     color-scheme: dark;
-    --color-primary: #22A861;
-    --color-primary-hover: #1B8F52;
-    --color-on-primary: #062112;
-    --color-primary-soft: #132C1E;
-    --color-on-primary-soft: #DCF2E4;
-    --color-header: #0A4D2E;
-    --color-on-header: #EDF2EE;
-    --color-on-header-muted: #C8E6D3;
-    --color-background: #0F1512;
-    --color-on-background: #EDF2EE;
-    --color-surface: #17201B;
-    --color-on-surface: #EDF2EE;
-    --color-on-surface-secondary: #A6B5AA;
-    --color-divider: #2A3730;
-    --color-input-border: #5C6E63;
-    --color-switch-track: #5C6E63;
+    --color-primary: #22C574;
+    --color-primary-hover: #1BAE64;
+    --color-on-primary: #052214;
+    --color-primary-soft: #102B1D;
+    --color-on-primary-soft: #C7F2DB;
+    --color-accent: #34D887;
+    --color-obsidian: #18231D;
+    --color-on-obsidian: #EDF4F0;
+
+    --color-header: #0B100D;
+    --color-on-header: #EDF4F0;
+    --color-on-header-muted: #92A69B;
+
+    --color-background: #0B100D;
+    --color-on-background: #EDF4F0;
+    --color-surface: #131B16;
+    --color-surface-muted: #18221C;
+    --color-on-surface: #EDF4F0;
+    --color-on-surface-secondary: #92A69B;
+
+    --color-divider: #212E27;
+    --color-input-border: #314239;
+    --color-switch-track: #3B4E44;
     --color-switch-thumb: #FFFFFF;
-    --color-success: #34D37B;
+
+    --color-success: #34D887;
     --color-danger: #F87171;
     --color-on-danger: #2A0808;
-    --color-warning: #3B2B10;
+    --color-warning: #34250D;
     --color-on-warning: #FCD34D;
+
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
+    --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.45);
+    --shadow-hero: 0 18px 38px -10px rgba(0, 0, 0, 0.55);
   }
 
   button,
@@ -134,7 +163,7 @@
   }
 
   button:not(:disabled):not([role="switch"]) {
-    transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+    transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
   }
 
   button:not(:disabled):not([role="switch"]):active {
@@ -153,6 +182,34 @@
 }
 
 @layer utilities {
+  .card-elevated {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    box-shadow: var(--shadow-card);
+  }
+
+  .hero-card-emerald {
+    background:
+      radial-gradient(120% 95% at 92% 8%, rgba(45, 224, 134, 0.34) 0%, rgba(16, 185, 129, 0.08) 44%, transparent 72%),
+      linear-gradient(135deg, #063D27 0%, #0A5F3C 52%, #0E7C4E 100%);
+    box-shadow: var(--shadow-hero);
+  }
+
+  .ambient-top-wash {
+    background: radial-gradient(
+      95% 42% at 50% 0%,
+      color-mix(in srgb, var(--color-primary) 13%, transparent) 0%,
+      transparent 75%
+    );
+  }
+
+  .surface-obsidian {
+    background:
+      radial-gradient(90% 100% at 95% 10%, rgba(34, 197, 116, 0.22) 0%, transparent 60%),
+      linear-gradient(135deg, #111613 0%, #19221C 100%);
+    color: #F5F8F6;
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -216,6 +273,6 @@
   }
   body {
     background: #ffffff !important;
-    color: #202b24 !important;
+    color: #111814 !important;
   }
 }

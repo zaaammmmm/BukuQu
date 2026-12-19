@@ -28,30 +28,33 @@ export const OnboardingScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-xl mx-auto min-h-dvh flex flex-col bg-background lg:px-lg lg:pt-lg pb-2xl">
-      <header className="bg-header text-on-header px-lg lg:px-xl pt-xl pb-xl rounded-b-surface lg:rounded-surface flex flex-col gap-xs">
-        <div className="inline-flex items-center gap-sm">
-          <BookOpen className="w-6 h-6" aria-hidden="true" />
-          <span className="font-label text-label-md text-on-header-muted">BukuQu</span>
+    <div className="w-full max-w-[430px] lg:max-w-xl mx-auto min-h-dvh flex flex-col bg-background ambient-top-wash px-lg lg:px-xl pt-xl pb-2xl gap-xl">
+      {/* Finora-inspired Hero Header */}
+      <header className="hero-card-emerald rounded-surface px-xl py-xl text-white flex flex-col gap-md">
+        <div className="inline-flex items-center gap-sm self-start px-md py-xs rounded-full bg-white/15 border border-white/15">
+          <BookOpen className="w-4 h-4" aria-hidden="true" />
+          <span className="font-label text-label-xs tracking-wide">BukuQu</span>
         </div>
-        <h1 className="font-headline text-headline-lg text-on-header">
-          Mulai catat usaha Anda
-        </h1>
-        <p className="font-label text-label-sm text-on-header-muted">
-          Usaha tercatat, keuangan terpantau — tanpa akun, langsung jalan offline.
-        </p>
+        <div className="flex flex-col gap-xs">
+          <h1 className="font-headline text-brand-lg text-white">
+            Mulai catat usaha Anda
+          </h1>
+          <p className="font-body text-body-md text-white/80">
+            Kas, penjualan, stok, dan laporan rapi dalam satu aplikasi — langsung jalan offline.
+          </p>
+        </div>
       </header>
 
-      <main className="px-lg lg:px-xl pt-lg flex flex-col gap-xl">
-        <div className="bg-primary-soft rounded-surface px-lg py-md flex items-start gap-sm">
+      <main className="flex flex-col gap-xl">
+        <div className="bg-primary-soft/85 border border-primary/15 rounded-surface px-lg py-md flex items-start gap-sm">
           <HardDrive className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
           <p className="font-label text-label-sm text-on-primary-soft">
-            Seluruh catatan disimpan lokal di HP ini (IndexedDB). Setelah mulai, jangan lupa buat
-            cadangan berkala di menu Cadangan.
+            Seluruh catatan disimpan lokal di HP ini (IndexedDB). Setelah mulai, buat cadangan
+            berkala di menu Cadangan.
           </p>
         </div>
 
-        <form onSubmit={handleStartFresh} className="flex flex-col gap-lg">
+        <form onSubmit={handleStartFresh} className="card-elevated rounded-surface p-xl flex flex-col gap-lg">
           <div className="flex flex-col gap-xs">
             <label htmlFor="onboard-warung" className="font-label text-label-md text-on-surface">
               Nama warung / usaha
@@ -62,13 +65,13 @@ export const OnboardingScreen: React.FC = () => {
               value={warungName}
               onChange={(e) => setWarungName(e.target.value)}
               placeholder="Contoh: Warung Mbak Sari…"
-              className="w-full min-h-[52px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="w-full min-h-[50px] px-lg rounded-control bg-background border border-input-border font-body text-body-md text-on-surface placeholder:text-on-surface-secondary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
           <div className="flex flex-col gap-sm">
             <span className="font-label text-label-md text-on-surface">Jenis usaha</span>
-            <div className="flex flex-wrap gap-sm" role="group" aria-label="Pilih jenis usaha">
+            <div className="flex flex-wrap gap-xs" role="group" aria-label="Pilih jenis usaha">
               {businessTypes.map((bt) => {
                 const active = businessType === bt;
                 return (
@@ -77,10 +80,10 @@ export const OnboardingScreen: React.FC = () => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setBusinessType(bt)}
-                    className={`min-h-[44px] px-md rounded-control font-label text-label-md border cursor-pointer ${
+                    className={`min-h-[40px] px-md rounded-full font-label text-label-sm border cursor-pointer ${
                       active
-                        ? 'bg-primary-soft border-primary text-primary'
-                        : 'bg-surface border-divider text-on-surface hover:bg-primary-soft'
+                        ? 'bg-obsidian border-obsidian text-on-obsidian'
+                        : 'bg-background border-divider text-on-surface hover:bg-primary-soft'
                     }`}
                   >
                     {bt}
@@ -102,7 +105,7 @@ export const OnboardingScreen: React.FC = () => {
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
                 placeholder="Contoh: Bu Sari…"
-                className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full min-h-[48px] px-lg rounded-control bg-background border border-input-border font-body text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
 
@@ -118,28 +121,28 @@ export const OnboardingScreen: React.FC = () => {
                 value={initialCash > 0 ? formatRupiah(initialCash) : ''}
                 onChange={(e) => setInitialCash(parseRupiahInput(e.target.value))}
                 placeholder="Rp0"
-                className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="w-full min-h-[48px] px-lg rounded-control bg-background border border-input-border font-amount text-amount-md text-right tabular-nums focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm cursor-pointer"
+            className="w-full h-[54px] px-lg rounded-full bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-sm cursor-pointer"
           >
             <ShieldCheck className="w-5 h-5" aria-hidden="true" />
             <span>Mulai catat usaha</span>
           </button>
         </form>
 
-        <div className="border-t border-divider pt-lg flex flex-col gap-sm">
+        <div className="flex flex-col gap-sm">
           <p className="font-label text-label-sm text-on-surface-secondary text-center">
             Ingin melihat contoh cara kerja BukuQu dulu?
           </p>
           <button
             type="button"
             onClick={completeOnboardingDemo}
-            className="w-full min-h-[48px] px-lg rounded-control bg-surface border border-primary text-primary font-label text-label-md hover:bg-primary-soft cursor-pointer"
+            className="w-full min-h-[48px] px-lg rounded-full bg-surface border border-divider text-primary font-label text-label-md shadow-[var(--shadow-card)] hover:bg-primary-soft cursor-pointer"
           >
             Coba pakai data contoh (Warung Bu Tini)
           </button>

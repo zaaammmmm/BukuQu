@@ -25,6 +25,7 @@ export const LainnyaScreen: React.FC = () => {
     openModal,
     unpaidDebts,
     totalUnpaidDebtAmount,
+    cashBalance,
     themeMode,
     setThemeMode,
     notificationPrefs,
@@ -37,14 +38,14 @@ export const LainnyaScreen: React.FC = () => {
       title: 'Utang pelanggan',
       subtitle:
         unpaidDebts.length > 0
-          ? `${unpaidDebts.length} pelanggan belum lunas, total ${formatRupiah(totalUnpaidDebtAmount)}`
-          : 'Semua catatan utang sudah lunas',
+          ? `${unpaidDebts.length} pelanggan · ${formatRupiah(totalUnpaidDebtAmount)}`
+          : 'Semua catatan utang lunas',
       icon: Users,
       onClick: () => navigate('utang-pelanggan'),
     },
     {
       title: 'Riwayat transaksi',
-      subtitle: `${state.transactions.length} catatan penjualan & transaksi kas`,
+      subtitle: `${state.transactions.length} catatan penjualan & kas`,
       icon: History,
       onClick: () => navigate('riwayat-transaksi'),
     },
@@ -62,7 +63,7 @@ export const LainnyaScreen: React.FC = () => {
     },
     {
       title: 'Tutup buku harian',
-      subtitle: 'Cocokkan uang tunai laci di akhir hari',
+      subtitle: 'Cocokkan uang tunai laci akhir hari',
       icon: Landmark,
       onClick: () => openModal({ type: 'tutup-buku' }),
     },
@@ -96,83 +97,71 @@ export const LainnyaScreen: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
-      {/* Header bertingkat */}
-      <header className="flex flex-col lg:px-xl lg:pt-lg">
-        <div className="bg-header text-on-header px-lg lg:px-xl pt-xl pb-[44px] lg:py-lg rounded-b-surface lg:rounded-surface flex flex-col lg:flex-row lg:items-center lg:justify-between gap-xs lg:gap-lg">
-          <div className="flex flex-col gap-xs">
-            <p className="font-label text-label-md text-on-header-muted">{state.warungName}</p>
-            <h1 className="font-headline text-headline-lg text-on-header">Lainnya</h1>
-            <p className="font-label text-label-sm text-on-header-muted">
-              Pengaturan warung, menu, utang, dan cadangan data
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => navigate('profil-usaha')}
-            className="hidden lg:inline-flex items-center gap-md px-md py-sm rounded-surface bg-on-header/12 hover:bg-on-header/20 text-on-header border border-on-header/20 cursor-pointer shrink-0"
-          >
-            <img
-              src="/icons/icon-192.png"
-              alt="Ikon BukuQu"
-              width={40}
-              height={40}
-              className="w-10 h-10 rounded-control object-cover border border-on-header/25 shrink-0"
-            />
-            <div className="text-left min-w-0">
-              <p className="font-title text-title-md text-on-header truncate">{state.profile.warungName}</p>
-              <p className="font-label text-label-sm text-on-header-muted truncate">
-                {state.profile.businessType}, {state.profile.ownerName}
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-xs font-label text-label-sm text-on-header pl-sm">
-              <span>Ubah</span>
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </span>
-          </button>
+    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[112px] lg:pb-2xl">
+      {/* Clean Top Bar */}
+      <header className="px-lg lg:px-xl pt-lg pb-md flex items-center justify-between gap-md">
+        <div className="flex flex-col gap-[2px]">
+          <p className="font-label text-label-sm text-on-surface-secondary">Pengaturan &amp; Menu</p>
+          <h1 className="font-headline text-headline-lg text-on-surface">Lainnya</h1>
         </div>
 
-        {/* Kartu identitas warung (mobile) */}
-        <div className="px-lg -mt-[24px] lg:hidden">
+        <button
+          type="button"
+          onClick={() => navigate('profil-usaha')}
+          className="min-h-[40px] px-md rounded-full bg-surface border border-divider text-on-surface font-label text-label-sm inline-flex items-center gap-xs shadow-[var(--shadow-card)] hover:bg-primary-soft cursor-pointer"
+        >
+          <span>Edit profil</span>
+          <ChevronRight className="w-4 h-4 text-primary" aria-hidden="true" />
+        </button>
+      </header>
+
+      <main className="px-lg lg:px-xl pt-xs flex flex-col gap-xl">
+        {/* Finora-style Emerald Profile / Health Hero Banner */}
+        <section aria-label="Identitas usaha">
           <button
             type="button"
             onClick={() => navigate('profil-usaha')}
-            className="w-full text-left px-lg py-md rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
+            className="w-full text-left hero-card-emerald rounded-surface p-xl text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-lg cursor-pointer"
           >
             <div className="flex items-center gap-md min-w-0">
               <img
-                src="/src/assets/images/bukuqu_icon_512_1796629910188.jpg"
+                src="/icons/icon-192.png"
                 alt="Ikon BukuQu"
-                width={48}
-                height={48}
-                className="w-12 h-12 rounded-control object-cover border border-divider shrink-0"
+                width={56}
+                height={56}
+                className="w-14 h-14 rounded-full object-cover ring-2 ring-white/30 shrink-0"
               />
-              <div className="flex flex-col gap-xs min-w-0">
-                <p className="font-title text-title-md text-on-surface truncate">
+              <div className="flex flex-col gap-[2px] min-w-0">
+                <p className="font-headline text-headline-md text-white truncate">
                   {state.profile.warungName}
                 </p>
-                <p className="font-label text-label-sm text-on-surface-secondary truncate">
-                  {state.profile.businessType}, {state.profile.ownerName}
+                <p className="font-label text-label-sm text-white/80 truncate">
+                  {state.profile.businessType} · {state.profile.ownerName}
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-xs font-label text-label-sm text-primary shrink-0">
-              <span>Ubah</span>
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </span>
-          </button>
-        </div>
-      </header>
 
-      <main className="px-lg lg:px-xl pt-lg flex flex-col gap-xl">
+            <div className="flex items-center justify-between sm:justify-end gap-lg pt-sm sm:pt-0 border-t sm:border-t-0 border-white/15">
+              <div className="flex flex-col sm:text-right">
+                <span className="font-label text-label-xs text-white/75">Saldo kas laci</span>
+                <span className="font-amount text-amount-lg text-white tabular-nums">
+                  {formatRupiah(cashBalance)}
+                </span>
+              </div>
+              <span className="w-10 h-10 rounded-full bg-white/16 flex items-center justify-center shrink-0">
+                <ChevronRight className="w-5 h-5 text-white" aria-hidden="true" />
+              </span>
+            </div>
+          </button>
+        </section>
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-xl items-start">
           {/* Operasional harian */}
           <section aria-label="Operasional warung" className="flex flex-col gap-sm">
-            <h2 className="font-label text-label-sm text-on-surface-secondary px-xs">
+            <h2 className="font-label text-label-xs uppercase tracking-wider text-on-surface-secondary px-xs">
               Operasional warung
             </h2>
-            <div className="bg-surface border border-divider rounded-surface overflow-hidden divide-y divide-divider">
+            <div className="card-elevated rounded-surface overflow-hidden divide-y divide-divider">
               {operationalItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -180,15 +169,15 @@ export const LainnyaScreen: React.FC = () => {
                     key={item.title}
                     type="button"
                     onClick={item.onClick}
-                    className="w-full text-left px-lg py-md min-h-[68px] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
+                    className="w-full text-left px-lg py-md min-h-[66px] flex items-center justify-between gap-md hover:bg-primary-soft/50 cursor-pointer"
                   >
                     <div className="flex items-center gap-md min-w-0">
-                      <span className="w-11 h-11 rounded-control bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                      <span className="w-10 h-10 rounded-[14px] bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5" aria-hidden="true" />
                       </span>
-                      <div className="flex flex-col gap-xs min-w-0">
+                      <div className="flex flex-col gap-[2px] min-w-0">
                         <p className="font-title text-title-md text-on-surface">{item.title}</p>
-                        <p className="font-label text-label-sm text-on-surface-secondary truncate">
+                        <p className="font-label text-label-xs text-on-surface-secondary truncate">
                           {item.subtitle}
                         </p>
                       </div>
@@ -205,10 +194,10 @@ export const LainnyaScreen: React.FC = () => {
 
           {/* Pengaturan & Data */}
           <section aria-label="Pengaturan dan data" className="flex flex-col gap-sm">
-            <h2 className="font-label text-label-sm text-on-surface-secondary px-xs">
+            <h2 className="font-label text-label-xs uppercase tracking-wider text-on-surface-secondary px-xs">
               Pengaturan &amp; Data
             </h2>
-            <div className="bg-surface border border-divider rounded-surface overflow-hidden divide-y divide-divider">
+            <div className="card-elevated rounded-surface overflow-hidden divide-y divide-divider">
               {settingsItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -216,15 +205,15 @@ export const LainnyaScreen: React.FC = () => {
                     key={item.title}
                     type="button"
                     onClick={item.onClick}
-                    className="w-full text-left px-lg py-md min-h-[68px] flex items-center justify-between gap-md hover:bg-primary-soft cursor-pointer"
+                    className="w-full text-left px-lg py-md min-h-[66px] flex items-center justify-between gap-md hover:bg-primary-soft/50 cursor-pointer"
                   >
                     <div className="flex items-center gap-md min-w-0">
-                      <span className="w-11 h-11 rounded-control bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                      <span className="w-10 h-10 rounded-[14px] bg-primary-soft text-primary flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5" aria-hidden="true" />
                       </span>
-                      <div className="flex flex-col gap-xs min-w-0">
+                      <div className="flex flex-col gap-[2px] min-w-0">
                         <p className="font-title text-title-md text-on-surface">{item.title}</p>
-                        <p className="font-label text-label-sm text-on-surface-secondary truncate">
+                        <p className="font-label text-label-xs text-on-surface-secondary truncate">
                           {item.subtitle}
                         </p>
                       </div>
@@ -243,11 +232,11 @@ export const LainnyaScreen: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-xl items-start">
           {/* Tema tampilan */}
           <section aria-label="Tema tampilan" className="flex flex-col gap-sm">
-            <h2 className="font-label text-label-sm text-on-surface-secondary px-xs">
+            <h2 className="font-label text-label-xs uppercase tracking-wider text-on-surface-secondary px-xs">
               Tema tampilan
             </h2>
             <div
-              className="bg-surface border border-divider rounded-surface p-xs grid grid-cols-3 gap-xs"
+              className="card-elevated rounded-full p-[4px] grid grid-cols-3 gap-xs"
               role="group"
               aria-label="Pilih tema aplikasi"
             >
@@ -266,10 +255,10 @@ export const LainnyaScreen: React.FC = () => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setThemeMode(opt.id)}
-                    className={`min-h-[48px] px-sm rounded-control font-label text-label-md inline-flex items-center justify-center gap-xs cursor-pointer ${
+                    className={`min-h-[44px] px-sm rounded-full font-label text-label-sm inline-flex items-center justify-center gap-xs cursor-pointer ${
                       active
-                        ? 'bg-primary-soft border border-primary text-primary'
-                        : 'text-on-surface hover:bg-primary-soft'
+                        ? 'bg-obsidian text-on-obsidian shadow-xs'
+                        : 'text-on-surface-secondary hover:text-on-surface'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -282,18 +271,18 @@ export const LainnyaScreen: React.FC = () => {
 
           {/* Pengingat lokal */}
           <section aria-label="Pengingat lokal" className="flex flex-col gap-sm">
-            <h2 className="font-label text-label-sm text-on-surface-secondary px-xs">
+            <h2 className="font-label text-label-xs uppercase tracking-wider text-on-surface-secondary px-xs">
               Pengingat lokal
             </h2>
-            <div className="bg-surface border border-divider rounded-surface overflow-hidden divide-y divide-divider">
+            <div className="card-elevated rounded-surface overflow-hidden divide-y divide-divider">
               <div className="px-lg py-md flex items-center justify-between gap-md">
                 <div className="flex items-center gap-md min-w-0">
-                  <span className="w-10 h-10 rounded-control bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-[14px] bg-primary-soft text-primary flex items-center justify-center shrink-0">
                     <Bell className="w-5 h-5" aria-hidden="true" />
                   </span>
-                  <div className="flex flex-col gap-xs min-w-0">
+                  <div className="flex flex-col gap-[2px] min-w-0">
                     <p className="font-title text-title-md text-on-surface">Notifikasi browser</p>
-                    <p className="font-label text-label-sm text-on-surface-secondary">
+                    <p className="font-label text-label-xs text-on-surface-secondary">
                       {notificationPrefs.enabled
                         ? 'Aktif saat aplikasi dibuka (tanpa server)'
                         : 'Opsional; pengingat tetap tampil di Beranda'}
@@ -303,7 +292,7 @@ export const LainnyaScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={requestBrowserNotifications}
-                  className="min-h-[44px] px-md rounded-control border border-primary text-primary font-label text-label-sm hover:bg-primary-soft shrink-0 cursor-pointer"
+                  className="min-h-[38px] px-md rounded-full bg-primary-soft text-primary font-label text-label-xs hover:bg-primary hover:text-on-primary shrink-0 cursor-pointer"
                 >
                   {notificationPrefs.enabled ? 'Uji' : 'Aktifkan'}
                 </button>
@@ -321,7 +310,7 @@ export const LainnyaScreen: React.FC = () => {
                 return (
                   <div
                     key={item.key}
-                    className="px-lg py-sm min-h-[56px] flex items-center justify-between gap-md"
+                    className="px-lg py-sm min-h-[54px] flex items-center justify-between gap-md"
                   >
                     <span className="font-body text-body-md text-on-surface">{item.label}</span>
                     <button

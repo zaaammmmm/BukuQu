@@ -67,13 +67,13 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
     <div className="w-full max-w-[430px] lg:max-w-4xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header bertingkat */}
       <header className="flex flex-col lg:px-lg lg:pt-lg">
-        <div className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-[44px] lg:py-lg rounded-b-surface lg:rounded-surface flex flex-col lg:flex-row lg:items-center lg:justify-between gap-sm lg:gap-lg">
+        <div className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-md lg:py-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-sm lg:gap-lg">
           <div className="flex items-center gap-sm">
             <button
               type="button"
               onClick={() => navigate('utang-pelanggan')}
               aria-label="Kembali ke Utang pelanggan"
-              className="w-[48px] h-[48px] -ml-sm inline-flex items-center justify-center rounded-control text-on-header hover:bg-white/12 shrink-0 cursor-pointer"
+              className="w-[42px] h-[42px] inline-flex items-center justify-center rounded-full bg-surface border border-divider text-on-surface shadow-[var(--shadow-card)] hover:bg-primary-soft shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-6 h-6" aria-hidden="true" />
             </button>
@@ -92,8 +92,8 @@ export const UtangCatatPembayaranScreen: React.FC = () => {
         </div>
 
         {/* Kartu info pelanggan menumpuk (mobile) */}
-        <div className="px-lg -mt-[24px] lg:hidden">
-          <div className="w-full px-lg py-md rounded-surface bg-surface border border-divider shadow-[0_4px_12px_rgba(32,43,36,0.08)] flex items-start justify-between gap-md">
+        <div className="px-lg lg:hidden">
+          <div className="w-full px-lg py-md rounded-surface bg-surface border border-divider shadow-[var(--shadow-card)] flex items-start justify-between gap-md">
             <div className="flex flex-col gap-xs min-w-0">
               <p className="font-headline text-headline-md text-on-surface">{debt.customerName}</p>
               <div className="flex items-center gap-sm flex-wrap">

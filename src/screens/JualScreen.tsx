@@ -12,13 +12,13 @@ const MenuThumbnail: React.FC<{ menu: MenuItem; selected: boolean }> = ({ menu, 
       <img
         src={menu.imageUrl}
         alt={menu.name}
-        width={44}
-        height={44}
+        width={48}
+        height={48}
         loading="lazy"
         referrerPolicy="no-referrer"
         onError={() => setImgError(true)}
-        className={`w-11 h-11 rounded-control object-cover shrink-0 border ${
-          selected ? 'border-primary' : 'border-divider'
+        className={`w-12 h-12 rounded-[14px] object-cover shrink-0 ${
+          selected ? 'ring-2 ring-primary' : 'ring-1 ring-divider'
         }`}
       />
     );
@@ -26,11 +26,11 @@ const MenuThumbnail: React.FC<{ menu: MenuItem; selected: boolean }> = ({ menu, 
 
   return (
     <span
-      className={`w-11 h-11 rounded-control font-headline text-title-md flex items-center justify-center shrink-0 ${
+      className={`w-12 h-12 rounded-[14px] font-headline text-title-md flex items-center justify-center shrink-0 ${
         menu.outOfStock
-          ? 'bg-surface border border-divider text-on-surface-secondary'
+          ? 'bg-background text-on-surface-secondary'
           : selected
-            ? 'bg-surface border border-primary text-primary'
+            ? 'bg-primary text-on-primary'
             : 'bg-primary-soft text-primary'
       }`}
       aria-hidden="true"
@@ -82,12 +82,12 @@ export const JualScreen: React.FC = () => {
         <li
           key={menu.id}
           aria-disabled="true"
-          className="bg-background px-lg lg:p-md py-sm min-h-[64px] flex lg:flex-col items-center lg:items-stretch justify-between gap-md lg:rounded-surface lg:border lg:border-divider"
+          className="px-lg lg:p-md py-md min-h-[72px] flex lg:flex-col items-center lg:items-stretch justify-between gap-md opacity-60 lg:bg-surface lg:rounded-surface lg:border lg:border-divider"
         >
           <div className="flex items-center gap-md min-w-0">
             <MenuThumbnail menu={menu} selected={false} />
-            <div className="flex flex-col gap-xs min-w-0">
-              <p className="font-body text-body-md text-on-surface-secondary truncate">
+            <div className="flex flex-col gap-[2px] min-w-0">
+              <p className="font-title text-title-md text-on-surface-secondary truncate">
                 {menu.name}
               </p>
               <p className="font-amount text-amount-md text-on-surface-secondary tabular-nums">
@@ -96,8 +96,8 @@ export const JualScreen: React.FC = () => {
             </div>
           </div>
 
-          <span className="inline-flex items-center self-end gap-xs px-sm py-xs rounded-full bg-surface border border-divider text-on-surface-secondary font-label text-label-sm shrink-0">
-            <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="inline-flex items-center self-end gap-xs px-md py-xs rounded-full bg-background text-on-surface-secondary font-label text-label-xs shrink-0">
+            <XCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Habis</span>
           </span>
         </li>
@@ -107,18 +107,16 @@ export const JualScreen: React.FC = () => {
     return (
       <li
         key={menu.id}
-        className={`px-lg lg:p-md py-sm min-h-[64px] flex lg:flex-col items-center lg:items-stretch justify-between gap-md lg:rounded-surface lg:border transition-colors ${
+        className={`px-lg lg:p-md py-md min-h-[72px] flex lg:flex-col items-center lg:items-stretch justify-between gap-md lg:rounded-surface lg:border transition-colors ${
           isSelected
-            ? 'bg-primary-soft lg:border-primary'
-            : 'bg-surface lg:border-divider lg:hover:border-primary/40'
+            ? 'bg-primary-soft/65 lg:border-primary shadow-[var(--shadow-card)]'
+            : 'bg-surface lg:border-divider lg:hover:border-primary/40 lg:shadow-[var(--shadow-card)]'
         }`}
       >
         <div className="flex items-center gap-md min-w-0">
           <MenuThumbnail menu={menu} selected={isSelected} />
-          <div className="flex flex-col gap-xs min-w-0 flex-1">
-            <p className="font-body text-body-md lg:font-title lg:text-title-md text-on-surface truncate">
-              {menu.name}
-            </p>
+          <div className="flex flex-col gap-[2px] min-w-0 flex-1">
+            <p className="font-title text-title-md text-on-surface truncate">{menu.name}</p>
             <p
               className={`font-amount text-amount-md tabular-nums ${
                 isSelected ? 'text-primary' : 'text-on-surface-secondary'
@@ -129,37 +127,37 @@ export const JualScreen: React.FC = () => {
           </div>
         </div>
 
-        <div className="min-w-[118px] flex justify-end lg:justify-between lg:items-center lg:pt-xs lg:border-t lg:border-divider/60 shrink-0">
-          <span className="hidden lg:inline font-label text-label-sm text-on-surface-secondary capitalize">
+        <div className="min-w-[114px] flex justify-end lg:justify-between lg:items-center lg:pt-sm lg:border-t lg:border-divider/70 shrink-0">
+          <span className="hidden lg:inline font-label text-label-xs text-on-surface-secondary capitalize">
             {menu.category}
           </span>
           {isSelected ? (
-            <div className="inline-flex items-center rounded-control bg-surface border border-primary overflow-hidden">
+            <div className="inline-flex items-center rounded-full bg-surface border border-primary/40 shadow-xs p-[2px]">
               <button
                 type="button"
                 aria-label={`Kurangi ${menu.name}`}
                 onClick={() => updateCartQty(menu.id, -1)}
-                className="w-[44px] h-[44px] lg:h-[40px] flex items-center justify-center text-primary hover:bg-primary-soft cursor-pointer"
+                className="w-[38px] h-[38px] rounded-full flex items-center justify-center text-primary hover:bg-primary-soft cursor-pointer"
               >
-                <Minus className="w-5 h-5 lg:w-4 lg:h-4" aria-hidden="true" />
+                <Minus className="w-4 h-4" aria-hidden="true" />
               </button>
-              <span className="min-w-[28px] text-center font-amount text-amount-md text-on-surface tabular-nums">
+              <span className="min-w-[26px] text-center font-amount text-amount-md text-on-surface tabular-nums">
                 {qty}
               </span>
               <button
                 type="button"
                 aria-label={`Tambah ${menu.name}`}
                 onClick={() => updateCartQty(menu.id, 1)}
-                className="w-[44px] h-[44px] lg:h-[40px] flex items-center justify-center text-primary hover:bg-primary-soft cursor-pointer"
+                className="w-[38px] h-[38px] rounded-full flex items-center justify-center bg-primary text-on-primary hover-primary cursor-pointer"
               >
-                <Plus className="w-5 h-5 lg:w-4 lg:h-4" aria-hidden="true" />
+                <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => updateCartQty(menu.id, 1)}
-              className="inline-flex items-center justify-center min-h-[44px] lg:min-h-[40px] px-md rounded-control bg-surface border border-primary text-primary font-label text-label-sm hover:bg-primary-soft cursor-pointer"
+              className="inline-flex items-center justify-center min-h-[40px] px-lg rounded-full bg-primary-soft text-primary font-label text-label-sm hover:bg-primary hover:text-on-primary cursor-pointer"
             >
               Tambah
             </button>
@@ -170,52 +168,33 @@ export const JualScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[176px] lg:pb-2xl">
-      {/* Header bertingkat */}
-      <header className="flex flex-col lg:px-xl lg:pt-lg">
-        <div className="bg-header text-on-header px-lg lg:px-xl pt-xl pb-[44px] lg:py-lg rounded-b-surface lg:rounded-surface flex flex-col lg:flex-row lg:items-center lg:justify-between gap-xs lg:gap-lg">
-          <div className="flex flex-col gap-xs">
-            <p className="font-label text-label-md text-on-header-muted">{state.warungName}</p>
-            <h1 className="font-headline text-headline-lg text-on-header">Penjualan baru</h1>
-            <p className="font-label text-label-sm text-on-header-muted">
-              Ketuk menu untuk mencatat pesanan
-            </p>
-          </div>
-
-          <label className="hidden lg:flex items-center gap-sm w-[320px] min-h-[46px] px-md rounded-control bg-surface border border-input-border focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 shrink-0">
-            <Search className="w-4 h-4 text-on-surface-secondary shrink-0" aria-hidden="true" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari menu…"
-              aria-label="Cari menu desktop"
-              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:outline-none"
-            />
-          </label>
+    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[184px] lg:pb-2xl">
+      {/* Clean Top Bar */}
+      <header className="px-lg lg:px-xl pt-lg pb-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-md">
+        <div className="flex flex-col gap-[2px]">
+          <p className="font-label text-label-sm text-on-surface-secondary">{state.warungName}</p>
+          <h1 className="font-headline text-headline-lg text-on-surface">Penjualan baru</h1>
         </div>
 
-        <div className="px-lg -mt-[24px] lg:hidden">
-          <label className="w-full flex items-center gap-sm min-h-[48px] px-lg rounded-surface bg-surface border border-input-border shadow-[0_4px_12px_rgba(32,43,36,0.08)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-            <Search className="w-5 h-5 text-on-surface-secondary shrink-0" aria-hidden="true" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari menu…"
-              aria-label="Cari menu"
-              className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:outline-none"
-            />
-          </label>
-        </div>
+        <label className="w-full lg:w-[340px] flex items-center gap-sm min-h-[48px] px-lg rounded-full bg-surface border border-divider shadow-[var(--shadow-card)] focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 shrink-0">
+          <Search className="w-4 h-4 text-on-surface-secondary shrink-0" aria-hidden="true" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari menu…"
+            aria-label="Cari menu"
+            className="w-full bg-transparent border-0 p-0 text-body-md font-body text-on-surface placeholder:text-on-surface-secondary focus:outline-none"
+          />
+        </label>
       </header>
 
-      <main className="px-lg lg:px-xl pt-lg grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+      <main className="px-lg lg:px-xl pt-xs grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
         <div className="lg:col-span-8 flex flex-col gap-xl">
-          {/* Chip kategori */}
+          {/* Pill Category Chips */}
           <section aria-label="Kategori menu">
             <div
-              className="flex items-center gap-sm overflow-x-auto no-scrollbar py-xs"
+              className="flex items-center gap-xs overflow-x-auto no-scrollbar py-[2px]"
               role="group"
               aria-label="Filter kategori"
             >
@@ -227,10 +206,10 @@ export const JualScreen: React.FC = () => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setCategory(cat.id)}
-                    className={`inline-flex items-center justify-center min-h-[48px] px-lg py-sm rounded-control font-label text-label-md whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`inline-flex items-center justify-center min-h-[42px] px-lg rounded-full font-label text-label-sm whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'bg-primary-soft border border-primary text-primary'
-                        : 'bg-surface border border-divider text-on-surface hover:bg-primary-soft'
+                        ? 'bg-obsidian text-on-obsidian shadow-xs'
+                        : 'bg-surface border border-divider text-on-surface-secondary hover:text-on-surface'
                     }`}
                   >
                     {cat.label}
@@ -244,7 +223,7 @@ export const JualScreen: React.FC = () => {
           {favoriteMenus.length > 0 && (
             <section aria-label="Favorit" className="flex flex-col gap-md">
               <h2 className="font-headline text-headline-md text-on-surface">Favorit</h2>
-              <div className="bg-surface border border-divider rounded-surface overflow-hidden lg:bg-transparent lg:border-0 lg:overflow-visible">
+              <div className="card-elevated rounded-surface overflow-hidden lg:bg-transparent lg:border-0 lg:shadow-none lg:overflow-visible">
                 <ul className="divide-y divide-divider lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-md">
                   {favoriteMenus.map(renderMenuRow)}
                 </ul>
@@ -256,7 +235,7 @@ export const JualScreen: React.FC = () => {
           {otherMenus.length > 0 && (
             <section aria-label="Menu lainnya" className="flex flex-col gap-md">
               <h2 className="font-headline text-headline-md text-on-surface">Menu lainnya</h2>
-              <div className="bg-surface border border-divider rounded-surface overflow-hidden lg:bg-transparent lg:border-0 lg:overflow-visible">
+              <div className="card-elevated rounded-surface overflow-hidden lg:bg-transparent lg:border-0 lg:shadow-none lg:overflow-visible">
                 <ul className="divide-y divide-divider lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-md">
                   {otherMenus.map(renderMenuRow)}
                 </ul>
@@ -265,7 +244,7 @@ export const JualScreen: React.FC = () => {
           )}
 
           {filteredMenus.length === 0 && (
-            <div className="bg-surface border border-divider rounded-surface p-xl text-center flex flex-col items-center gap-sm">
+            <div className="card-elevated rounded-surface p-xl text-center flex flex-col items-center gap-md">
               <p className="font-body text-body-md text-on-surface-secondary">
                 {state.menus.filter((m) => !m.isArchived).length === 0
                   ? 'Belum ada menu jualan. Tambahkan menu pertama Anda.'
@@ -275,7 +254,7 @@ export const JualScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('tambah-menu')}
-                  className="min-h-[44px] px-md rounded-control bg-primary text-on-primary font-label text-label-md cursor-pointer"
+                  className="min-h-[44px] px-xl rounded-full bg-primary text-on-primary font-label text-label-md cursor-pointer"
                 >
                   Tambah menu pertama
                 </button>
@@ -286,7 +265,7 @@ export const JualScreen: React.FC = () => {
                     setSearch('');
                     setCategory('semua');
                   }}
-                  className="min-h-[44px] px-md rounded-control border border-primary text-primary font-label text-label-md cursor-pointer"
+                  className="min-h-[44px] px-xl rounded-full bg-primary-soft text-primary font-label text-label-md cursor-pointer"
                 >
                   Tampilkan semua menu
                 </button>
@@ -296,14 +275,14 @@ export const JualScreen: React.FC = () => {
         </div>
 
         {/* Desktop Order Summary Panel (lg+) */}
-        <aside className="hidden lg:flex lg:col-span-4 lg:sticky lg:top-lg flex-col gap-md bg-surface border border-divider rounded-surface p-lg">
+        <aside className="hidden lg:flex lg:col-span-4 lg:sticky lg:top-lg flex-col gap-md card-elevated rounded-surface p-lg">
           <div className="flex items-center justify-between gap-sm pb-md border-b border-divider">
             <h2 className="font-headline text-headline-md text-on-surface">Ringkasan pesanan</h2>
             {cartSummary.totalCount > 0 && (
               <button
                 type="button"
                 onClick={clearCart}
-                className="min-h-[44px] px-sm rounded-control font-label text-label-sm text-danger hover:bg-danger/5 cursor-pointer"
+                className="min-h-[36px] px-md rounded-full font-label text-label-xs text-danger hover:bg-danger/8 cursor-pointer"
               >
                 Kosongkan
               </button>
@@ -312,7 +291,9 @@ export const JualScreen: React.FC = () => {
 
           {cartSummary.items.length === 0 ? (
             <div className="py-xl text-center flex flex-col items-center gap-sm text-on-surface-secondary">
-              <ShoppingBag className="w-8 h-8 opacity-50" aria-hidden="true" />
+              <span className="w-12 h-12 rounded-full bg-background flex items-center justify-center">
+                <ShoppingBag className="w-5 h-5 opacity-60" aria-hidden="true" />
+              </span>
               <p className="font-label text-label-md">Belum ada menu dipilih</p>
             </div>
           ) : (
@@ -320,28 +301,28 @@ export const JualScreen: React.FC = () => {
               {cartSummary.items.map(({ menu, qty, effectivePrice }) => (
                 <li key={menu.id} className="py-sm flex items-center justify-between gap-sm">
                   <div className="min-w-0 flex-1">
-                    <p className="font-body text-body-md text-on-surface truncate">{menu.name}</p>
-                    <p className="font-label text-label-sm text-on-surface-secondary tabular-nums">
+                    <p className="font-title text-body-md text-on-surface truncate">{menu.name}</p>
+                    <p className="font-label text-label-xs text-on-surface-secondary tabular-nums">
                       {formatRupiah(effectivePrice * qty)}
                     </p>
                   </div>
-                  <div className="inline-flex items-center rounded-control bg-background border border-divider overflow-hidden shrink-0">
+                  <div className="inline-flex items-center rounded-full bg-background border border-divider p-[2px] shrink-0">
                     <button
                       type="button"
                       aria-label={`Kurangi ${menu.name} dari pesanan`}
                       onClick={() => updateCartQty(menu.id, -1)}
-                      className="w-8 h-8 flex items-center justify-center text-primary hover:bg-primary-soft cursor-pointer"
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-primary hover:bg-primary-soft cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
-                    <span className="min-w-[24px] text-center font-amount text-label-md text-on-surface tabular-nums">
+                    <span className="min-w-[22px] text-center font-amount text-label-sm text-on-surface tabular-nums">
                       {qty}
                     </span>
                     <button
                       type="button"
                       aria-label={`Tambah ${menu.name} ke pesanan`}
                       onClick={() => updateCartQty(menu.id, 1)}
-                      className="w-8 h-8 flex items-center justify-center text-primary hover:bg-primary-soft cursor-pointer"
+                      className="w-7 h-7 rounded-full flex items-center justify-center bg-primary text-on-primary cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -364,21 +345,21 @@ export const JualScreen: React.FC = () => {
             type="button"
             disabled={cartSummary.totalCount === 0}
             onClick={() => openModal({ type: 'pembayaran' })}
-            className="w-full h-[52px] px-xl rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full h-[52px] px-xl rounded-full bg-primary hover-primary text-on-primary font-label text-label-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             Bayar
           </button>
         </aside>
       </main>
 
-      {/* Mobile Sticky Cart Bar above floating dock (< lg) */}
-      <div className="lg:hidden fixed bottom-[calc(92px+env(safe-area-inset-bottom))] inset-x-0 z-20 flex justify-center px-lg pointer-events-none">
-        <div className="w-full max-w-[390px] bg-surface border border-divider rounded-surface shadow-[0_-2px_12px_rgba(32,43,36,0.10)] px-lg py-sm flex items-center justify-between gap-md pointer-events-auto">
-          <div className="flex flex-col">
-            <span className="font-label text-label-sm text-on-surface-secondary tabular-nums">
-              {cartSummary.totalCount} item
+      {/* Mobile Floating Checkout Pill Bar above dock (< lg) */}
+      <div className="lg:hidden fixed bottom-[calc(88px+env(safe-area-inset-bottom))] inset-x-0 z-20 flex justify-center px-lg pointer-events-none">
+        <div className="w-full max-w-[398px] surface-obsidian rounded-full shadow-[var(--shadow-float)] pl-lg pr-sm py-sm flex items-center justify-between gap-md pointer-events-auto">
+          <div className="flex flex-col pl-xs">
+            <span className="font-label text-label-xs text-white/70 tabular-nums">
+              {cartSummary.totalCount} item dipilih
             </span>
-            <span className="font-amount text-amount-lg text-primary tabular-nums">
+            <span className="font-amount text-amount-lg text-white tabular-nums">
               {formatRupiah(cartSummary.subtotal)}
             </span>
           </div>
@@ -387,7 +368,7 @@ export const JualScreen: React.FC = () => {
             type="button"
             disabled={cartSummary.totalCount === 0}
             onClick={() => openModal({ type: 'pembayaran' })}
-            className="inline-flex items-center justify-center min-h-[48px] px-xl py-md rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center justify-center min-h-[46px] px-xl rounded-full bg-accent text-[#052214] font-label text-label-md font-bold disabled:opacity-35 cursor-pointer"
           >
             Bayar
           </button>
