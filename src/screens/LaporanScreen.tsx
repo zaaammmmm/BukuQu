@@ -142,7 +142,7 @@ export const LaporanScreen: React.FC = () => {
             <span className="w-14 h-14 rounded-full bg-primary-soft text-primary flex items-center justify-center">
               <BarChart2 className="w-7 h-7" aria-hidden="true" />
             </span>
-            <div className="flex flex-col gap-xs max-w-md">
+            <div className="flex flex-col gap-xs max-w-[440px]">
               <h2 className="font-headline text-headline-md text-on-surface">
                 Data tren belum cukup
               </h2>
@@ -164,7 +164,7 @@ export const LaporanScreen: React.FC = () => {
             {/* Finora-style Segmented Period Pill Bar */}
             <section aria-label="Pilih periode laporan">
               <div
-                className="bg-surface border border-divider rounded-full p-[4px] grid grid-cols-4 gap-xs max-w-lg shadow-[var(--shadow-card)]"
+                className="bg-surface border border-divider rounded-full p-[4px] grid grid-cols-4 gap-xs max-w-[520px] shadow-[var(--shadow-card)]"
                 role="group"
                 aria-label="Periode laporan"
               >
@@ -189,7 +189,7 @@ export const LaporanScreen: React.FC = () => {
                           setLaporanPeriod(chip.key);
                         }
                       }}
-                      className={`min-h-[40px] px-sm rounded-full font-label text-label-sm whitespace-nowrap cursor-pointer ${
+                      className={`min-h-[40px] px-xs sm:px-sm rounded-full font-label text-[12px] sm:text-label-sm whitespace-nowrap cursor-pointer ${
                         active
                           ? 'bg-primary text-on-primary shadow-xs'
                           : 'text-on-surface-secondary hover:text-on-surface'
@@ -342,7 +342,7 @@ export const LaporanScreen: React.FC = () => {
                     </table>
                   </div>
                 ) : (
-                  <div className="w-full overflow-hidden">
+                  <div className="w-full max-w-[460px] mx-auto overflow-hidden">
                     <svg
                       viewBox="0 0 326 194"
                       className="w-full h-auto block"
@@ -566,7 +566,7 @@ export const LaporanScreen: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="w-full overflow-hidden">
+                  <div className="w-full max-w-[380px] mx-auto overflow-hidden">
                     <svg
                       viewBox="0 0 326 150"
                       className="w-full h-auto block"
@@ -601,8 +601,8 @@ export const LaporanScreen: React.FC = () => {
                               width="20"
                               height={outH}
                               rx="6"
-                              fill="var(--color-obsidian)"
-                              opacity={w.current ? 0.85 : 0.35}
+                              fill="var(--color-on-surface-secondary)"
+                              opacity={w.current ? 0.65 : 0.35}
                             />
                             <text
                               x={baseX + 22}
@@ -627,7 +627,7 @@ export const LaporanScreen: React.FC = () => {
                       <span className="font-label text-label-xs text-on-surface">Kas masuk</span>
                     </span>
                     <span className="inline-flex items-center gap-xs">
-                      <span className="w-2.5 h-2.5 rounded-full bg-obsidian/70 inline-block" aria-hidden="true" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-on-surface-secondary/65 inline-block" aria-hidden="true" />
                       <span className="font-label text-label-xs text-on-surface-secondary">
                         Kas keluar
                       </span>

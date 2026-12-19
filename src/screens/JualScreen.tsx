@@ -190,7 +190,7 @@ export const JualScreen: React.FC = () => {
       </header>
 
       <main className="px-lg lg:px-xl pt-xs grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
-        <div className="lg:col-span-8 flex flex-col gap-xl">
+        <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-xl">
           {/* Pill Category Chips */}
           <section aria-label="Kategori menu">
             <div
@@ -224,7 +224,7 @@ export const JualScreen: React.FC = () => {
             <section aria-label="Favorit" className="flex flex-col gap-md">
               <h2 className="font-headline text-headline-md text-on-surface">Favorit</h2>
               <div className="card-elevated rounded-surface overflow-hidden lg:bg-transparent lg:border-0 lg:shadow-none lg:overflow-visible">
-                <ul className="divide-y divide-divider lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-md">
+                <ul className="divide-y divide-divider lg:divide-y-0 lg:grid lg:grid-cols-2 2xl:grid-cols-3 lg:gap-md">
                   {favoriteMenus.map(renderMenuRow)}
                 </ul>
               </div>
@@ -236,7 +236,7 @@ export const JualScreen: React.FC = () => {
             <section aria-label="Menu lainnya" className="flex flex-col gap-md">
               <h2 className="font-headline text-headline-md text-on-surface">Menu lainnya</h2>
               <div className="card-elevated rounded-surface overflow-hidden lg:bg-transparent lg:border-0 lg:shadow-none lg:overflow-visible">
-                <ul className="divide-y divide-divider lg:divide-y-0 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-md">
+                <ul className="divide-y divide-divider lg:divide-y-0 lg:grid lg:grid-cols-2 2xl:grid-cols-3 lg:gap-md">
                   {otherMenus.map(renderMenuRow)}
                 </ul>
               </div>
@@ -275,7 +275,7 @@ export const JualScreen: React.FC = () => {
         </div>
 
         {/* Desktop Order Summary Panel (lg+) */}
-        <aside className="hidden lg:flex lg:col-span-4 lg:sticky lg:top-lg flex-col gap-md card-elevated rounded-surface p-lg">
+        <aside className="hidden lg:flex lg:col-span-5 xl:col-span-4 lg:sticky lg:top-lg flex-col gap-md card-elevated rounded-surface p-lg">
           <div className="flex items-center justify-between gap-sm pb-md border-b border-divider">
             <h2 className="font-headline text-headline-md text-on-surface">Ringkasan pesanan</h2>
             {cartSummary.totalCount > 0 && (

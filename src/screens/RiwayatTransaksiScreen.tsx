@@ -117,7 +117,7 @@ export const RiwayatTransaksiScreen: React.FC = () => {
       <main className="px-lg lg:px-xl pt-lg flex flex-col gap-lg">
         {/* Toggle Penjualan / Pengeluaran */}
         <div
-          className="bg-surface border border-divider rounded-control p-xs grid grid-cols-2 gap-xs max-w-sm"
+          className="bg-surface border border-divider rounded-full p-[4px] grid grid-cols-2 gap-xs max-w-[380px] shadow-[var(--shadow-card)]"
           role="group"
           aria-label="Jenis catatan riwayat"
         >

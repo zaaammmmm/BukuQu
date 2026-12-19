@@ -11,7 +11,6 @@ import {
   Eye,
   EyeOff,
   HardDriveDownload,
-  Landmark,
   Plus,
   Receipt,
   ShoppingCart,
@@ -80,14 +79,14 @@ export const BerandaScreen: React.FC = () => {
     {
       label: 'Belanja',
       icon: ShoppingCart,
-      tone: 'bg-surface border border-divider text-on-surface',
+      tone: 'bg-primary-soft text-primary',
       onClick: () => navigate('daftar-belanja'),
     },
     {
-      label: 'Tutup buku',
-      icon: Landmark,
-      tone: 'bg-surface border border-divider text-on-surface',
-      onClick: () => openModal({ type: 'tutup-buku' }),
+      label: 'Modal menu',
+      icon: ClipboardList,
+      tone: 'bg-primary-soft text-primary',
+      onClick: () => openModal({ type: 'modal-menu' }),
     },
   ];
 
@@ -193,9 +192,9 @@ export const BerandaScreen: React.FC = () => {
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-sm pt-sm border-t border-white/15">
+            <div className="flex items-center justify-between flex-wrap gap-sm pt-sm border-t border-white/15">
               <div className="flex items-center gap-xs min-w-0">
-                <span className="inline-flex items-center gap-1 px-sm py-[3px] rounded-full bg-white/16 text-white font-label text-label-xs tabular-nums">
+                <span className="inline-flex items-center gap-1 px-sm py-[3px] rounded-full bg-white/16 text-white font-label text-label-xs tabular-nums shrink-0">
                   <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{formatRupiah(metrics.sales)}</span>
                 </span>
@@ -217,9 +216,21 @@ export const BerandaScreen: React.FC = () => {
           {/* Quick Actions Grid */}
           <section
             aria-label="Aksi cepat"
-            className="lg:col-span-7 flex flex-col justify-between gap-md"
+            className="lg:col-span-7 flex flex-col justify-between gap-md lg:bg-surface lg:border lg:border-divider lg:rounded-surface lg:p-lg lg:shadow-[var(--shadow-card)]"
           >
-            <div className="grid grid-cols-4 lg:grid-cols-6 gap-sm">
+            <div className="hidden lg:flex items-center justify-between gap-sm">
+              <h2 className="font-headline text-headline-md text-on-surface">Aksi cepat</h2>
+              <button
+                type="button"
+                onClick={() => navigate('laporan')}
+                className="inline-flex items-center gap-xs font-label text-label-xs text-primary hover:underline cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Lihat analitik</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-4 lg:grid-cols-3 xl:grid-cols-6 gap-sm">
               {quickActions.slice(0, 4).map((action) => {
                 const Icon = action.icon;
                 return (
@@ -227,14 +238,14 @@ export const BerandaScreen: React.FC = () => {
                     key={action.label}
                     type="button"
                     onClick={action.onClick}
-                    className="flex flex-col items-center gap-sm py-xs cursor-pointer group"
+                    className="flex flex-col items-center gap-sm py-xs lg:p-sm lg:rounded-control lg:hover:bg-background cursor-pointer group"
                   >
                     <span
-                      className={`w-[54px] h-[54px] rounded-[18px] flex items-center justify-center shadow-[var(--shadow-card)] ${action.tone}`}
+                      className={`w-[54px] h-[54px] lg:w-12 lg:h-12 rounded-[18px] lg:rounded-[14px] flex items-center justify-center shadow-[var(--shadow-card)] ${action.tone}`}
                     >
                       <Icon className="w-5 h-5" aria-hidden="true" />
                     </span>
-                    <span className="font-label text-label-sm text-on-surface text-center leading-tight">
+                    <span className="font-label text-label-xs sm:text-label-sm text-on-surface text-center leading-tight">
                       {action.label}
                     </span>
                   </button>
@@ -248,10 +259,10 @@ export const BerandaScreen: React.FC = () => {
                     key={action.label}
                     type="button"
                     onClick={action.onClick}
-                    className="hidden lg:flex flex-col items-center gap-sm py-xs cursor-pointer group"
+                    className="hidden lg:flex flex-col items-center gap-sm p-sm rounded-control hover:bg-background cursor-pointer group"
                   >
                     <span
-                      className={`w-[54px] h-[54px] rounded-[18px] flex items-center justify-center shadow-[var(--shadow-card)] ${action.tone}`}
+                      className={`w-12 h-12 rounded-[14px] flex items-center justify-center shadow-[var(--shadow-card)] ${action.tone}`}
                     >
                       <Icon className="w-5 h-5" aria-hidden="true" />
                     </span>
@@ -263,12 +274,12 @@ export const BerandaScreen: React.FC = () => {
               })}
             </div>
 
-            {/* Secondary quick links strip */}
-            <div className="grid grid-cols-3 gap-sm">
+            {/* Mobile-only Secondary quick links strip */}
+            <div className="grid grid-cols-3 gap-sm lg:hidden">
               <button
                 type="button"
                 onClick={() => openModal({ type: 'modal-menu' })}
-                className="card-elevated rounded-control px-md py-sm min-h-[44px] flex items-center justify-center gap-xs font-label text-label-sm text-on-surface hover:bg-primary-soft cursor-pointer"
+                className="card-elevated rounded-control px-sm py-sm min-h-[44px] flex items-center justify-center gap-xs font-label text-label-xs text-on-surface hover:bg-primary-soft cursor-pointer"
               >
                 <ClipboardList className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                 <span className="truncate">Modal menu</span>
@@ -276,7 +287,7 @@ export const BerandaScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('daftar-belanja')}
-                className="card-elevated rounded-control px-md py-sm min-h-[44px] flex items-center justify-center gap-xs font-label text-label-sm text-on-surface hover:bg-primary-soft cursor-pointer"
+                className="card-elevated rounded-control px-sm py-sm min-h-[44px] flex items-center justify-center gap-xs font-label text-label-xs text-on-surface hover:bg-primary-soft cursor-pointer"
               >
                 <ShoppingCart className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                 <span className="truncate">Belanja</span>
@@ -284,7 +295,7 @@ export const BerandaScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('laporan')}
-                className="card-elevated rounded-control px-md py-sm min-h-[44px] flex items-center justify-center gap-xs font-label text-label-sm text-on-surface hover:bg-primary-soft cursor-pointer"
+                className="card-elevated rounded-control px-sm py-sm min-h-[44px] flex items-center justify-center gap-xs font-label text-label-xs text-on-surface hover:bg-primary-soft cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                 <span className="truncate">Analitik</span>
@@ -333,28 +344,32 @@ export const BerandaScreen: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-md">
-            <article className="card-elevated rounded-surface p-lg flex flex-col justify-between gap-sm">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-sm sm:gap-md">
+            <article className="card-elevated rounded-surface p-md sm:p-lg flex flex-col justify-between gap-sm min-w-0">
               <div className="flex items-center justify-between gap-xs">
-                <span className="font-label text-label-sm text-on-surface-secondary">Penjualan</span>
-                <span className="px-sm py-[2px] rounded-full bg-primary-soft text-primary font-label text-label-xs tabular-nums">
+                <span className="font-label text-label-xs sm:text-label-sm text-on-surface-secondary truncate">
+                  Penjualan
+                </span>
+                <span className="px-sm py-[2px] rounded-full bg-primary-soft text-primary font-label text-label-xs tabular-nums shrink-0">
                   {metrics.txCount}x
                 </span>
               </div>
-              <p className="font-amount text-amount-lg text-on-surface tabular-nums tracking-tight">
+              <p className="font-amount text-[17px] leading-[22px] sm:text-amount-lg text-on-surface tabular-nums tracking-tight truncate">
                 {formatRupiah(metrics.sales)}
               </p>
-              <span className="font-label text-label-xs text-on-surface-secondary">
+              <span className="font-label text-label-xs text-on-surface-secondary truncate">
                 Omzet kotor
               </span>
             </article>
 
-            <article className="card-elevated rounded-surface p-lg flex flex-col justify-between gap-sm">
+            <article className="card-elevated rounded-surface p-md sm:p-lg flex flex-col justify-between gap-sm min-w-0">
               <div className="flex items-center justify-between gap-xs">
-                <span className="font-label text-label-sm text-on-surface-secondary">Pengeluaran</span>
+                <span className="font-label text-label-xs sm:text-label-sm text-on-surface-secondary truncate">
+                  Pengeluaran
+                </span>
                 <ArrowDownLeft className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
               </div>
-              <p className="font-amount text-amount-lg text-on-surface tabular-nums tracking-tight">
+              <p className="font-amount text-[17px] leading-[22px] sm:text-amount-lg text-on-surface tabular-nums tracking-tight truncate">
                 {formatRupiah(metrics.expenses)}
               </p>
               <span className="font-label text-label-xs text-on-surface-secondary truncate">
@@ -362,18 +377,20 @@ export const BerandaScreen: React.FC = () => {
               </span>
             </article>
 
-            <article className="card-elevated rounded-surface p-lg flex flex-col justify-between gap-sm">
+            <article className="card-elevated rounded-surface p-md sm:p-lg flex flex-col justify-between gap-sm min-w-0">
               <div className="flex items-center justify-between gap-xs">
-                <span className="font-label text-label-sm text-on-surface-secondary">Laba bersih</span>
+                <span className="font-label text-label-xs sm:text-label-sm text-on-surface-secondary truncate">
+                  Laba bersih
+                </span>
                 <span className="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
               </div>
               {metrics.profit === null ? (
-                <p className="font-title text-title-md text-on-surface-secondary">
+                <p className="font-title text-body-md sm:text-title-md text-on-surface-secondary truncate">
                   {metrics.cogsCoverage === 'partial' ? 'HPP belum lengkap' : 'Belum dihitung'}
                 </p>
               ) : (
                 <p
-                  className={`font-amount text-amount-lg tabular-nums tracking-tight ${
+                  className={`font-amount text-[17px] leading-[22px] sm:text-amount-lg tabular-nums tracking-tight truncate ${
                     metrics.profit >= 0 ? 'text-primary' : 'text-danger'
                   }`}
                 >
@@ -383,28 +400,30 @@ export const BerandaScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openModal({ type: 'modal-menu' })}
-                className="self-start font-label text-label-xs text-primary hover:underline cursor-pointer"
+                className="self-start font-label text-label-xs text-primary hover:underline cursor-pointer truncate max-w-full"
               >
                 {metrics.profit === null ? 'Isi modal bahan' : 'Ubah modal bahan'}
               </button>
             </article>
 
-            <article className="card-elevated rounded-surface p-lg flex flex-col justify-between gap-sm">
+            <article className="card-elevated rounded-surface p-md sm:p-lg flex flex-col justify-between gap-sm min-w-0">
               <div className="flex items-center justify-between gap-xs">
-                <span className="font-label text-label-sm text-on-surface-secondary">Piutang</span>
+                <span className="font-label text-label-xs sm:text-label-sm text-on-surface-secondary truncate">
+                  Piutang
+                </span>
                 {unpaidDebts.length > 0 && (
-                  <span className="px-sm py-[2px] rounded-full bg-warning text-on-warning font-label text-label-xs tabular-nums">
+                  <span className="px-sm py-[2px] rounded-full bg-warning text-on-warning font-label text-label-xs tabular-nums shrink-0">
                     {unpaidDebts.length}
                   </span>
                 )}
               </div>
-              <p className="font-amount text-amount-lg text-on-surface tabular-nums tracking-tight">
+              <p className="font-amount text-[17px] leading-[22px] sm:text-amount-lg text-on-surface tabular-nums tracking-tight truncate">
                 {formatRupiah(totalUnpaidDebtAmount)}
               </p>
               <button
                 type="button"
                 onClick={() => navigate('utang-pelanggan')}
-                className="self-start font-label text-label-xs text-primary hover:underline cursor-pointer"
+                className="self-start font-label text-label-xs text-primary hover:underline cursor-pointer truncate max-w-full"
               >
                 {unpaidDebts.length > 0 ? 'Kelola utang' : 'Semua lunas'}
               </button>

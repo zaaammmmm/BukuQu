@@ -28,7 +28,7 @@ export const OnboardingScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-xl mx-auto min-h-dvh flex flex-col bg-background ambient-top-wash px-lg lg:px-xl pt-xl pb-2xl gap-xl">
+    <div className="w-full max-w-[430px] lg:max-w-[560px] mx-auto min-h-dvh flex flex-col bg-background ambient-top-wash px-lg lg:px-xl pt-xl pb-2xl gap-xl">
       {/* Finora-inspired Hero Header */}
       <header className="hero-card-emerald rounded-surface px-xl py-xl text-white flex flex-col gap-md">
         <div className="inline-flex items-center gap-sm self-start px-md py-xs rounded-full bg-white/15 border border-white/15">
