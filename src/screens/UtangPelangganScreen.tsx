@@ -23,8 +23,8 @@ export const UtangPelangganScreen: React.FC = () => {
   return (
     <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header kontekstual */}
-      <header className="flex flex-col lg:px-xl lg:pt-lg">
-        <div className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-md lg:py-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-sm lg:gap-lg">
+      <header className="flex flex-col">
+        <div className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-sm lg:gap-lg">
           <div className="flex items-center gap-sm">
             <button
               type="button"
@@ -62,7 +62,7 @@ export const UtangPelangganScreen: React.FC = () => {
         </div>
       </header>
 
-      <main className="px-lg lg:px-xl pt-lg flex flex-col gap-xl">
+      <main className="px-lg lg:px-xl pt-xs flex flex-col gap-xl">
         {/* Daftar pelanggan yang belum lunas */}
         <section aria-label="Daftar utang pelanggan">
           <div className="bg-surface border border-divider rounded-surface overflow-hidden">

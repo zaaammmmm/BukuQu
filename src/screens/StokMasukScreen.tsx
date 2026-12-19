@@ -31,9 +31,9 @@ export const StokMasukScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl lg:px-lg lg:pt-lg">
+    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header Task Flow */}
-      <header className="bg-header text-on-header px-lg pt-md pb-lg rounded-b-surface lg:rounded-surface flex items-center gap-sm">
+      <header className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-md flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('stok')}
@@ -48,7 +48,7 @@ export const StokMasukScreen: React.FC = () => {
         </div>
       </header>
 
-      <main className="px-lg pt-md flex flex-col gap-md">
+      <main className="px-lg lg:px-xl pt-xs flex flex-col gap-md">
         {/* Pilih bahan */}
         <section aria-label="Pilih bahan" className="flex flex-col gap-sm">
           <h2 className="font-label text-label-md text-on-surface">Pilih bahan</h2>

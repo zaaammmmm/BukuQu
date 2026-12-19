@@ -31,8 +31,8 @@ export const TambahBahanScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl lg:px-lg lg:pt-lg">
-      <header className="bg-header text-on-header px-lg pt-md pb-lg rounded-b-surface lg:rounded-surface flex items-center gap-sm">
+    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
+      <header className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-md flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('stok')}
@@ -47,7 +47,7 @@ export const TambahBahanScreen: React.FC = () => {
         </div>
       </header>
 
-      <main className="px-lg pt-lg flex flex-col gap-xl">
+      <main className="px-lg lg:px-xl pt-xs flex flex-col gap-xl">
         {/* Nama bahan */}
         <section className="flex flex-col gap-xs">
           <label htmlFor="nama-bahan" className="font-label text-label-md text-on-surface">

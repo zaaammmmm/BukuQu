@@ -107,9 +107,9 @@ export const CatatPengeluaranScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[430px] lg:max-w-3xl mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl lg:px-lg lg:pt-lg">
+    <div className="w-full max-w-[430px] lg:max-w-[1360px] mx-auto min-h-dvh flex flex-col bg-background pb-[104px] lg:pb-2xl">
       {/* Header Task Flow */}
-      <header className="bg-header text-on-header px-lg pt-lg pb-xl rounded-b-surface lg:rounded-surface flex items-center gap-sm">
+      <header className="bg-header text-on-header px-lg lg:px-xl pt-lg pb-md flex items-center gap-sm">
         <button
           type="button"
           onClick={() => navigate('beranda')}
@@ -124,7 +124,7 @@ export const CatatPengeluaranScreen: React.FC = () => {
         </div>
       </header>
 
-      <main className="px-lg pt-lg flex flex-col gap-xl">
+      <main className="px-lg lg:px-xl pt-xs flex flex-col gap-xl">
         {/* Pertanyaan pertama: Uang ini untuk apa? */}
         <section aria-label="Tujuan pengeluaran" className="flex flex-col gap-sm">
           <h2 className="font-headline text-headline-md text-on-surface">Uang ini untuk apa?</h2>
