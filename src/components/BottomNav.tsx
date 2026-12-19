@@ -31,6 +31,8 @@ const TASK_FLOW_ROUTES: ScreenRoute[] = [
   'splash',
 ];
 
+const DESKTOP_ITEM_STRIDE = 50; // 46px item height + 4px gap
+
 export const BottomNav: React.FC = () => {
   const {
     activeTab,
@@ -57,6 +59,11 @@ export const BottomNav: React.FC = () => {
     { tab: 'laporan', target: 'laporan', label: 'Laporan', icon: BarChart3 },
     { tab: 'lainnya', target: 'lainnya', label: 'Lainnya', icon: LayoutGrid },
   ];
+
+  const activeIndex = Math.max(
+    0,
+    navItems.findIndex((item) => item.tab === activeTab)
+  );
 
   return (
     <>
@@ -94,7 +101,13 @@ export const BottomNav: React.FC = () => {
             </span>
           </div>
 
-          <nav className="flex flex-col gap-xs" aria-label="Menu utama">
+          {/* Main Nav with GPU-composited sliding active pill */}
+          <nav className="relative flex flex-col gap-[4px]" aria-label="Menu utama">
+            <span
+              aria-hidden="true"
+              className="nav-indicator pointer-events-none absolute top-0 left-0 right-0 h-[46px] rounded-full bg-obsidian shadow-xs"
+              style={{ transform: `translateY(${activeIndex * DESKTOP_ITEM_STRIDE}px)` }}
+            />
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.tab;
@@ -104,31 +117,32 @@ export const BottomNav: React.FC = () => {
                   type="button"
                   onClick={() => navigate(item.target)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`w-full min-h-[46px] px-md py-sm rounded-full flex items-center justify-between gap-sm font-label text-label-md cursor-pointer ${
+                  className={`relative z-10 w-full h-[46px] px-md rounded-full flex items-center justify-between gap-sm font-label text-label-md cursor-pointer ${
                     isActive
-                      ? 'bg-obsidian text-on-obsidian shadow-xs'
-                      : 'text-on-surface-secondary hover:bg-background hover:text-on-surface'
+                      ? 'text-on-obsidian'
+                      : 'text-on-surface-secondary hover:bg-background/80 hover:text-on-surface'
                   }`}
                 >
                   <span className="inline-flex items-center gap-md">
-                    <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+                    <Icon
+                      className={`nav-motion w-[18px] h-[18px] shrink-0 ${
+                        isActive ? 'scale-105' : 'scale-100'
+                      }`}
+                      aria-hidden="true"
+                    />
                     <span>{item.label}</span>
                   </span>
                   {item.tab === 'jual' && cartSummary.totalCount > 0 && (
                     <span
                       className={`px-sm py-[2px] rounded-full text-label-xs tabular-nums ${
-                        isActive ? 'bg-accent text-obsidian' : 'bg-primary-soft text-primary'
+                        isActive ? 'bg-accent text-[#052214]' : 'bg-primary-soft text-primary'
                       }`}
                     >
                       {cartSummary.totalCount}
                     </span>
                   )}
                   {item.tab === 'stok' && lowStockIngredients.length > 0 && (
-                    <span
-                      className={`px-sm py-[2px] rounded-full text-label-xs tabular-nums ${
-                        isActive ? 'bg-warning text-on-warning' : 'bg-warning text-on-warning'
-                      }`}
-                    >
+                    <span className="px-sm py-[2px] rounded-full text-label-xs tabular-nums bg-warning text-on-warning">
                       {lowStockIngredients.length}
                     </span>
                   )}
@@ -137,7 +151,7 @@ export const BottomNav: React.FC = () => {
             })}
           </nav>
 
-          <div className="border-t border-divider pt-lg flex flex-col gap-xs">
+          <div className="border-t border-divider pt-lg flex flex-col gap-[4px]">
             <p className="px-md font-label text-label-xs uppercase tracking-wider text-on-surface-secondary mb-xs">
               Pintasan cepat
             </p>
@@ -239,65 +253,76 @@ export const BottomNav: React.FC = () => {
         </div>
       </aside>
 
-      {/* Mobile Floating Pill Bottom Navigation Dock (< lg) */}
+      {/* Mobile Floating Pill Bottom Navigation Dock (< lg) with Sliding Active Pill */}
       {!hideMobileDock && (
         <nav
           aria-label="Navigasi utama"
           className="lg:hidden fixed bottom-[calc(14px+env(safe-area-inset-bottom))] inset-x-0 z-30 flex justify-center px-lg pointer-events-none"
         >
-          <div className="w-full max-w-[398px] bg-surface/95 backdrop-blur-md border border-divider/90 rounded-full shadow-[var(--shadow-float)] p-[6px] grid grid-cols-5 gap-[2px] pointer-events-auto">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.tab;
-              const badgeCount =
-                item.tab === 'jual'
-                  ? cartSummary.totalCount
-                  : item.tab === 'stok'
-                    ? lowStockIngredients.length
-                    : 0;
+          <div className="w-full max-w-[398px] bg-surface/95 backdrop-blur-md border border-divider/90 rounded-full shadow-[var(--shadow-float)] p-[6px] pointer-events-auto">
+            <div className="relative grid grid-cols-5">
+              <span
+                aria-hidden="true"
+                className="nav-indicator pointer-events-none absolute inset-y-0 left-0 w-1/5 rounded-full bg-obsidian shadow-xs"
+                style={{ transform: `translateX(${activeIndex * 100}%)` }}
+              />
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.tab;
+                const badgeCount =
+                  item.tab === 'jual'
+                    ? cartSummary.totalCount
+                    : item.tab === 'stok'
+                      ? lowStockIngredients.length
+                      : 0;
 
-              return (
-                <button
-                  key={item.tab}
-                  type="button"
-                  onClick={() => navigate(item.target)}
-                  aria-label={item.label}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`relative min-h-[52px] px-xs rounded-full flex flex-col items-center justify-center cursor-pointer ${
-                    isActive
-                      ? 'bg-obsidian text-on-obsidian'
-                      : 'text-on-surface-secondary hover:text-on-surface'
-                  }`}
-                >
-                  <span className="relative inline-flex items-center justify-center">
-                    <Icon className="w-[21px] h-[21px]" aria-hidden="true" />
-                    {badgeCount > 0 && (
-                      <span
-                        className={`absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center tabular-nums ${
-                          item.tab === 'stok'
-                            ? 'bg-warning text-on-warning'
-                            : 'bg-accent text-obsidian'
-                        }`}
-                      >
-                        {badgeCount}
-                      </span>
-                    )}
-                  </span>
-                  <span
-                    aria-hidden={!isActive}
-                    className={`nav-label-motion grid w-full justify-items-center ${
+                return (
+                  <button
+                    key={item.tab}
+                    type="button"
+                    onClick={() => navigate(item.target)}
+                    aria-label={item.label}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`relative z-10 min-h-[52px] px-xs rounded-full flex flex-col items-center justify-center cursor-pointer ${
                       isActive
-                        ? 'grid-rows-[1fr] opacity-100 mt-[2px]'
-                        : 'grid-rows-[0fr] opacity-0 mt-0 pointer-events-none'
+                        ? 'text-on-obsidian'
+                        : 'text-on-surface-secondary hover:text-on-surface'
                     }`}
                   >
-                    <span className="overflow-hidden font-label text-[10px] leading-tight whitespace-nowrap">
-                      {item.label}
+                    <span
+                      className={`nav-motion relative inline-flex items-center justify-center ${
+                        isActive ? 'scale-[0.9] -translate-y-[1px]' : 'scale-100 translate-y-0'
+                      }`}
+                    >
+                      <Icon className="w-[21px] h-[21px]" aria-hidden="true" />
+                      {badgeCount > 0 && (
+                        <span
+                          className={`absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center tabular-nums ${
+                            item.tab === 'stok'
+                              ? 'bg-warning text-on-warning'
+                              : 'bg-accent text-[#052214]'
+                          }`}
+                        >
+                          {badgeCount}
+                        </span>
+                      )}
                     </span>
-                  </span>
-                </button>
-              );
-            })}
+                    <span
+                      aria-hidden={!isActive}
+                      className={`nav-label-motion grid w-full justify-items-center ${
+                        isActive
+                          ? 'grid-rows-[1fr] opacity-100 mt-[2px]'
+                          : 'grid-rows-[0fr] opacity-0 mt-0 pointer-events-none'
+                      }`}
+                    >
+                      <span className="overflow-hidden font-label text-[10px] leading-tight whitespace-nowrap">
+                        {item.label}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </nav>
       )}
