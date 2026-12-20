@@ -182,6 +182,7 @@ interface BukuQuContextValue {
     initialCashBalance: number;
   }) => void;
   completeOnboardingDemo: () => void;
+  exitToOnboarding: () => void;
   // Cart & POS
   updateCartQty: (menuId: string, delta: number) => void;
   setCartItemPrice: (menuId: string, customPrice: number | undefined) => void;
@@ -456,6 +457,14 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setState(demo);
     navigate('beranda');
     showToast('Data contoh Warung Bu Tini dimuat');
+  };
+
+  const exitToOnboarding = () => {
+    clearAllIndexedDbData().catch(() => {});
+    setState({ ...UNINITIALIZED_STATE });
+    setModal({ type: 'none' });
+    navigate('beranda');
+    showToast('Kembali ke pengaturan usaha awal', 'info');
   };
 
   const cartSummary = useMemo(() => {
@@ -1644,6 +1653,7 @@ export const BukuQuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     showToast,
     completeOnboardingFresh,
     completeOnboardingDemo,
+    exitToOnboarding,
     updateCartQty,
     setCartItemPrice,
     clearCart,

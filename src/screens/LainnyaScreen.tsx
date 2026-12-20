@@ -7,6 +7,7 @@ import {
   HelpCircle,
   History,
   Landmark,
+  LogOut,
   Moon,
   ShoppingCart,
   Store,
@@ -32,6 +33,7 @@ export const LainnyaScreen: React.FC = () => {
     notificationPrefs,
     setNotificationPrefs,
     requestBrowserNotifications,
+    exitToOnboarding,
   } = useBukuQu();
 
   const operationalItems = [
@@ -94,6 +96,21 @@ export const LainnyaScreen: React.FC = () => {
       subtitle: 'Cara cepat pakai kasir, stok, dan cadangan',
       icon: HelpCircle,
       onClick: () => navigate('bantuan'),
+    },
+    {
+      title: 'Keluar simulasi / Mulai usaha baru',
+      subtitle: 'Hapus data saat ini dan kembali ke layar awal',
+      icon: LogOut,
+      danger: true,
+      onClick: () => {
+        if (
+          window.confirm(
+            'Keluar dari profil saat ini dan kembali ke pengaturan awal? Data di perangkat ini akan dihapus.'
+          )
+        ) {
+          exitToOnboarding();
+        }
+      },
     },
   ];
 
@@ -201,26 +218,43 @@ export const LainnyaScreen: React.FC = () => {
             <div className="card-elevated rounded-surface overflow-hidden divide-y divide-divider">
               {settingsItems.map((item) => {
                 const Icon = item.icon;
+                const isDanger = 'danger' in item && item.danger;
                 return (
                   <button
                     key={item.title}
                     type="button"
                     onClick={item.onClick}
-                    className="w-full text-left px-lg py-md min-h-[66px] flex items-center justify-between gap-md hover:bg-primary-soft/50 cursor-pointer"
+                    className={`w-full text-left px-lg py-md min-h-[66px] flex items-center justify-between gap-md cursor-pointer ${
+                      isDanger ? 'hover:bg-danger/8' : 'hover:bg-primary-soft/50'
+                    }`}
                   >
                     <div className="flex items-center gap-md min-w-0">
-                      <span className="w-10 h-10 rounded-[14px] bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                      <span
+                        className={`w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0 ${
+                          isDanger
+                            ? 'bg-danger/10 text-danger'
+                            : 'bg-primary-soft text-primary'
+                        }`}
+                      >
                         <Icon className="w-5 h-5" aria-hidden="true" />
                       </span>
                       <div className="flex flex-col gap-[2px] min-w-0">
-                        <p className="font-title text-title-md text-on-surface">{item.title}</p>
+                        <p
+                          className={`font-title text-title-md ${
+                            isDanger ? 'text-danger' : 'text-on-surface'
+                          }`}
+                        >
+                          {item.title}
+                        </p>
                         <p className="font-label text-label-xs text-on-surface-secondary truncate">
                           {item.subtitle}
                         </p>
                       </div>
                     </div>
                     <ChevronRight
-                      className="w-5 h-5 text-on-surface-secondary shrink-0"
+                      className={`w-5 h-5 shrink-0 ${
+                        isDanger ? 'text-danger/70' : 'text-on-surface-secondary'
+                      }`}
                       aria-hidden="true"
                     />
                   </button>

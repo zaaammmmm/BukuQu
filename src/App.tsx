@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import React, { useCallback, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { AppModals, ToastHost } from './components/Modals';
 import { PaymentSheet } from './components/PaymentSheet';
+import { BrowserModeBanner, StartupSplashPwa } from './components/PwaInstallGate';
 import { BukuQuProvider, useBukuQu } from './context/BukuQuContext';
 import { BantuanPanduanScreen } from './screens/BantuanPanduanScreen';
 import { BerandaScreen } from './screens/BerandaScreen';
@@ -25,73 +25,12 @@ import { TambahEditMenuScreen } from './screens/TambahEditMenuScreen';
 import { UtangCatatPembayaranScreen } from './screens/UtangCatatPembayaranScreen';
 import { UtangPelangganScreen } from './screens/UtangPelangganScreen';
 
-const StartupSplashOverlay: React.FC<{
-  warungName?: string;
-  exiting: boolean;
-}> = ({ warungName, exiting }) => {
-  const [imgErr, setImgErr] = useState(false);
-
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-label="Memuat BukuQu"
-      className={`fixed inset-0 z-[80] hero-card-emerald text-white flex flex-col items-center justify-center px-xl ${
-        exiting ? 'splash-exit' : ''
-      }`}
-    >
-      <div className="splash-logo-enter flex flex-col items-center text-center gap-lg max-w-[320px]">
-        {!imgErr ? (
-          <img
-            src="/icons/icon-192.png"
-            alt="Logo BukuQu"
-            width={88}
-            height={88}
-            onError={() => setImgErr(true)}
-            className="w-[88px] h-[88px] rounded-[24px] object-cover shadow-[0_14px_34px_rgba(0,0,0,0.3)] ring-2 ring-white/25"
-          />
-        ) : (
-          <div className="w-[88px] h-[88px] rounded-[24px] bg-white text-primary flex items-center justify-center shadow-[0_14px_34px_rgba(0,0,0,0.3)]">
-            <BookOpen className="w-11 h-11" aria-hidden="true" />
-          </div>
-        )}
-
-        <div className="flex flex-col gap-xs">
-          <p className="font-headline text-brand-lg text-white tracking-tight">BukuQu</p>
-          <p className="font-label text-label-sm text-white/80">
-            {warungName || 'Catatan kas & penjualan harian'}
-          </p>
-        </div>
-
-        <div className="w-[148px] h-[4px] rounded-full bg-white/20 overflow-hidden mt-xs">
-          <div className="splash-progress-fill h-full w-full origin-left rounded-full bg-white" />
-        </div>
-      </div>
-    </div>
-  );
-};
-
 const AppShell: React.FC = () => {
   const { isHydrated, state, route } = useBukuQu();
-  const [minSplashDone, setMinSplashDone] = useState(false);
-  const [splashMounted, setSplashMounted] = useState(true);
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const minMs = prefersReduced ? 320 : 750;
-    const timer = window.setTimeout(() => setMinSplashDone(true), minMs);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  const splashExiting = isHydrated && minSplashDone;
-
-  useEffect(() => {
-    if (!splashExiting) return;
-    const unmountTimer = window.setTimeout(() => setSplashMounted(false), 280);
-    return () => window.clearTimeout(unmountTimer);
-  }, [splashExiting]);
+  const [appRevealed, setAppRevealed] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+  const handleReveal = useCallback(() => setAppRevealed(true), []);
+  const handleIntroComplete = useCallback(() => setIntroDone(true), []);
 
   const renderScreen = () => {
     switch (route) {
@@ -142,16 +81,20 @@ const AppShell: React.FC = () => {
 
   return (
     <>
-      {isHydrated && (
+      {isHydrated && appRevealed && (
         !state.hasCompletedOnboarding ? (
-          <>
+          <div className="min-h-dvh flex flex-col">
+            <BrowserModeBanner />
             <OnboardingScreen />
             <ToastHost />
-          </>
+          </div>
         ) : (
           <div className="min-h-dvh bg-background text-on-background flex">
             {route !== 'splash' && <BottomNav />}
-            <div className="flex-1 min-w-0">{renderScreen()}</div>
+            <div className="flex-1 min-w-0 flex flex-col">
+              {route !== 'splash' && <BrowserModeBanner />}
+              <div className="flex-1 min-w-0">{renderScreen()}</div>
+            </div>
             <PaymentSheet />
             <AppModals />
             <ToastHost />
@@ -159,10 +102,12 @@ const AppShell: React.FC = () => {
         )
       )}
 
-      {splashMounted && (
-        <StartupSplashOverlay
+      {!introDone && (
+        <StartupSplashPwa
+          isHydrated={isHydrated}
           warungName={isHydrated && state.hasCompletedOnboarding ? state.warungName : undefined}
-          exiting={splashExiting}
+          onReveal={handleReveal}
+          onComplete={handleIntroComplete}
         />
       )}
     </>
