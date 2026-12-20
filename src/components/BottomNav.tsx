@@ -16,6 +16,7 @@ import {
 import { useBukuQu } from '../context/BukuQuContext';
 import { MainTab, ScreenRoute } from '../types';
 import { formatRupiah } from '../utils/format';
+import { AnimatedRupiah } from './AnimatedRupiah';
 
 const TASK_FLOW_ROUTES: ScreenRoute[] = [
   'catat-pengeluaran',
@@ -97,7 +98,7 @@ export const BottomNav: React.FC = () => {
               Saldo kas laci
             </span>
             <span className="font-amount text-amount-lg text-white tabular-nums tracking-tight">
-              {formatRupiah(cashBalance)}
+              <AnimatedRupiah value={cashBalance} />
             </span>
           </div>
 

@@ -257,6 +257,15 @@
     transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
     pointer-events: none;
   }
+  .chart-bar-grow {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: bar-grow 540ms var(--ease-out) both;
+  }
+  .progress-bar-grow {
+    transform-origin: left center;
+    animation: progress-grow 520ms var(--ease-out) both;
+  }
   @starting-style {
     .backdrop-enter {
       opacity: 0;
@@ -288,6 +297,26 @@
   }
 }
 
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0.06);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes progress-grow {
+  from {
+    transform: scaleX(0.04);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .hover-primary:hover {
     background-color: var(--color-primary-hover);
@@ -310,7 +339,9 @@
   .nav-label-motion {
     transition: opacity 150ms ease !important;
   }
-  .splash-logo-enter {
+  .splash-logo-enter,
+  .chart-bar-grow,
+  .progress-bar-grow {
     animation: none !important;
   }
   .splash-exit {

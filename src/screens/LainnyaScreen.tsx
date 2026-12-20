@@ -14,6 +14,7 @@ import {
   Users,
   Utensils,
 } from 'lucide-react';
+import { AnimatedRupiah } from '../components/AnimatedRupiah';
 import { useBukuQu } from '../context/BukuQuContext';
 import { ThemeMode } from '../types';
 import { formatRupiah } from '../utils/format';
@@ -145,7 +146,7 @@ export const LainnyaScreen: React.FC = () => {
               <div className="flex flex-col sm:text-right">
                 <span className="font-label text-label-xs text-white/75">Saldo kas laci</span>
                 <span className="font-amount text-amount-lg text-white tabular-nums">
-                  {formatRupiah(cashBalance)}
+                  <AnimatedRupiah value={cashBalance} />
                 </span>
               </div>
               <span className="w-10 h-10 rounded-full bg-white/16 flex items-center justify-center shrink-0">

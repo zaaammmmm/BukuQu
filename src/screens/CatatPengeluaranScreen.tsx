@@ -14,6 +14,7 @@ import {
   QrCode,
   Store,
 } from 'lucide-react';
+import { AnimatedRupiah } from '../components/AnimatedRupiah';
 import { useBukuQu } from '../context/BukuQuContext';
 import { ExpensePurpose, PaymentMethod } from '../types';
 import { formatRupiah, formatShortTime, offsetDateKey, parseRupiahInput, toLocalDateKey } from '../utils/format';
@@ -124,7 +125,8 @@ export const CatatPengeluaranScreen: React.FC = () => {
         </div>
       </header>
 
-      <main className="px-lg lg:px-xl pt-xs flex flex-col gap-xl">
+      <main className="px-lg lg:px-xl pt-xs grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+        <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-xl">
         {/* Pertanyaan pertama: Uang ini untuk apa? */}
         <section aria-label="Tujuan pengeluaran" className="flex flex-col gap-sm">
           <h2 className="font-headline text-headline-md text-on-surface">Uang ini untuk apa?</h2>
@@ -441,16 +443,46 @@ export const CatatPengeluaranScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* Desktop inline submit */}
-        <div className="hidden lg:block">
+        </div>
+
+        {/* Desktop Live Summary & Submit Panel */}
+        <aside className="hidden lg:flex lg:col-span-5 xl:col-span-4 lg:sticky lg:top-lg flex-col gap-lg card-elevated rounded-surface p-xl">
+          <div className="flex flex-col gap-xs pb-md border-b border-divider">
+            <span className="font-label text-label-xs uppercase tracking-wider text-on-surface-secondary">
+              Ringkasan catatan
+            </span>
+            <p className="font-amount text-[28px] leading-[34px] font-extrabold text-on-surface tabular-nums tracking-tight">
+              <AnimatedRupiah value={amount} duration={260} />
+            </p>
+          </div>
+
+          <dl className="flex flex-col gap-sm text-body-md">
+            <div className="flex items-center justify-between gap-md">
+              <dt className="font-label text-label-sm text-on-surface-secondary">Tujuan</dt>
+              <dd className="font-title text-label-md text-on-surface text-right">
+                {purposes.find((p) => p.id === purpose)?.title}
+              </dd>
+            </div>
+            {(purpose === 'biaya-usaha' || purpose === 'beli-bahan') && (
+              <div className="flex items-center justify-between gap-md">
+                <dt className="font-label text-label-sm text-on-surface-secondary">Kategori</dt>
+                <dd className="font-title text-label-md text-on-surface text-right">{category}</dd>
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-md">
+              <dt className="font-label text-label-sm text-on-surface-secondary">Metode</dt>
+              <dd className="font-title text-label-md text-on-surface text-right">{method}</dd>
+            </div>
+          </dl>
+
           <button
             type="button"
             onClick={handleSubmit}
-            className="w-full h-[56px] px-lg rounded-control bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
+            className="w-full h-[52px] px-lg rounded-full bg-primary hover-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center cursor-pointer"
           >
             Simpan pengeluaran
           </button>
-        </div>
+        </aside>
       </main>
 
       {/* Sticky bottom primary button (mobile) */}

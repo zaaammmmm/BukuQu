@@ -10,6 +10,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
+import { AnimatedRupiah } from '../components/AnimatedRupiah';
 import { useBukuQu } from '../context/BukuQuContext';
 import { PeriodKey } from '../types';
 import { formatRupiah, toLocalDateKey } from '../utils/format';
@@ -222,7 +223,7 @@ export const LaporanScreen: React.FC = () => {
                   </span>
                 </div>
                 <p className="font-amount text-[30px] leading-[36px] font-extrabold tracking-[-0.03em] text-white tabular-nums">
-                  {formatRupiah(metrics.sales)}
+                  <AnimatedRupiah value={metrics.sales} />
                 </p>
                 <p className="font-label text-label-xs text-white/75 tabular-nums">
                   {metrics.txCount} transaksi · rata-rata {formatRupiah(metrics.avgTicket)}
@@ -235,7 +236,7 @@ export const LaporanScreen: React.FC = () => {
                     Biaya operasional
                   </span>
                   <p className="font-amount text-amount-lg text-on-surface tabular-nums">
-                    {formatRupiah(metrics.expenses)}
+                    <AnimatedRupiah value={metrics.expenses} />
                   </p>
                   <span className="font-label text-label-xs text-on-surface-secondary truncate">
                     {metrics.expenseSubtitle}
@@ -262,7 +263,7 @@ export const LaporanScreen: React.FC = () => {
                         metrics.profit >= 0 ? 'text-primary' : 'text-danger'
                       }`}
                     >
-                      {formatRupiah(metrics.profit)}
+                      <AnimatedRupiah value={metrics.profit} />
                     </p>
                   )}
                   <span className="font-label text-label-xs text-on-surface-secondary">
@@ -295,7 +296,7 @@ export const LaporanScreen: React.FC = () => {
                       {selectedDay.dayFull}
                     </span>
                     <span className="font-amount text-amount-md tabular-nums">
-                      {formatRupiah(selectedDay.sales)}{' '}
+                      <AnimatedRupiah value={selectedDay.sales} duration={320} />{' '}
                       <span className="font-normal opacity-80">({selectedDay.txCount}x)</span>
                     </span>
                   </div>
@@ -342,9 +343,9 @@ export const LaporanScreen: React.FC = () => {
                     </table>
                   </div>
                 ) : (
-                  <div className="w-full max-w-[460px] mx-auto overflow-hidden">
+                  <div className="w-full overflow-hidden">
                     <svg
-                      viewBox="0 0 326 194"
+                      viewBox="0 0 460 196"
                       className="w-full h-auto block"
                       role="img"
                       aria-label={`Grafik penjualan 7 hari terakhir dengan puncak ${formatRupiah(
@@ -354,9 +355,9 @@ export const LaporanScreen: React.FC = () => {
                       {[30, 74, 118].map((lineY, tIdx) => (
                         <g key={lineY}>
                           <line
-                            x1="54"
+                            x1="58"
                             y1={lineY}
-                            x2="322"
+                            x2="452"
                             y2={lineY}
                             stroke="var(--color-divider)"
                             strokeWidth="1"
@@ -367,17 +368,17 @@ export const LaporanScreen: React.FC = () => {
                             y={lineY + 4}
                             fill="var(--color-on-surface-secondary)"
                             fontFamily="Plus Jakarta Sans, sans-serif"
-                            fontSize="10"
+                            fontSize="11"
                             fontWeight="500"
                           >
                             {formatCompactRp(yTicks[tIdx])}
                           </text>
                         </g>
                       ))}
-                      <line x1="54" y1="162" x2="322" y2="162" stroke="var(--color-divider)" strokeWidth="1" />
+                      <line x1="58" y1="162" x2="452" y2="162" stroke="var(--color-divider)" strokeWidth="1" />
 
                       {weeklyData.map((pt, idx) => {
-                        const x = 66 + idx * 36;
+                        const x = 74 + idx * 54;
                         const chartHeight = 128;
                         const barH = Math.max(10, Math.round((pt.sales / yAxisMax) * chartHeight));
                         const prevH = Math.max(
@@ -407,9 +408,9 @@ export const LaporanScreen: React.FC = () => {
                             <rect
                               x={x}
                               y={prevY}
-                              width="20"
+                              width="28"
                               height={prevH}
-                              rx="8"
+                              rx="9"
                               fill="none"
                               stroke="var(--color-divider)"
                               strokeWidth="1.25"
@@ -418,23 +419,25 @@ export const LaporanScreen: React.FC = () => {
                             <rect
                               x={x}
                               y={y}
-                              width="20"
+                              width="28"
                               height={barH}
-                              rx="8"
+                              rx="9"
                               fill={isSelected ? 'var(--color-primary)' : 'var(--color-accent)'}
-                              opacity={isSelected ? 1 : 0.45}
+                              opacity={isSelected ? 1 : 0.48}
+                              className="chart-bar-grow"
+                              style={{ animationDelay: `${idx * 45}ms` }}
                             />
                             {isSelected && (
                               <circle
-                                cx={x + 10}
-                                cy={y + 8}
-                                r="3"
+                                cx={x + 14}
+                                cy={y + 9}
+                                r="3.5"
                                 fill="#FFFFFF"
                               />
                             )}
                             <text
-                              x={x + 10}
-                              y="182"
+                              x={x + 14}
+                              y="184"
                               textAnchor="middle"
                               fill={
                                 isSelected || pt.isToday
@@ -442,7 +445,7 @@ export const LaporanScreen: React.FC = () => {
                                   : 'var(--color-on-surface-secondary)'
                               }
                               fontFamily="Plus Jakarta Sans, sans-serif"
-                              fontSize="11"
+                              fontSize="12"
                               fontWeight={isSelected || pt.isToday ? '700' : '500'}
                             >
                               {pt.dayShort}
@@ -533,8 +536,12 @@ export const LaporanScreen: React.FC = () => {
                           </div>
                           <div className="h-[6px] bg-background rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-primary rounded-full"
-                              style={{ width: `${Math.max(4, cat.percent)}%` }}
+                              key={`${laporanPeriod}-${cat.category}`}
+                              className="h-full bg-primary rounded-full progress-bar-grow"
+                              style={{
+                                width: `${Math.max(4, cat.percent)}%`,
+                                animationDelay: `${idx * 45}ms`,
+                              }}
                             />
                           </div>
                         </div>
@@ -562,7 +569,7 @@ export const LaporanScreen: React.FC = () => {
                       }`}
                     >
                       {netCashWeek >= 0 ? '+' : ''}
-                      {formatRupiah(netCashWeek)}
+                      <AnimatedRupiah value={netCashWeek} />
                     </span>
                   </div>
 
@@ -594,6 +601,8 @@ export const LaporanScreen: React.FC = () => {
                               rx="6"
                               fill="var(--color-primary)"
                               opacity={w.current ? 1 : 0.7}
+                              className="chart-bar-grow"
+                              style={{ animationDelay: `${idx * 65}ms` }}
                             />
                             <rect
                               x={baseX + 24}
@@ -603,6 +612,8 @@ export const LaporanScreen: React.FC = () => {
                               rx="6"
                               fill="var(--color-on-surface-secondary)"
                               opacity={w.current ? 0.65 : 0.35}
+                              className="chart-bar-grow"
+                              style={{ animationDelay: `${idx * 65 + 30}ms` }}
                             />
                             <text
                               x={baseX + 22}

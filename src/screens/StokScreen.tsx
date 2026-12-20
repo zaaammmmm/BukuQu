@@ -84,6 +84,59 @@ export const StokScreen: React.FC = () => {
       </header>
 
       <main className="px-lg lg:px-xl pt-xs flex flex-col gap-lg">
+        {/* Desktop Stock Health KPI Strip */}
+        <section aria-label="Ringkasan stok desktop" className="hidden lg:grid lg:grid-cols-3 gap-md">
+          <article className="card-elevated rounded-surface p-lg flex items-center justify-between gap-md">
+            <div className="flex flex-col gap-xs">
+              <span className="font-label text-label-sm text-on-surface-secondary">Total bahan aktif</span>
+              <p className="font-amount text-headline-lg text-on-surface tabular-nums">
+                {state.ingredients.filter((i) => i.isActive !== false).length} bahan
+              </p>
+            </div>
+            <span className="w-11 h-11 rounded-[14px] bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <PackagePlus className="w-5 h-5" aria-hidden="true" />
+            </span>
+          </article>
+
+          <article className="card-elevated rounded-surface p-lg flex items-center justify-between gap-md">
+            <div className="flex flex-col gap-xs">
+              <span className="font-label text-label-sm text-on-surface-secondary">Stok menipis</span>
+              <p
+                className={`font-amount text-headline-lg tabular-nums ${
+                  lowStockIngredients.length > 0 ? 'text-on-warning' : 'text-primary'
+                }`}
+              >
+                {lowStockIngredients.length} bahan
+              </p>
+            </div>
+            <span
+              className={`w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 ${
+                lowStockIngredients.length > 0
+                  ? 'bg-warning text-on-warning'
+                  : 'bg-primary-soft text-primary'
+              }`}
+            >
+              <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+            </span>
+          </article>
+
+          <button
+            type="button"
+            onClick={() => navigate('daftar-belanja')}
+            className="card-elevated rounded-surface p-lg flex items-center justify-between gap-md text-left hover:bg-primary-soft/45 cursor-pointer"
+          >
+            <div className="flex flex-col gap-xs">
+              <span className="font-label text-label-sm text-on-surface-secondary">Siap dibelanjakan</span>
+              <p className="font-amount text-headline-lg text-primary tabular-nums">
+                {state.shoppingItems.filter((s) => !s.checked).length} item
+              </p>
+            </div>
+            <span className="w-11 h-11 rounded-[14px] bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <ShoppingCart className="w-5 h-5" aria-hidden="true" />
+            </span>
+          </button>
+        </section>
+
         {/* Pill Segmented Control + Quick Actions */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-md">
           <section aria-label="Filter stok" className="lg:w-[320px]">
@@ -299,7 +352,7 @@ export const StokScreen: React.FC = () => {
                           <div className="flex items-center gap-md">
                             <div className="flex-1 h-[6px] rounded-full bg-background overflow-hidden">
                               <div
-                                className={`h-full rounded-full ${isLow ? 'bg-amber-500' : 'bg-primary'}`}
+                                className={`h-full rounded-full progress-bar-grow ${isLow ? 'bg-amber-500' : 'bg-primary'}`}
                                 style={{ width: `${ratio}%` }}
                               />
                             </div>

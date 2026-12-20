@@ -19,6 +19,7 @@ import {
   Utensils,
   XCircle,
 } from 'lucide-react';
+import { AnimatedRupiah } from '../components/AnimatedRupiah';
 import { useBukuQu } from '../context/BukuQuContext';
 import { PeriodKey } from '../types';
 import { formatRupiah } from '../utils/format';
@@ -149,6 +150,15 @@ export const BerandaScreen: React.FC = () => {
 
           <button
             type="button"
+            onClick={() => navigate('catat-pengeluaran')}
+            className="hidden lg:inline-flex items-center gap-xs min-h-[42px] px-md rounded-full bg-surface border border-divider text-on-surface font-label text-label-sm shadow-[var(--shadow-card)] hover:bg-primary-soft cursor-pointer"
+          >
+            <Receipt className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+            <span>Pengeluaran</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => navigate('jual')}
             className="hidden lg:inline-flex items-center gap-xs min-h-[42px] px-lg rounded-full bg-primary hover-primary text-on-primary font-label text-label-md shadow-xs cursor-pointer"
           >
@@ -183,7 +193,7 @@ export const BerandaScreen: React.FC = () => {
                   </button>
                 </div>
                 <p className="font-amount text-[30px] leading-[36px] font-extrabold tracking-[-0.03em] text-white tabular-nums">
-                  {hideBalance ? 'Rp •••••••' : formatRupiah(cashBalance)}
+                  {hideBalance ? 'Rp •••••••' : <AnimatedRupiah value={cashBalance} />}
                 </p>
               </div>
 
@@ -196,7 +206,7 @@ export const BerandaScreen: React.FC = () => {
               <div className="flex items-center gap-xs min-w-0">
                 <span className="inline-flex items-center gap-1 px-sm py-[3px] rounded-full bg-white/16 text-white font-label text-label-xs tabular-nums shrink-0">
                   <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{formatRupiah(metrics.sales)}</span>
+                  <AnimatedRupiah value={metrics.sales} />
                 </span>
                 <span className="font-label text-label-xs text-white/75 truncate">
                   {periodTitleMap[berandaPeriod]}
@@ -230,7 +240,7 @@ export const BerandaScreen: React.FC = () => {
               </button>
             </div>
 
-            <div className="grid grid-cols-4 lg:grid-cols-3 xl:grid-cols-6 gap-sm">
+            <div className="grid grid-cols-4 lg:grid-cols-3 gap-sm">
               {quickActions.slice(0, 4).map((action) => {
                 const Icon = action.icon;
                 return (
@@ -238,14 +248,14 @@ export const BerandaScreen: React.FC = () => {
                     key={action.label}
                     type="button"
                     onClick={action.onClick}
-                    className="flex flex-col items-center gap-sm py-xs lg:p-sm lg:rounded-control lg:hover:bg-background cursor-pointer group"
+                    className="flex flex-col lg:flex-row items-center lg:justify-start gap-sm py-xs lg:px-md lg:py-md lg:rounded-control lg:bg-background lg:border lg:border-divider/70 lg:hover:border-primary/40 lg:hover:bg-primary-soft/45 cursor-pointer group"
                   >
                     <span
-                      className={`w-[54px] h-[54px] lg:w-12 lg:h-12 rounded-[18px] lg:rounded-[14px] flex items-center justify-center shadow-[var(--shadow-card)] ${action.tone}`}
+                      className={`w-[54px] h-[54px] lg:w-10 lg:h-10 rounded-[18px] lg:rounded-[12px] flex items-center justify-center shadow-[var(--shadow-card)] lg:shadow-none shrink-0 ${action.tone}`}
                     >
-                      <Icon className="w-5 h-5" aria-hidden="true" />
+                      <Icon className="w-5 h-5 lg:w-[18px] lg:h-[18px]" aria-hidden="true" />
                     </span>
-                    <span className="font-label text-label-xs sm:text-label-sm text-on-surface text-center leading-tight">
+                    <span className="font-label text-label-xs sm:text-label-sm text-on-surface text-center lg:text-left leading-tight truncate">
                       {action.label}
                     </span>
                   </button>
@@ -259,14 +269,14 @@ export const BerandaScreen: React.FC = () => {
                     key={action.label}
                     type="button"
                     onClick={action.onClick}
-                    className="hidden lg:flex flex-col items-center gap-sm p-sm rounded-control hover:bg-background cursor-pointer group"
+                    className="hidden lg:flex lg:flex-row items-center justify-start gap-sm px-md py-md rounded-control bg-background border border-divider/70 hover:border-primary/40 hover:bg-primary-soft/45 cursor-pointer group"
                   >
                     <span
-                      className={`w-12 h-12 rounded-[14px] flex items-center justify-center shadow-[var(--shadow-card)] ${action.tone}`}
+                      className={`w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 ${action.tone}`}
                     >
-                      <Icon className="w-5 h-5" aria-hidden="true" />
+                      <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
                     </span>
-                    <span className="font-label text-label-sm text-on-surface text-center leading-tight">
+                    <span className="font-label text-label-sm text-on-surface text-left leading-tight truncate">
                       {action.label}
                     </span>
                   </button>
@@ -355,7 +365,7 @@ export const BerandaScreen: React.FC = () => {
                 </span>
               </div>
               <p className="font-amount text-[17px] leading-[22px] sm:text-amount-lg text-on-surface tabular-nums tracking-tight truncate">
-                {formatRupiah(metrics.sales)}
+                <AnimatedRupiah value={metrics.sales} />
               </p>
               <span className="font-label text-label-xs text-on-surface-secondary truncate">
                 Omzet kotor
@@ -370,7 +380,7 @@ export const BerandaScreen: React.FC = () => {
                 <ArrowDownLeft className="w-4 h-4 text-danger shrink-0" aria-hidden="true" />
               </div>
               <p className="font-amount text-[17px] leading-[22px] sm:text-amount-lg text-on-surface tabular-nums tracking-tight truncate">
-                {formatRupiah(metrics.expenses)}
+                <AnimatedRupiah value={metrics.expenses} />
               </p>
               <span className="font-label text-label-xs text-on-surface-secondary truncate">
                 {metrics.expenseSubtitle}
@@ -394,7 +404,7 @@ export const BerandaScreen: React.FC = () => {
                     metrics.profit >= 0 ? 'text-primary' : 'text-danger'
                   }`}
                 >
-                  {formatRupiah(metrics.profit)}
+                  <AnimatedRupiah value={metrics.profit} />
                 </p>
               )}
               <button
@@ -418,7 +428,7 @@ export const BerandaScreen: React.FC = () => {
                 )}
               </div>
               <p className="font-amount text-[17px] leading-[22px] sm:text-amount-lg text-on-surface tabular-nums tracking-tight truncate">
-                {formatRupiah(totalUnpaidDebtAmount)}
+                <AnimatedRupiah value={totalUnpaidDebtAmount} />
               </p>
               <button
                 type="button"
